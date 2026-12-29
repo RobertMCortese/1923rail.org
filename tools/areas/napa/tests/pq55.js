@@ -1,0 +1,1 @@
+const fs=require('fs');let s=fs.readFileSync('/tmp/w/q/pq.js','utf8');s=s.replace(/of\[\["Ferry Building"[\s\S]*?\]\]\)\{/,`of[['Vallejo Junction','Macdonald and Second',480,300],['Richmond','Berkeley',480,300],['Crockett','Piedmont',480,300]]){`).replace('part=27','part=27');fs.writeFileSync('/tmp/w/q/pqv55.js',s);require('/tmp/w/q/pqv55.js')

@@ -1,0 +1,7 @@
+const{chromium}=require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1200,height:750}});p.setDefaultTimeout(80000);
+p.on('pageerror',e=>console.log('ERR',e.message,(e.stack||'').slice(0,300)));await p.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({path:'/tmp/w/t/node_modules/babylonjs/babylon.js',contentType:'text/javascript'}));await p.route('**/fonts.googleapis.com/**',r=>r.abort());p.on('response',r=>r.status()===404&&console.log('404',r.url()));
+await p.goto(`http://127.0.0.1:${process.env.PORT}/index.html?part=27#test`);await p.waitForFunction(()=>window.ride?.ready);
+await p.evaluate(()=>{ride.begin&&ride.begin('driver');ride.jump(9e5+1150)});let i=0;
+for(const [v,yaw] of [['driver',null],['driver',1.2],['seat',null],['front',0],['bird',null],['foot',null]]){const r=await p.evaluate(([v,yaw])=>{document.querySelector(`[data-v=${v}]`).click();for(let k=0;k<30;k++)ride.frame(.1,true);if(yaw!=null)ride.yaw=yaw;ride.frame(.016,true);ride.hud&&ride.hud();ride.scene.render();ride.scene.render();return[ride.view,ride.train.s.toFixed(1),ride.train.v.toFixed(2),ride.wait]},[v,yaw]);console.log(v,JSON.stringify(r));await p.screenshot({path:`/tmp/w/k1v/r_${i++}.png`})}
+await b.close()})().catch(e=>{console.log(String(e).slice(0,500));process.exit(1)})

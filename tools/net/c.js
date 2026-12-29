@@ -1,0 +1,4 @@
+// node b.js TAG PART code... : local screenshots of spot codes
+const L=require('./lib');const[tag,part,...codes]=process.argv.slice(2);process.env.PART=part;
+L({},async(p,say)=>{await p.evaluate(()=>{ride.engine.stopRenderLoop();document.getElementById('go2').click()});await p.waitForTimeout(1200);
+for(let i=0;i<codes.length;i++){say(await p.evaluate(async c=>{ride.engine.stopRenderLoop();ride.toSpot(c);for(let i=0;i<400&&ride.busy;i++)await zz(100);ride.toSpot(c);for(let i=0;i<4;i++)ride.frame(.016,true);const f=document.getElementById('fade');if(f)f.style.display='none';document.querySelectorAll("body>*:not(canvas)").forEach(e=>{if(!e.querySelector("canvas#view"))e.style.visibility="hidden"});ride.scene.render();return c+' '+ride.train.s},codes[i]));await p.screenshot({path:`${tag}${i}.png`})}});

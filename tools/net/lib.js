@@ -1,0 +1,5 @@
+const{chromium}=require('playwright');
+module.exports=async(o,fn)=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']}),c=await b.newContext({viewport:{width:1100,height:680},...o}),p=await c.newPage();p.setDefaultTimeout(80000);const T0=Date.now(),say=(...a)=>console.log((Date.now()-T0)/1000|0,...a);
+p.on('pageerror',e=>say('ERR',(e.stack||e.message).slice(0,700)));p.on('console',m=>{const t=m.text();if(t.startsWith('>>'))say(t);else if(m.type()==='error'&&!/net::/.test(t))say('C',t.slice(0,500))});
+await p.route('**/fonts.googleapis.com/**',r=>r.abort());await p.addInitScript(()=>{window.out=s=>console.log('>> '+s);window.zz=t=>new Promise(r=>setTimeout(r,t));try{localStorage.setItem('ride-graphics',JSON.stringify({v:2,mode:'low'}))}catch(e){}});
+await p.goto('http://127.0.0.1:8123/ride.html?part='+(process.env.PART||1)+'#test');await p.waitForFunction(()=>window.ride?.ready);say('ready');try{await fn(p,say,b)}catch(e){say('FAIL',String(e).slice(0,600))}await b.close()};
