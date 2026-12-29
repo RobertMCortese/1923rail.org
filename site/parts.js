@@ -246,6 +246,12 @@ PARTS.push(
  inland({key:'RBF',electric:1,birney:'red',main:{a:615,b:3770,half:[[615,9.6],[1995,4.2],[2195,9.6]],shift:[[0,-2.2],[3770,-2.2]],open:[1995,2195],walk:3770,rows:[[820,960,.35],[1440,1570,.35],[1860,1970,.4],[2480,2750,.75],[2850,3060,.85],[3110,3390,.5],[3390,3770,.95]]},sea:.1,wet:0,double:[-1,3771],streets:[[615,1995],[2195,3770]],crops:{row:.6,hay:.4},beast:['horse']}),
  inland({key:'RB4',as:1,cut:3702728,electric:1,birney:'red',main:{a:5720,b:6445,half:[[5720,9.6]],walk:6445,rows:[[5720,6200,.12],[6200,6445,.55]]},sea:.1,wet:0,double:[-1,6451],streets:[[5720,6445]],crops:{row:.6,hay:.4},beast:['horse']}),
  inland({key:'RBG',electric:1,birney:'red',main:{a:2735,b:4075,half:[[2735,9.6]],shift:[[0,-2.2],[4075,-2.2]],walk:4075,rows:[[2735,3060,.45],[3060,4075,.95]]},sea:.1,wet:0,double:[-1,4076],streets:[[2735,4075]],crops:{row:.6,hay:.4},beast:['horse']}),
+ // Oakland Sixteenth Street by Berkeley and Richmond along the bay to Port Costa, metres from 3710000 (eastshore.js)
+ inland({key:'P6',sea:.1,wet:0,double:[0,8900],crops:{hay:.3,row:.5,pasture:.2},beast:['horse','cow'],tanks:['Sixteenth Street Station'],pass:[]}),
+ inland({key:'P7',sea:.1,wet:.05,double:[0,9700],crops:{hay:.4,row:.3,pasture:.3},beast:['cow','horse'],tanks:['Richmond'],pass:[]}),
+ inland({key:'P8',sea:.1,wet:.05,double:[0,10400],crops:{hay:.45,row:.2,pasture:.35},beast:['cow','horse'],tanks:['San Pablo'],pass:['Krieger']}),
+ inland({key:'P9',sea:.1,wet:0,double:[0,8450],crops:{hay:.5,row:.1,pasture:.4},beast:['cow','horse'],tanks:['Pinole'],pass:['Krieger']}),
+ inland({key:'P0',tunnels:['Tunnel No. 1','Tunnel No. 2'],sea:.1,wet:0,double:[0,9590],crops:{hay:.4,pasture:.6},beast:['cow','sheep'],tanks:['Port Costa'],pass:[]}),
  // Central California Traction, Stockton by Lodi Junction to Sacramento, metres from 4000000, and the branch into Lodi, from 4100000 (traction.js)
  inland({key:'CA',electric:1,birney:'cct',rail3:1,steamToo:1,wet:-0.1,main:{a:0,b:3400,half:[[0,11],[590,8.4],[1290,7.3]],walk:2000,rows:[[0,590,.95],[600,1270,.4],[1290,1960,.12]]},streets:[[0,3400]],crops:{cherry:.2,row:.24,hay:.3,vines:.12,pasture:.14},beast:['cow','horse']}),
  inland({key:'CB',electric:1,birney:'cct',rail3:1,steamToo:1,wet:-0.1,crops:{cherry:.26,vines:.36,hay:.2,row:.08,pasture:.1},beast:['horse','cow']}),
@@ -316,6 +322,7 @@ const LINES=[{id:'loop',name:'Steam loop, nonstop',by:'Southern Pacific',a:0,b:9
  ...(k=>ALLINES.map(l=>{const a=k;k+=l.parts.length;return{id:l.id,name:l.name,by:l.by,a,b:k-1,electric:1,stop:7.24,at:l.at,dest:l.dest,town:1,hours:Array.from({length:Math.round(18/l.every)},(_,i)=>l.first+i*l.every)}}))(PARTS.findIndex(p=>p.key==='AL1')),
  (n=>({id:'redeighteenth',name:'Red trains, Eighteenth Street',by:'Southern Pacific',a:n,b:n+2,electric:1,stop:33.6,at:369e4,dest:'OAKLAND',min:20}))(PARTS.findIndex(p=>p.key==='RBF')-2),
  (n=>({id:'redharrison',name:'Red trains, Alameda Pier to Oakland',by:'Southern Pacific',a:n,b:n+1,electric:1,stop:33.6,at:37e5,dest:'OAKLAND',min:20}))(PARTS.findIndex(p=>p.key==='RBG')-1),
+ (n=>({id:'eastshore',name:'Oakland by Richmond to Vallejo Junction and Port Costa',by:'Southern Pacific',a:n,b:n+4,stop:34,at:371e4}))(PARTS.findIndex(p=>p.key==='P6')),
  (n=>({id:'traction',name:'Stockton by Lodi to Sacramento',by:'Central California Traction',a:n,b:n+9,electric:1,stop:7.24,at:4e6,dest:'SACRAMENTO - LODI - STOCKTON',hours:[6.25,8.25,10.25,12.25,14.25,16.25,18.25,20.25]}))(PARTS.findIndex(p=>p.key==='CA')),
  (n=>({id:'lodicar',name:'Lodi Junction to Lodi',by:'Central California Traction',a:n,b:n,electric:1,stop:7.24,at:41e5,dest:'LODI',hours:[6,6.5,7,7.5,8,8.5,9,9.5,10,10.5,11,11.5,12,12.5,13,13.5,14,14.5,15,15.5,16,16.5,17,17.5,18,18.5,19,19.5,20,20.5,21,21.5,22]}))(PARTS.findIndex(p=>p.key==='CJ')),
  ...(k=>SACLINES.map(l=>{const a=k;k+=l.parts.length;return{id:l.id,name:l.name,by:l.by,a,b:k-1,electric:1,stop:7.24,at:l.at,dest:l.dest,town:1,hours:Array.from({length:Math.round(18/l.every)},(_,i)=>l.first+i*l.every)}}))(PARTS.findIndex(p=>p.key==='SC1'))]; // a cable car every ten minutes is a guess; the Santa Cruz cars ran every 30 minutes in winter, every 15 in summer

@@ -29,12 +29,13 @@ const FIELDS={
     washington:{add:.05,alf:.16,row:{tomato:.24,beet:.18,pea:.12,cucumber:.12,garden:.12,potato:.08,asparagus:.06,strawberry:.05,cauliflower:.03},garden:['cauliflower','cucumber','tomato','strawberry','pea','rhubarb','onion','corn']},
     eden:{add:.05,alf:.08,row:{rhubarb:.18,tomato:.2,pea:.18,garden:.14,cucumber:.08,asparagus:.1,strawberry:.06,beet:.06},garden:['rhubarb','pea','tomato','cauliflower','cucumber','strawberry','lettuce']},
     oakland:{add:0,alf:0,row:{garden:1},garden:['cabbage','cauliflower','lettuce','celery','onion','pea','rhubarb','potato','corn','artichoke']},
+    strait:{add:0,alf:0,row:{garden:.5,tomato:.3,potato:.2},garden:['tomato','cabbage','onion','corn','lettuce']},
     amador:{add:.02,alf:.2,row:{tomato:.24,potato:.16,hops:.1,beet:.2,drybean:.1,garden:.2},garden:['tomato','cucumber','corn','onion','cabbage']},
     tracy:{add:0,alf:.35,row:{drybean:.5,melon:.2,corn:.2,potato:.1},garden:['corn','melon','tomato']},
     delta:{add:0,alf:.3,row:{potato:.22,drybean:.24,asparagus:.18,onion:.14,celery:.05,corn:.05,melon:.05,garden:.07},garden:['tomato','onion','celery','cabbage','melon','corn']}},
   // landscapes of each district, by their keys; the San Jose plain is the rule where nothing is said
   K:[['pajaro',/^[45]$/],['gilroy',/^[678]$/],['hollister',/^H/],['santacruz',/^(3|U\d|B1)$/],['coast',/^D1$/],['castroville',/^O[12]$/],['monterey',/^O[34]$/],['alviso',/^(F1|KA|KB|M1)$/],['peninsula',/^(P[23]|R5|L3|Z\d)$/],
-    ['colma',/^(P[45]|R[1-4]|Y1|V[23]|X1|N\d+|A1)$/],['washington',/^(F2|N1|I1|KC|WA)$/],['eden',/^(I[23]|RB3)$/],['oakland',/^(I4|RB|KY|O[AR]\d|AL)/],['amador',/^W[BC]$/],['tracy',/^W[DEFG]$/],['delta',/^(WH|WI|SK|CA$)/]],
+    ['colma',/^(P[45]|R[1-4]|Y1|V[23]|X1|N\d+|A1)$/],['washington',/^(F2|N1|I1|KC|WA)$/],['eden',/^(P8|I[23]|RB3)$/],['strait',/^P[90]$/],['oakland',/^(P[67]|I4|RB|KY|O[AR]\d|AL)/],['amador',/^W[BC]$/],['tracy',/^W[DEFG]$/],['delta',/^(WH|WI|SK|CA$)/]],
   region(part){return this.R[part.farms]||this.R[this.K.find(k=>k[1].test(part.key||''))?.[0]||'valley']},
   pick(o,h){let n=0;for(const k in o)n+=o[k];h*=n;let q;for(q in o)if((h-=o[q])<=0)return q;return q},
   // the general use of a parcel is already drawn; this says what stands on it

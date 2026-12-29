@@ -26,8 +26,11 @@ const SKY={h:15,season:1,flow:1,night:0,out:1,alt:45,sun:[0,1,0],moon:[0,1,0],di
     const v=[e,Math.sin(f)*z+Math.cos(f)*m-par,Math.cos(f)*z-Math.sin(f)*m],l=Math.hypot(...v);return v.map(q=>q/l)},
   sunLon(o){const g=(357.528+.9856003*o.n)*o.r;return(280.46+.9856474*o.n+1.915*Math.sin(g)+.02*Math.sin(2*g))*o.r},
   sunAt(h){const o=this.star(h);return this.place(this.sunLon(o),0,o)},
-  moonAt(h){const o=this.star(h),T=o.n/36525,S=(a,b)=>Math.sin((a+b*T)*o.r),C=(a,b)=>Math.cos((a+b*T)*o.r);
-    const L=218.32+481267.881*T+6.29*S(135,477198.87)-1.27*S(259.3,-413335.36)+.66*S(235.7,890534.22)+.21*S(269.9,954397.74)-.19*S(357.5,35999.05)-.11*S(186.5,966404.03),B=5.13*S(93.3,483202.02)+.28*S(228.2,960400.89)-.28*S(318.3,6003.15)-.17*S(217.6,-407332.21),P=(.9508+.0518*C(135,477198.87)+.0095*C(259.3,-413335.36)+.0078*C(235.7,890534.22))*o.r;
+  moonAt(h){const o=this.star(h),T=o.n/36525,r=o.r,D=(297.85019+445267.111403*T)*r,M=(357.52911+35999.05029*T)*r,Q=(134.96340+477198.867505*T)*r,F=(93.27210+483202.017523*T)*r,Z=(f,A)=>A.reduce((t,[c,d,m,q,e])=>t+c*f(d*D+m*M+q*Q+e*F),0);
+    // the largest terms of the moon's motion (J. Meeus, Astronomical Algorithms, chapter 47): good to about a hundredth of a degree
+    const L=218.31645+481267.881234*T+Z(Math.sin,[[6.288774,0,0,1,0],[1.274027,2,0,-1,0],[.658314,2,0,0,0],[.213618,0,0,2,0],[-.185116,0,1,0,0],[-.114332,0,0,0,2],[.058793,2,0,-2,0],[.057066,2,-1,-1,0],[.053322,2,0,1,0],[.045758,2,-1,0,0],[-.040923,0,1,-1,0],[-.03472,1,0,0,0],[-.030383,0,1,1,0],[.015327,2,0,0,-2],[-.012528,0,0,1,2],[.01098,0,0,1,-2],[.010675,4,0,-1,0],[.010034,0,0,3,0],[.008548,4,0,-2,0],[-.007888,2,1,-1,0],[-.006766,2,1,0,0],[-.005163,1,0,-1,0]]),
+      B=Z(Math.sin,[[5.128122,0,0,0,1],[.280602,0,0,1,1],[.277693,0,0,1,-1],[.173237,2,0,0,-1],[.055413,2,0,-1,1],[.046271,2,0,-1,-1],[.032573,2,0,0,1],[.017198,0,0,2,1],[.009266,2,0,1,-1],[.008822,0,0,2,-1]]),
+      P=Math.asin(6378.14/(385000.56+Z(Math.cos,[[-20905.355,0,0,1,0],[-3699.111,2,0,-1,0],[-2955.968,2,0,0,0],[-569.925,0,0,2,0],[48.888,0,1,0,0],[246.158,2,0,-2,0],[-152.138,2,-1,-1,0],[-170.733,2,0,1,0],[-204.586,2,-1,0,0],[-129.62,0,1,-1,0],[108.743,1,0,0,0]])));
     this.age=(((L*o.r-this.sunLon(o))/6.283185)%1+1)%1;return this.place(L*o.r,B*o.r,o,Math.sin(P))},
   phase(){this.moonAt(this.h);const a=this.age;return['New moon','Waxing crescent moon','First quarter moon','Waxing gibbous moon','Full moon','Waning gibbous moon','Last quarter moon','Waning crescent moon'][Math.floor(a*8+.5)%8]},
   // the hour when the sun stands at a given height, morning or evening
