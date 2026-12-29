@@ -52,3 +52,8 @@ Added with version 53:
 - Vincenzo Cortese and Mabury Road, San Jose: [Made Into America](https://madeintoamerica.org/vincenzo-cortese/). Facts only.
 - Shops of 1923: [Polk-Husted directory of San Jose and Santa Clara County, 1923](https://archive.org/details/1923-san-jose-polk-husted-directory-images). Facts only.
 - What grew in the fields: listed with their links in [notes/crops1923.md](notes/crops1923.md). Facts only.
+
+Added with version 54:
+
+- Stockton, Lodi and Sacramento: [Elk Grove Historical Society](https://elkgrovehistoricalsociety.com/), [American-Rails](https://www.american-rails.com), [City of Sacramento](https://www.cityofsacramento.gov), [Lodi Wine](https://www.lodiwine.com/blog/Historic-Lodi), and the Wikipedia articles linked in [notes/notes_traction.md](notes/notes_traction.md). Facts only.
+- Overhead map between Stockton and Sacramento: US Geological Survey sheets of 1908 to 1913 (public domain).
