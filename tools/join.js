@@ -1,0 +1,10 @@
+// ride across each join between landscapes and look at the state either side. args: list of part numbers (0-based) to leave
+const{chromium}=require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:900,height:560}});p.setDefaultTimeout(100000);p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>/error/.test(m.type())&&console.log(m.text().slice(0,300)));
+await p.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({path:'/tmp/w/t/node_modules/babylonjs/babylon.js',contentType:'text/javascript'}));await p.route('**/fonts.googleapis.com/**',r=>r.abort());
+for(const k of process.argv.slice(2).map(Number)){await p.goto('about:blank');await p.goto('http://127.0.0.1:'+process.env.PORT+'/index.html?part='+(k+1)+'#test');await p.waitForFunction(()=>window.ride?.ready);
+const f=n=>p.screenshot({path:`/tmp/w/j${k}${n}.png`});
+console.log(k,await p.evaluate(async k=>{const R=window.ride;R.begin('driver');R.engine.setHardwareScalingLevel(2);const e=PARTS[k].end;R.jump(e-70);while(R.busy)await new Promise(r=>setTimeout(r,40));R.train.v=8;for(let i=0;i<30;i++)R.frame(.1);R.scene.render();const L=R.world.line,q=L.at(R.train.s),d=R.world.d;return JSON.stringify([R.part,R.at()|0,(q.x+(d.dx||0)).toFixed(1),(q.z+(d.dz||0)).toFixed(1),q.y.toFixed(2),R.train.v.toFixed(1)])},k));await f('a');
+console.log(' ',await p.evaluate(async k=>{const R=window.ride;let n=0;while(R.part===k&&n++<900){R.frame(.1);if(R.train.v<3)R.train.v=8;while(R.busy)await new Promise(r=>setTimeout(r,40))}R.scene.render();const L=R.world.line,q=L.at(R.train.s),d=R.world.d;return JSON.stringify([R.part,R.at()|0,(q.x+(d.dx||0)).toFixed(1),(q.z+(d.dz||0)).toFixed(1),q.y.toFixed(2),R.train.v.toFixed(1),n,document.getElementById('note').hidden,R.next,document.getElementById('cruise').value,document.getElementById('where').textContent])},k));await f('b')}
+await b.close()})().catch(e=>{console.log(String(e).slice(0,600));process.exit(1)})

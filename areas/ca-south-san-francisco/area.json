@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "area": "ca-south-san-francisco",
+ "title": "South San Francisco",
+ "region": "California, USA",
+ "base_year": 1923,
+ "license": "CC-BY-4.0",
+ "credit": [
+  "Robert Cortese"
+ ],
+ "bbox": [
+  -122.444,
+  37.641,
+  -122.372,
+  37.672
+ ]
+}

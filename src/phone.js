@@ -1,0 +1,36 @@
+// Phones and small windows: one slim bar with the next two stations, and everything else rolled away behind View and Menu.
+// The desktop controls are the same buttons; they are only moved into the menu while the screen is small.
+'use strict';
+class SmallScreen{
+  constructor(st){const $=i=>document.getElementById(i);this.st=st;this.$=$;this.on=null;this.cv=$('ahead');this.x=this.cv.getContext('2d');this.k=0;
+    const more=(id,t)=>{const b=document.createElement('button');b.id=id;b.textContent=t;return b};this.tools=document.createElement('div');this.tools.className='g x';this.tools.id='tools';this.tools.hidden=true;$('panel').append(this.tools);this.bare=more('phide','Hide everything');this.bare.onclick=()=>{this.roll();document.body.classList.add('bare');this.tip('Tap the view to bring the controls back.')};
+    this.home=[];for(const e of[document.querySelector('#tl .gbtn'),document.querySelector('#tl .sbtn'),$('pbtn'),$('mbtn'),$('mshow')])this.home.push([e,e.parentElement,document.createComment('')]);for(const[e,p,c]of this.home)p.insertBefore(c,e);
+    $('vbtn').onclick=()=>this.roll($('panel').classList.contains('views')?'':'views');this.shut=localStorage.getItem('ride-shade')==='1';$('shade').onclick=()=>{this.roll();this.shut=!this.shut;try{localStorage.setItem('ride-shade',+this.shut)}catch(e){}this.show()};
+    // a swipe down on the bar rolls it away as well
+    let y=null;$('panel').addEventListener('pointerdown',e=>{y=this.on&&!/INPUT|SELECT/.test(e.target.tagName)?e.clientY:null});addEventListener('pointerup',e=>{if(y!=null&&e.clientY-y>45){if($('panel').matches('.all,.views'))this.roll();else if(!this.shut)$('shade').click()}y=null});
+    addEventListener('pointercancel',()=>{y=null});
+    for(const b of document.querySelectorAll('[data-v]'))b.addEventListener('click',()=>this.roll());for(const[e]of this.home)e.addEventListener('click',()=>this.on&&this.roll());$('goto').addEventListener('change',()=>this.roll());$('line').addEventListener('change',()=>this.roll());$('round').addEventListener('click',()=>this.roll());
+    $('view').addEventListener('pointerdown',()=>{if(!this.on)return;if(document.body.classList.contains('bare'))document.body.classList.remove('bare');this.roll()});
+    // full screen where the browser lets a page ask for it; an iPhone does not, so there it says how to do it from the Home Screen
+    const F=$('full'),R=document.documentElement,ask=R.requestFullscreen||R.webkitRequestFullscreen,is=()=>document.fullscreenElement||document.webkitFullscreenElement,alone=navigator.standalone||matchMedia('(display-mode:standalone)').matches,ios=/iPhone|iPod/.test(navigator.userAgent);F.hidden=alone||!ask&&!ios;F.onclick=()=>{this.roll();const no=()=>{if(ios)$('hs').hidden=false;else this.tip('This browser would not go full screen here.')};if(!ask)return no();try{const p=is()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):ask.call(R);p?.catch?.(no)}catch(e){no()}};
+    for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{F.textContent=is()?'Leave full screen':'Full screen'});$('hsclose').onclick=()=>{$('hs').hidden=true};
+    this.q=matchMedia('(pointer:coarse)');addEventListener('resize',()=>this.fit());this.fit()}
+  tip(t){const e=this.$('tip');e.textContent=t;e.classList.remove('off');clearTimeout(this.st.tt);this.st.tt=setTimeout(()=>e.classList.add('off'),4000)}
+  // a phone either way up, or any window too narrow for the desktop layout
+  fit(){const o=innerWidth<=760||this.q.matches&&Math.min(innerWidth,innerHeight)<=560;if(o!==this.on){this.on=o;document.body.classList.toggle('sm',o);this.tools.hidden=!o;for(const[e,p,c]of this.home)o?this.tools.append(e):p.insertBefore(e,c.nextSibling);if(o)this.tools.append(this.bare);else{this.bare.remove();document.body.classList.remove('bare')}this.roll()}this.show()}
+  // which part is rolled out: '', 'views' or 'all'
+  roll(k=''){if(!this.on)k='';const c=this.$('panel').classList;c.toggle('all',k==='all');c.toggle('views',k==='views');this.$('more').textContent=k==='all'?'Close':this.on?'Menu':'Controls';this.$('more').setAttribute('aria-expanded',k==='all');this.$('vbtn').setAttribute('aria-expanded',k==='views')}
+  show(){const s=this.on&&this.shut;this.$('panel').classList.toggle('shut',s);this.$('shade').setAttribute('aria-expanded',!s);this.$('shade').setAttribute('aria-label',s?'Show the controls':'Roll the controls away');this.draw()}
+  // the track ahead, always running left to right, drawn to the scale that keeps the next two stations in sight
+  draw(){if(!this.on||this.shut||!this.st.ready||!this.st.train)return;const st=this.st,c=this.cv,x=this.x,W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio||1,3);if(!W)return;if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+    const LOOP=st.END,D=st.train.dir,l=st.line,g=st.at(),off=s=>{let a=(s-g)*D;if(l.loop){if(a<-LOOP/2)a+=LOOP;if(a>LOOP/2)a-=LOOP}return a},A=[],seen=new Set();
+    for(const q of st.places){if(q.line!==l)continue;const a=off(q.s+haltAt(q.s)*D);if(seen.has(q.name)&&A.some(o=>o.q.name===q.name&&Math.abs(o.a-a)<200))continue;seen.add(q.name);A.push({q,a})}A.sort((p,q)=>p.a-q.a);
+    const next=A.filter(o=>!o.q.flag&&o.a>20).slice(0,2),x0=W*.2,far=next.length?Math.max(next[next.length-1].a,500):2000,k=(W*.8-52)/far;
+    if(!this.k||st.busy||Math.abs(this.l-g)>2000)this.k=k;else this.k*=Math.pow(k/this.k,.07);this.l=g;const X=a=>x0+a*this.k,y=21;
+    x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);const e0=l.loop?-1e9:off(D>0?l.from:l.to),e1=l.loop?1e9:off(D>0?l.to:l.from);x.lineCap='round';x.strokeStyle='#cfd3bd';x.lineWidth=4;x.beginPath();x.moveTo(Math.max(-9,X(e0)),y);x.lineTo(Math.min(W+9,X(e1)),y);x.stroke();
+    x.lineCap='butt';for(const P of PARTS){if(!P.loop&&P.base>=2e5!==!l.loop)continue;for(const t of P.meta.tunnels){if(t[0]<=0)continue;let a=X(off(P.base+t[0])),b=X(off(P.base+t[1]));if(a>b)[a,b]=[b,a];if(b<0||a>W||!l.loop)continue;x.fillStyle='#0a1712';x.fillRect(a,y-5,Math.max(3,b-a),10);x.strokeStyle='#cfd3bd';x.lineWidth=1;x.setLineDash([3,3]);x.strokeRect(a,y-5,Math.max(3,b-a),10);x.setLineDash([])}}
+    x.textBaseline='alphabetic';x.textAlign='center';const used=[],F='"Zilla Slab",Georgia,serif';
+    for(const o of[...next,...A.filter(o=>!next.includes(o))]){const u=X(o.a);if(u<-60||u>W+60)continue;const f=o.q.flag;x.beginPath();x.arc(u,y,f?4:7,0,7);x.fillStyle='#f6efdc';x.fill();x.lineWidth=2.5;x.strokeStyle='#17332a';x.stroke();const n=next.includes(o);x.font=`${f?500:700} ${f?12:14}px ${F}`;const m=o.a>40&&n?(o.a<800?Math.round(o.a*3.2808/50)*50+' ft':(o.a/1609.344).toFixed(1)+' mi'):'',w=Math.max(x.measureText(plainStop(o.q.name)).width,m?x.measureText(m).width:0)/2+5,v=n?clamp(u,w,W-w):u;if(used.some(r=>Math.abs(r[0]-v)<r[1]+w))continue;used.push([v,w]);x.fillStyle=f||!n?'#cfd3bd':'#f6efdc';x.fillText(plainStop(o.q.name),v,y+21);if(m){x.font=`500 12px ${F}`;x.fillStyle='#cfd3bd';x.fillText(m,v,y+34)}}
+    Sprite.draw(x,x0,y+4,1,st.train.electric,st.world.part.mixed);
+    const say=next.map(o=>`${plainStop(o.q.name)} ${(Math.max(0,o.a)/1609.344).toFixed(1)} miles`).join(', then ');if(this.say!==say){this.say=say;c.setAttribute('aria-label','Track ahead: '+say)}}
+}

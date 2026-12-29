@@ -1,0 +1,50 @@
+[
+ {
+  "id": "survey-1915",
+  "title": "USGS survey map of San Mateo, 1:62,500, edition of 1915",
+  "url": "https://ngmdb.usgs.gov/topoview/",
+  "license": "public-domain",
+  "use": "data",
+  "read": true
+ },
+ {
+  "id": "city-timeline",
+  "title": "City of South San Francisco: history timeline",
+  "url": "https://www.ssfca.gov/files/assets/public/v/2/library/documents/services/tiki-toki-text-timeline-2026.pdf",
+  "license": "copyright",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "sf-memory",
+  "title": "San Francisco Memory: Leipsic Junction",
+  "url": "https://sfmemory.org/Display/sfm002-10137",
+  "license": "copyright",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "hmdb-206508",
+  "title": "Historical marker with a photo of a car at Grand and Spruce",
+  "url": "https://www.hmdb.org/m.asp?m=206508",
+  "license": "copyright",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "ssf-history",
+  "title": "Historical Society of South San Francisco: city history",
+  "url": "https://ssfhistory.org/city-history",
+  "license": "copyright",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "sign-hill-nrhp",
+  "title": "National Register nomination, South San Francisco Hillside Sign",
+  "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/96000761_text",
+  "license": "unknown",
+  "use": "facts",
+  "read": true
+ }
+]

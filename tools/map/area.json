@@ -1,0 +1,345 @@
+{
+"lakes1923": [
+"Lake Temescal",
+"Lake Chabot",
+"Lake Merritt",
+"Lake Elizabeth",
+"Crystal Springs Reservoir",
+"Pilarcitos Lake",
+"San Andreas Lake"
+],
+"roads": [
+"Mt Hamilton Rd",
+"Mount Hamilton Rd",
+"San Antonio Valley Rd",
+"Del Puerto Canyon Rd",
+"Mines Rd",
+"Tesla Rd",
+"Corral Hollow Rd",
+"Patterson Pass Rd",
+"Altamont Pass Rd",
+"Calaveras Rd",
+"Felter Rd",
+"Sierra Rd",
+"Niles Canyon Rd",
+"Vallecitos Rd",
+"Foothill Rd",
+"Stanley Blvd",
+"E Stanley Blvd",
+"Vineyard Ave",
+"Santa Rita Rd",
+"Tassajara Rd",
+"Camino Tassajara",
+"Dougherty Rd",
+"Dublin Canyon Rd",
+"Dublin Blvd",
+"Palomares Rd",
+"Crow Canyon Rd",
+"Norris Canyon Rd",
+"Bollinger Canyon Rd",
+"San Ramon Valley Blvd",
+"Danville Blvd",
+"Redwood Rd",
+"Pinehurst Rd",
+"Moraga Rd",
+"Moraga Way",
+"Canyon Rd",
+"Skyline Blvd",
+"Mission Blvd",
+"Washington Blvd",
+"Fremont Blvd",
+"Warm Springs Blvd",
+"Peralta Blvd",
+"Marsh Creek Rd",
+"Morgan Territory Rd",
+"N Vasco Rd",
+"Vasco Rd",
+"S Vasco Rd",
+"N Livermore Ave",
+"S Livermore Ave",
+"Collier Canyon Rd",
+"Doolan Rd",
+"San Felipe Rd",
+"Quimby Rd",
+"Clayton Rd",
+"Kilkare Rd",
+"Welch Creek Rd",
+"Arroyo Rd",
+"Wente St",
+"N Greenville Rd",
+"S Greenville Rd",
+"Greenville Rd",
+"Cross Rd",
+"Castro Valley Blvd",
+"Cull Canyon Rd",
+"Eden Canyon Rd",
+"Grant Line Rd",
+"Midway Rd",
+"Mill Creek Rd",
+"Happy Valley Rd",
+"Sunol Blvd",
+"Pleasanton Sunol Rd",
+"Old Canyon Rd",
+"Hopyard Rd",
+"Highland Rd",
+"Carnegie Rd",
+"Paseo Padre Pkwy",
+"1st St",
+"Main St",
+"Railroad Ave",
+"S L St",
+"College Ave",
+"Las Positas Rd",
+"Portola Ave",
+"Bernal Ave",
+"Neal St",
+"Alisal St",
+"Driscoll Rd",
+"Auto Mall Pkwy",
+"Stevenson Blvd",
+"Mowry Ave",
+"Osgood Rd",
+"Alvarado Niles Rd",
+"Decoto Rd",
+"Coast Rd",
+"Old Coast Rd"
+],
+"notroads": [
+"Paseo Padre Pkwy"
+],
+"towns": [
+[
+"Livermore",
+-121.768,
+37.682,
+900
+],
+[
+"Pleasanton",
+-121.876,
+37.659,
+550
+],
+[
+"Niles",
+-121.979,
+37.577,
+450
+],
+[
+"Irvington",
+-121.956,
+37.5335,
+330
+],
+[
+"Mission San Jose",
+-121.918,
+37.533,
+330
+],
+[
+"Sunol",
+-121.885,
+37.594,
+220
+],
+[
+"Danville",
+-122.0,
+37.822,
+350
+]
+],
+"cities": [
+[
+"Oakland",
+100,
+[
+[
+-122.26,
+37.74
+],
+[
+-122.26,
+37.85
+],
+[
+-122.235,
+37.85
+],
+[
+-122.215,
+37.825
+],
+[
+-122.19,
+37.8
+],
+[
+-122.165,
+37.765
+],
+[
+-122.15,
+37.74
+]
+]
+]
+],
+"level": [
+[
+[
+11300,
+65600
+],
+[
+16900,
+65600
+],
+[
+16900,
+61400
+],
+[
+15600,
+61300
+],
+[
+13200,
+62300
+],
+[
+11300,
+62600
+]
+],
+[
+[
+16950,
+61350
+],
+[
+17400,
+61350
+],
+[
+18350,
+60500
+],
+[
+18100,
+60200
+],
+[
+17000,
+60900
+]
+],
+[
+[
+9550,
+54150
+],
+[
+10300,
+54150
+],
+[
+10300,
+53250
+],
+[
+9550,
+53250
+]
+],
+[
+[
+10550,
+53300
+],
+[
+11450,
+53300
+],
+[
+11450,
+52150
+],
+[
+10550,
+52150
+]
+]
+],
+"oldhighways": [
+{
+"name": "I- 580",
+"x": [
+4500,
+20500
+]
+},
+{
+"name": "I-580",
+"x": [
+4500,
+20500
+]
+},
+{
+"name": "Arthur H Breed Jr Fwy",
+"x": [
+4500,
+20500
+]
+},
+{
+"name": "State Rte 1",
+"x": [
+-19000,
+-6000
+]
+}
+],
+"places": {
+"big": [
+"Modesto",
+"Stockton",
+"Tracy",
+"Hollister",
+"Salinas",
+"Monterey",
+"Berkeley",
+"Richmond",
+"San Rafael",
+"Walnut Creek",
+"Concord",
+"Martinez"
+],
+"small": [
+"Manteca",
+"Ripon",
+"Patterson",
+"Newman",
+"Gustine",
+"Los Banos",
+"Pacific Grove",
+"Castroville",
+"Sausalito",
+"Mill Valley",
+"Brentwood",
+"Byron",
+"Oakdale",
+"Lafayette",
+"San Ramon",
+"San Juan Bautista",
+"Tres Pinos",
+"Bolinas",
+"Lathrop",
+"Westley",
+"Crows Landing"
+]
+}
+}

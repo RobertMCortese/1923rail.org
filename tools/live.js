@@ -1,0 +1,11 @@
+const{chromium}=require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
+const p=await b.newPage({viewport:{width:480,height:640}});p.setDefaultTimeout(45000);p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log(m.text().slice(0,300)));
+await p.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({path:'/tmp/w/t/node_modules/babylonjs/babylon.js',contentType:'text/javascript'}));await p.route('**/fonts.googleapis.com/**',r=>r.abort());
+await p.goto('http://127.0.0.1:8124/index.html');await p.waitForSelector('#go:not([disabled])');await p.evaluate(()=>window.ride.engine.setHardwareScalingLevel(6));await p.click('#go');await p.waitForTimeout(2500);
+const S=()=>p.evaluate(()=>{const r=window.ride;return JSON.stringify({s:+r.train.s.toFixed(1),v:+r.train.v.toFixed(2),view:r.view,auto:r.auto,yaw:+r.yaw.toFixed(2),mph:document.getElementById('mph').textContent})});
+console.log('auto',await S());await p.click('#auto');await p.evaluate(()=>{window.ride.train.v=0;document.getElementById('thr').value=100});await p.waitForTimeout(3000);console.log('manual throttle',await S());
+await p.evaluate(()=>{document.getElementById('thr').value=0;document.getElementById('brk').value=100});await p.waitForTimeout(3000);console.log('brake',await S());
+for(const v of['seat','bird','foot','driver'])await p.click(`[data-v=${v}]`),await p.mouse.move(200,200),await p.mouse.down(),await p.mouse.move(260,220,{steps:3}),await p.mouse.up(),await p.waitForTimeout(300),console.log(v,await S());
+for(const i of['horn','bell','mute','stop3'])await p.click('#'+i);await p.waitForTimeout(500);console.log('jump',await S());await p.click('[data-v=foot]');const f0=await p.evaluate(()=>window.ride.foot.x);await p.focus('#view');await p.keyboard.down('w');await p.waitForTimeout(1500);await p.keyboard.up('w');console.log('walked',(await p.evaluate(()=>window.ride.foot.x))-f0);
+await b.close()})().catch(e=>{console.log(String(e).slice(0,500));process.exit(1)})

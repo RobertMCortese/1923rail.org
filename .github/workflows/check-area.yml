@@ -1,0 +1,26 @@
+name: Check area
+# pull_request, not pull_request_target: a fork's pull request gets a read-only token and no secrets
+on:
+  pull_request:
+    paths: ["areas/**"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get main, whose check is used
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - name: Get the submission, which is only read
+        uses: actions/checkout@v6
+        with:
+          path: new
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check
+        run: python3 -I base/contribute/check_changes.py new

@@ -1,0 +1,6 @@
+const{chromium}=require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const p=await b.newPage({viewport:{width:480,height:300}});p.setDefaultTimeout(110000);p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({path:'/tmp/w/t/node_modules/babylonjs/babylon.js',contentType:'text/javascript'}));await p.route('**/fonts.googleapis.com/**',r=>r.abort());
+await p.goto('http://127.0.0.1:8441/index.html?part=5#test');await p.waitForFunction(()=>window.ride?.ready);
+console.log(await p.evaluate(async()=>{const R=window.ride,o=[];R.begin('bird');for(const k of[4,2,4]){if(k!==R.part)R.jump(PARTS[k].from+600);await new Promise(r=>setTimeout(r,100));while(R.busy)await new Promise(r=>setTimeout(r,40));R.scene.render();const s=R.scene;o.push([k,R.part,s.meshes.length,s.materials.length,s.textures.length,s.geometries.length,s.cameras.length,s.onBeforeRenderObservable.observers.length,(performance.memory.usedJSHeapSize/1e6|0)])}return o.at(-1).join(' ')+' '+R.scene.textures.map(t=>t.name+':'+t.getSize().width).join(' ')}));await b.close()})().catch(e=>{console.log(String(e).slice(0,600));process.exit(1)})

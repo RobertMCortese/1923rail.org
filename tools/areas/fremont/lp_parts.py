@@ -1,0 +1,14 @@
+"""How the Peninsula line is cut into landscapes, and its stops. Metres from the same zero as the San Jose stretch (945 m before the San Jose depot); the ride adds 500000."""
+G0=5e5
+P=[('P1',3425,20000,[['Santa Clara',4925,-1],['Lawrence',10800,-1,'s'],['Sunnyvale',13940,-1],['Mountain View',18310,-1]]),
+ ('P2',16800,37150,[['Mountain View',18310,-1],['Castro',20400,-1,'s'],['Mayfield',25300,-1],['Palo Alto',27940,-1],['Menlo Park',29890,-1],['Atherton',31655,-1,'s'],['Redwood City',35510,-1]]),
+ ('P3',34000,51750,[['Redwood City',35510,-1],['San Carlos',38980,-1],['Belmont',41000,-1],['Beresford',43860,-1,'s'],['San Mateo',47690,-1],['Burlingame',50110,-1]]),
+ ('P4',48600,63100,[['Burlingame',50110,-1],['Broadway',51910,-1,'s'],['Millbrae',54420,-1],['Lomita Park',56850,-1,'s'],['San Bruno',58580,-1],['South San Francisco',61490,-1]]),
+ ('P5',59980,76280,[['South San Francisco',61490,-1],['Visitacion',65960,-1,'s'],['Bayshore',68060,-1],['23rd Street',73290,-1,'s'],['San Francisco',76130,-1]])]
+# the lines through Fremont: LINE=fre from the same zero as the Peninsula line; LINE=nil from 1500 m west of the Newark depot
+BASE={'pen':5e5,'fre':7e5,'nil':8e5}
+FRE=[('F1',3425,20300,[['Santa Clara',4925,-1],['Agnew',9914,-1],['Alviso',14098,-1],['Drawbridge',18283,-1]]),
+ ('F2',16700,37900,[['Drawbridge',18283,-1],['Mallard',19891,-1,'s'],['Albrae',22144,-1],['Mowry',24236,-1,'s'],['Newark',27930,-1],['Arden',31317,-1],['Hall',35000,-1,'s'],['Alvarado',36260,-1]]),
+ ('N1',0,12400,[['Newark',1500,1],['Mattos',4397,-1,'s'],['Centerville',6167,-1],['Niles',10850,-1]])]
+import os
+if os.environ.get('LINE') in('fre','nil'):P=FRE;G0=BASE[os.environ['LINE']]

@@ -1,0 +1,5 @@
+// boats over land: evaluates every fleet file in a tiny stand-in and prints the courses
+const fs=require('fs'),vm=require('vm'),R='/tmp/w/r46/';const g=(s,re)=>{const o=[];let m;while(m=re.exec(s)){let i=m.index+m[0].length-1,d=0,j=i;for(;j<s.length;j++){if(s[j]==='{')d++;else if(s[j]==='}'&&!--d)break}o.push([m[1],s.slice(i,j+1)])}return o};
+const c=vm.createContext({World:Object.assign(class{},{fleets:{}}),hex:()=>[0,0,0],FLEET:{},MSRLINES:[],console,Vessel:{}});vm.runInContext(fs.readFileSync(R+'msrlines.js','utf8').replace('const MSRLINES','MSRLINES'),c);
+for(const f of['ships.js','southcity.js','tar.js','cliffcar.js','monterey.js','hwd.js','rb.js','rimarks.js','stcity.js','almarks.js']){let s;try{s=fs.readFileSync(R+f,'utf8')}catch{continue}for(const[n,b]of g(s,/World\.fleets(?:\.(\w+))?=\{/g))vm.runInContext(n?`World.fleets.${n}=${b}`:`World.fleets=${b}`,c)}
+vm.runInContext(fs.readFileSync(R+'ferries.js','utf8'),c);fs.writeFileSync('/tmp/w/fleets.json',JSON.stringify(c.World.fleets));console.log(Object.entries(c.World.fleets).map(([k,f])=>k+' '+f.keys.length+' '+f.way.length+' '+f.lie.length).join(', '));

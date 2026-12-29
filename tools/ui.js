@@ -1,0 +1,9 @@
+const{chromium}=require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+for(const[n,w,h]of[['w',1440,820],['m',390,780]]){const p=await b.newPage({viewport:{width:w,height:h}});p.setDefaultTimeout(100000);p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({path:'/tmp/w/t/node_modules/babylonjs/babylon.js',contentType:'text/javascript'}));await p.route('**/fonts.googleapis.com/**',r=>r.abort());
+await p.goto('http://127.0.0.1:8431/index.html?part=5#test');await p.waitForFunction(()=>window.ride?.ready);await p.screenshot({path:`/tmp/w/u${n}0.png`});
+await p.evaluate(async()=>{const R=window.ride;R.begin('bird');R.jump(R.base+3500);while(R.busy)await new Promise(r=>setTimeout(r,40));for(let i=0;i<20;i++)R.frame(.1);R.scene.render()});await p.screenshot({path:`/tmp/w/u${n}1.png`});
+console.log(n,await p.evaluate(()=>{const s=document.getElementById('goto');return[...s.querySelectorAll('optgroup')].map(g=>g.label+': '+[...g.children].map(o=>o.textContent).join(', ')).join('\n')+'\noverflow '+(document.documentElement.scrollWidth-innerWidth)}));
+if(n==='w'){await p.selectOption('#goto',{label:'Campbell'});console.log(await p.evaluate(async()=>{const R=window.ride;await new Promise(r=>setTimeout(r,300));let t=0;while(R.busy&&t++<900)await new Promise(r=>setTimeout(r,50));const D=R.world.depots.find(q=>q.name==='Campbell');const o=[R.part,R.train.s-D.s];for(let i=0;i<3;i++)R.frame(.05);R.scene.render();return JSON.stringify(o)}));await p.screenshot({path:'/tmp/w/uw2.png'})}await p.close()}
+await b.close()})().catch(e=>{console.log(String(e).slice(0,600));process.exit(1)})

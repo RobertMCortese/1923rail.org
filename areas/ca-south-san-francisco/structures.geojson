@@ -1,0 +1,3 @@
+{"type": "FeatureCollection", "features": [
+  {"type": "Feature", "properties": {"kind": "crossing", "name": "Southern Pacific main line", "line": "grand-avenue", "length_m": null, "looks": null, "confidence": 1, "guessed": "That the cars crossed on the level. The road underpass came in 1926, so there was no bridge to use before", "sources": ["city-timeline"]}, "geometry": {"type": "Point", "coordinates": [-122.406506, 37.654369]}}
+]}

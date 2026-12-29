@@ -1,0 +1,15 @@
+[
+ {
+  "line": "grand-avenue",
+  "name": "Cars both ways",
+  "cars": null,
+  "minutes_between": 30,
+  "times": null,
+  "trip_minutes": null,
+  "first": "06:00",
+  "last": "23:30",
+  "confidence": 1,
+  "guessed": "All of it. No timetable was found",
+  "sources": []
+ }
+]

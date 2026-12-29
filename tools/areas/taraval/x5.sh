@@ -1,0 +1,1 @@
+P=8640; OUT=/tmp/w/r64; O=$1; shift; mkdir -p $OUT; timeout 112 bash /tmp/w/go.sh $P 67 $OUT "$@" | grep -v "^  *at " | cut -c1-300; F=(); for a in "$@"; do n=${a%%:*}; [ -f $OUT/r_$n.png ] && F+=($OUT/r_$n.png); done; python3 /tmp/w/sheet.py $O 3 "${F[@]}"

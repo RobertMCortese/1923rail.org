@@ -1,0 +1,52 @@
+// The old survey maps in the corner, with the line, the stations and the train drawn on it.
+'use strict';
+const SHEETS={key:[-32600,88300,12400,11800],ri:[-36900,94900,10200,9400],eb:[-29800,88300,15800,16400],oak:[-30600,80500,25600,20500],smt:[-45500,77200,21000,29000],sf:[-47200,79400,17600,13600],im:[-8000,30400,54000,56400],pen:[-41600,78400,55040,62400],slv:[-13200,6200,10400,14000],la:[-17500,40000,20500,22000],dav:[-20400,-7400,19600,11600],hol:[35000,-6000,30500,32400],sj:[2500,36500,19000,20000],alt:[-2500,99500,68500,51000],mil:[-9000,54500,24000,30500],mty:[4200,-20500,25000,38500]}; // west edge, north edge, width, height of each view (the loop, the Peninsula, the San Lorenzo valley, the coast to Davenport) on the ride's grid
+class RouteMap{
+  constructor(st,stops){const $=i=>document.getElementById(i);this.st=st;this.stops=stops;this.box=$('mapbox');this.cv=$('map');this.x=this.cv.getContext('2d');
+    this.zmax=60;this.area(); // each sheet covers the ground in SHEETS, metres; the squares of paper map are drawn by paper()
+    this.size=1;this.zoom=1;this.open=innerHeight>=520&&innerWidth>760;this.pan=null;
+    try{const o=JSON.parse(localStorage.getItem('ride-map'));if(o){if([1,2,3].includes(o.size))this.size=o.size;if(o.zoom>=1&&o.zoom<=60)this.zoom=o.zoom;if(typeof o.open==='boolean'&&innerHeight>=520&&innerWidth>760)this.open=o.open}}catch(e){}
+    this.pics=new Map();
+    this.line=[];PARTS.forEach(P=>P.meta.pts.forEach(([x,z],i)=>{const g=P.base+i*P.meta.gap;if(g>=P.from&&g<=P.end)this.line.push([x,z,g])}));this.tun=PARTS.flatMap(P=>P.meta.tunnels.filter(t=>t[0]>0).map(t=>[P.base+t[0],P.base+t[1]]));
+    document.querySelectorAll('[data-ms]').forEach(b=>b.onclick=()=>{this.size=+b.dataset.ms;this.apply()});
+    $('mout').onclick=()=>this.by(1/1.6);$('min').onclick=()=>this.by(1.6);$('mhide').onclick=()=>this.toggle();$('mshow').onclick=()=>this.toggle();
+    this.cv.addEventListener('wheel',e=>{e.preventDefault();this.by(Math.exp(-e.deltaY*.0016))},{passive:false});
+    let q=null;this.cv.onpointerdown=e=>{q=[e.clientX,e.clientY];this.cv.setPointerCapture(e.pointerId)};this.cv.onpointerup=this.cv.onpointercancel=()=>{q=null};
+    this.cv.onpointermove=e=>{if(!q||this.zoom<=1)return;const c=this.centre(),m=this.w/this.zoom/this.W;this.pan=[c[0]-(e.clientX-q[0])*m,c[1]+(e.clientY-q[1])*m,performance.now()];q=[e.clientX,e.clientY];this.draw()};
+    addEventListener('resize',()=>this.apply());this.apply()}
+  // the corner map shows the country of the line being ridden: the loop and the trolleys, or the Peninsula
+  area(){const g=this.st.world?this.st.at():0,k=g>=333e4&&g<338e4?'ri':g>=364e4?'oak':g>=355e4?'key':g>=3075e3?'eb':g>=3e6?'oak':g>=28e5&&g<29e5?'alt':g>=27e5&&g<28e5?'mil':g>=104e4&&g<11e5?'la':g>=15e5&&g<16e5||g>=18e5&&g<19e5?'smt':g>=16e5&&g<164e4?'hol':g>=164e4&&g<17e5?'mty':g>=17e5&&g<18e5?'sj':g>=9e5&&g<1e6||g>=11e5&&g<12e5||g>=13e5&&g<14e5||g>=192e4&&!(this.st.world?.part.key==='R2')?'sf':g>=2e6?'smt':g>=12e5&&g<13e5?'slv':g>=14e5&&g<15e5?'dav':g>=5e5&&g<6e5||g>=7e5&&g<1e6||g>=11e5?'pen':'im';if(k===this.sheet)return false;this.sheet=k;[this.x0,this.z1,this.w,this.h]=SHEETS[k];return true}
+  // The paper map comes in squares, fetched when they come into view: map64_* (64 m a pixel, 65.536 km wide) for the whole country,
+  // map16_* (16 m a pixel, 16.384 km wide) closer in. A square named map16_2_-1.jpg starts 2 squares east and 1 south of the origin.
+  pic(n){let p=this.pics.get(n);if(!p){p=new Image();p.onload=()=>{this.key='';this.draw();this.more?.()};p.onerror=()=>{p.none=true};p.src=n+'.jpg'}this.pics.delete(n);this.pics.set(n,p);this.used?.add(n);return p.complete&&p.naturalWidth?p:null}
+  paper(x,X,Y,m,cx,cz,W,H,d){this.used=new Set();const u=W/2/m,v=H/2/m,put=(S,L,o)=>{for(let i=Math.floor((cx-u)/S);i*S<cx+u;i++)for(let j=Math.floor((cz-v)/S);j*S<cz+v;j++){if(!o.some(o=>i>=o[0]&&j>=o[1]&&i<=o[2]&&j<=o[3]))continue;const p=this.pic(`map${L}_${i}_${j}`);if(p){const a=Math.round(X(i*S)*d)/d,b=Math.round(Y((j+1)*S)*d)/d;x.drawImage(p,a,b,Math.round(X((i+1)*S)*d)/d-a,Math.round(Y(j*S)*d)/d-b)}}},
+      near=(n,a,b,w,h)=>{if(cx+u<a||cx-u>a+w||cz-v>b||cz+v<b-h)return;const p=this.pic(n);if(p)x.drawImage(p,X(a),Y(b),w*m,h*m)};
+    put(65536,64,[[-2,-1,1,1],[0,-2,1,-2]]);if(m*d>1/32)put(16384,16,[[-3,-2,2,4],[0,-4,3,-1],[3,4,4,6]]);if(m*d>1/12)near('mapfull',-7600,13800,13000,30200);if(m*d>1/6)near('map1919',-200,13700,5500,12600);
+    for(const n of[...this.pics.keys()]){if(this.pics.size<=(MEM.lite?8:26))break;if(!this.used.has(n))this.pics.delete(n)}}
+  toggle(){this.open=!this.open;this.apply();document.getElementById(this.open?'mhide':'mshow').focus()}
+  by(f){this.zoom=clamp(this.zoom*f,1,60);if(this.zoom<1.05)this.zoom=1;this.pan=null;this.apply()}
+  apply(){ // 1x covers about a twentieth of the screen, 2x and 3x two and three times that
+    const r=this.w/this.h,room=innerHeight-(document.getElementById('panel').offsetHeight||110)-(innerWidth<700?150:118),H=Math.max(150,Math.min(room,Math.max(Math.sqrt(innerWidth*innerHeight/20/r*this.size),230+30*this.size)));this.H=Math.round(H);this.W=Math.round(Math.max(132,H*r));
+    this.W=Math.min(this.W,innerWidth-28);const d=Math.min(devicePixelRatio||1,2);this.cv.width=this.W*d;this.cv.height=this.H*d;this.cv.style.width=this.W+'px';this.cv.style.height=this.H+'px';this.d=d;
+    this.box.hidden=!this.open;document.getElementById('mshow').hidden=this.open;document.querySelectorAll('[data-ms]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ms===this.size));document.getElementById('mout').disabled=this.zoom<=1;document.getElementById('min').disabled=this.zoom>=60;
+    try{localStorage.setItem('ride-map',JSON.stringify({size:this.size,zoom:+this.zoom.toFixed(3),open:this.open}))}catch(e){}this.key='';this.draw()}
+  pos(g){const l=this.line;let a=0,b=l.length-1;while(b-a>1){const m=a+b>>1;l[m][2]<=g?a=m:b=m}const p=l[a],q=l[b],t=clamp((g-p[2])/(q[2]-p[2]||1),0,1),n=Math.hypot(q[0]-p[0],q[1]-p[1])||1;return{x:p[0]+(q[0]-p[0])*t,z:p[1]+(q[1]-p[1])*t,tx:(q[0]-p[0])/n,tz:(q[1]-p[1])/n}}
+  // a map dragged by hand always keeps some rails in view: off over the ocean it is drawn back toward the nearest
+  keep(x,z,w){const[a,b,c,d]=this.reach(w);x=clamp(x,a,b);z=clamp(z,c,d);let m=1e12,n=null;for(const p of this.line){const q=(p[0]-x)**2+(p[1]-z)**2;if(q<m){m=q;n=p}}m=Math.sqrt(m);const f=w*.42/m;return n&&f<1?[n[0]+(x-n[0])*f,n[1]+(z-n[1])*f]:[x,z]}
+  // how far the middle of a map may go: the ground that has rails, and 4 km round it
+  reach(w=1e9){const m=4000-Math.min(4000,w*.3);if(!this.rch){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of this.line){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}this.rch=[a-4000,b+4000,c-4000,d+4000]}const r=this.rch;return[r[0]+m,r[1]-m,r[2]+m,r[3]-m]}
+  centre(){const k=this.w/this.zoom/2,q=this.H/this.W*k;let c;if(this.pan&&performance.now()-this.pan[2]<8000)c=this.pan;else{this.pan=null;const p=this.pos(this.st.at()-20);c=[p.x,p.z]}
+    if(c===this.pan){return this.keep(c[0],c[1],k*2)} // dragged by hand it goes as far as the rails do, a little past the last ones
+    const f=(v,a,b,h)=>b-a<=2*h?(a+b)/2:clamp(v,a+h,b-h);return[f(c[0],this.x0,this.x0+this.w,k),f(c[1],this.z1-this.h,this.z1,q)]}
+  draw(){if(!this.open)return;if(this.area()){this.zoom=1;this.apply();return}const t=this.st.at(),W0=this.st.world.d,foot=this.st.view==='foot'?{x:this.st.foot.x+(W0.dx||0),z:this.st.foot.z+(W0.dz||0)}:null,key=[this.st.train?.dir,t.toFixed(this.zoom>3?0:-0),this.zoom,this.pan&&this.pan[2],foot&&foot.x.toFixed(0)+foot.z.toFixed(0),this.pan&&performance.now()-this.pan[2]>8000].join();if(key===this.key)return;this.key=key;
+    const x=this.x,d=this.d,[cx,cz]=this.centre(),m=this.W*this.zoom/this.w,X=v=>(v-cx)*m+this.W/2,Y=v=>(cz-v)*m+this.H/2;x.setTransform(d,0,0,d,0,0);x.fillStyle='#f9f1d4';x.fillRect(0,0,this.W,this.H);x.imageSmoothingQuality='high';
+    x.globalAlpha=.94;this.paper(x,X,Y,m,cx,cz,this.W,this.H,d);x.globalAlpha=1;
+    const run=(a,b,c,w,dash)=>{x.beginPath();let on=false,z=0,q;for(const p of this.line){if(p[2]<a||p[2]>b)continue;on&&p[2]>=z&&p[2]-z<900&&Math.hypot(p[0]-q[0],p[1]-q[1])<1500?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]));on=true;z=p[2];q=p}x.setLineDash(dash||[]);x.strokeStyle=c;x.lineWidth=w;x.lineJoin='round';x.stroke();x.setLineDash([])},k=Math.min(1.6,.8+this.size*.12+this.zoom*.05);
+    run(0,1e9,'#fff8e4',6*k);let e=0;for(const[a,b]of this.tun){run(e,a,'#17332a',3*k);run(a,b,'#17332a',3*k,[4*k,3*k]);e=b}run(e,199e3,'#17332a',3*k);for(const l of LINES)if(!l.loop)run(l.from,l.to,l.electric?'#a02c22':'#17332a',3*k);const used=[];
+    x.font=`700 ${Math.round(12*Math.min(k,1.25))}px "Zilla Slab",Georgia,serif`;x.textBaseline='middle';
+    const main=['Los Gatos','Santa Cruz','San Jose','Gilroy','Watsonville','Capitola','Morgan Hill','Campbell','Laurel','Felton','Aromas','Coyote'],see=[];
+    for(const q of this.stops){const p=this.pos(q.s),u=X(p.x),v=Y(p.z);if(u<-9||v<-9||u>this.W+9||v>this.H+9||see.some(o=>o.q.name===q.name))continue;const r=(q.flag?2.4:3.6)*k;x.beginPath();x.arc(u,v,r,0,7);x.fillStyle='#fff8e4';x.fill();x.lineWidth=q.flag?1.5:2;x.strokeStyle='#17332a';x.stroke();see.push({q,u,v,o:main.includes(q.name)?main.indexOf(q.name):q.flag?200:100})}
+    for(const{q,u,v,o}of see.slice().sort((a,b)=>a.o-b.o)){if(q.flag&&this.zoom<1.8)continue;const n=plainStop(q.name),w=x.measureText(n).width;for(const[px,y]of[[u+8*k,v],[u-8*k-w,v],[u-w/2,v+14*k],[u-w/2,v-14*k],[u+4*k,v+13*k],[u+4*k,v-13*k],[u-4*k-w,v+13*k],[u-4*k-w,v-13*k]]){const py=clamp(y,9,this.H-9);if(px<2||px+w>this.W-2||used.some(r=>Math.abs(r[1]-py)<15*k&&px<r[0]+r[2]+4&&r[0]<px+w+4)||see.some(e=>!(o<100&&e.q.flag&&e.q.name!==q.name)&&Math.abs(e.v-py)<9*k&&e.u>px-4*k&&e.u<px+w+4*k))continue;used.push([px,py,w]);x.fillStyle='#fff8e4d9';x.fillRect(px-3,py-8*k,w+6,16*k);x.fillStyle='#17332a';x.fillText(n,px,py+.5);break}}
+    const p=this.pos(t),u=X(p.x),v=Y(p.z);if(foot){x.beginPath();x.arc(X(foot.x),Y(foot.z),4*k,0,7);x.fillStyle='#2b62c4';x.fill();x.lineWidth=1.5;x.strokeStyle='#fff';x.stroke()}
+    x.save();x.translate(clamp(u,7,this.W-7),clamp(v,7,this.H-7));x.rotate(Math.atan2(p.tx,p.tz)+(this.st.train?.dir<0?Math.PI:0));x.beginPath();x.moveTo(0,-10*k);x.lineTo(7*k,7*k);x.lineTo(0,3.5*k);x.lineTo(-7*k,7*k);x.closePath();x.fillStyle='#d22f1d';x.fill();x.lineWidth=2;x.strokeStyle='#fff';x.stroke();x.restore()}
+}

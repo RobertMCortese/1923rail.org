@@ -1,0 +1,6 @@
+const{chromium}=require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright');
+(async()=>{const[P,A,B,DAY,HH,W,H]=process.argv.slice(2);const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:+W||1000,height:+H||640}});p.on('pageerror',e=>console.log('ERR',e.message.slice(0,300),(e.stack||'').split('\n').slice(1,4).join('|')));p.on('console',m=>m.type()==='error'&&!/ERR_/.test(m.text())&&console.log('C',m.text().slice(0,300)));
+await p.route('**/cdn.jsdelivr.net/**',r=>r.fulfill({path:'/tmp/w/t/node_modules/babylonjs/babylon.js',contentType:'text/javascript'}));await p.route('**/fonts.googleapis.com/**',r=>r.abort());
+await p.goto(`http://localhost:${P}/`);await p.waitForFunction("!document.getElementById('go').disabled",null,{timeout:52000});
+await p.screenshot({path:'/tmp/w/tr/pl0.jpg',type:'jpeg'});await p.selectOption('#pfrom',A);await p.selectOption('#pto',B);await p.waitForTimeout(500);
+console.log(await p.evaluate(()=>document.getElementById('psay').innerText+' || '+document.getElementById('pout2').innerText.replace(/\n+/g,' | ').slice(0,900)));await p.screenshot({path:'/tmp/w/tr/pl1.jpg',type:'jpeg'});await b.close()})().catch(e=>{console.log(e.message.slice(0,300));process.exit(1)})

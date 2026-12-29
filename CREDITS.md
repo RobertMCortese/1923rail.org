@@ -1,0 +1,48 @@
+# Credits and sources
+
+Checked on December 29, 2026. "Paid use" says whether the source's terms allow a site that takes donations or shows ads. All of them do.
+
+## Software
+
+| What | License | Paid use |
+| --- | --- | --- |
+| [Babylon.js](https://www.babylonjs.com/) 9.38.1, `site/babylon.js`, copyright The Babylon.js team | Apache 2.0 ([text](third_party/babylonjs-LICENSE.md), [notice](third_party/babylonjs-NOTICE.md)) | Yes |
+| [Acorn](https://github.com/acornjs/acorn) 8.18.0, `tools/net/acorn.js` (building only) | MIT ([text](third_party/acorn-LICENSE)) | Yes |
+| Zilla Slab, loaded by the page from Google Fonts | SIL Open Font License | Yes |
+| Old Standard TT and Jost, lettering drawn into the map pictures (the font files are not included) | SIL Open Font License | Yes |
+
+## Land, track and trees
+
+| What | Source | License | Paid use |
+| --- | --- | --- | --- |
+| Ground heights, 2020 laser survey of Santa Clara County | US Geological Survey, 3D Elevation Program | Public domain | Yes |
+| Old maps, and the streets, houses and shorelines traced from them | US Geological Survey topographic sheets, 1897 to 1953 | Public domain | Yes |
+| Today's roads, rails, creeks, borders and place names, where the old ones follow them | US Geological Survey, The National Map; US Census Bureau | Public domain | Yes |
+| Track positions and some old streets | [OpenHistoricalMap](https://www.openhistoricalmap.org/copyright). Map data courtesy of the OpenHistoricalMap project, in the public domain unless otherwise noted | CC0 | Yes |
+| Trees, Santa Clara and Santa Cruz Counties | California Department of Fish and Wildlife, VegCAMP, [ds3116](https://filelib.wildlife.ca.gov/Public/BDB/GIS/BIOS/metadata/DS3116.html); map by Tukman Geospatial and Aerial Information Systems. Simplified and changed for this ride | CC BY 4.0 | Yes, with credit |
+| Trees, San Mateo County | California Department of Fish and Wildlife, VegCAMP, [ds3021](https://filelib.wildlife.ca.gov/Public/BDB/GIS/BIOS/metadata/DS3021.html); Golden Gate National Parks Conservancy, Tukman Geospatial and Aerial Information Systems. Simplified and changed for this ride | CC BY 4.0 | Yes, with credit |
+| Trees elsewhere | US Forest Service tree canopy cover; LANDFIRE 2025 vegetation type and height | US government work, public domain | Yes |
+
+OpenHistoricalMap marks a few objects with other licenses, such as old marsh outlines. Only its tracks and streets are used here. A search on the day of this check found no track or street around the ride with a license other than public domain or CC0. OpenStreetMap data is not used.
+
+## Sounds
+
+| What | Source | License | Paid use |
+| --- | --- | --- | --- |
+| Trains, streetcars, farm animals, street life, some birds | [USC Optical Sound Effects Library](https://archive.org/details/sound-effect-libraries-red-gold-sunset-editorial): Gold Tapes, Red Library, Sunset Editorial | CC0 | Yes |
+| Jays, ravens, thrush, killdeer, flicker, flycatcher, western gull, white-crowned sparrow | US National Park Service, [sound gallery](https://www.nps.gov/subjects/sound/gallery.htm) | Public domain | Yes |
+| Western meadowlark, dipper, robin, yellowthroat, savannah sparrow, vireo, coot, coyote | US National Park Service, [Yellowstone sound library](https://www.nps.gov/yell/photosmultimedia/soundlibrary.htm) | Public domain | Yes |
+| Red-winged blackbirds, Point Reyes Station | [radio aporee, archive.org](https://archive.org/details/aporee_22352_25938) | Public domain mark | Yes |
+| Spotted towhee | [Thomas Evdokimoff, radio aporee](https://archive.org/details/aporee_68339_79129) | Public domain mark | Yes |
+| House sparrows | [TonyW, radio aporee](https://archive.org/details/aporee_27778_32011) | Public domain mark | Yes |
+| Mourning dove, `site/snd/dove.mp3`, shortened | [davidells](https://archive.org/details/20110428195929MourningDoveHalfSong) | CC BY-SA 3.0 | Yes, with credit |
+| "All aboard!" | Robert Cortese | All rights reserved | By Robert |
+| Station calls, made with [Qwen3-TTS CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice), its built-in speaker "Ryan" (no real person's voice was copied for this ride) | Model: Apache 2.0 | All rights reserved | By Robert |
+
+## History
+
+Train times and speeds come from Southern Pacific employee timetables of 1923 (Coast Division 116, Western Division 185), scanned by the California State Railroad Museum: [archive.org](https://archive.org/details/cscrm_2021_02_000944). They were printed before 1931, so their US copyright has run out. The scans themselves are not included.
+
+Dates, places and stories come from many books, sites and local historians. They are linked in `notes/` and from the green ? markers in the ride. Only facts were taken from them, retold in our own words. Their pictures are not included.
+
+With thanks to the [Society for the Preservation of Carter Railroad Resources (SPCRR), Fremont](https://www.spcrr.org), whose newsletters are a source for the history in this ride. None of its pictures, maps or drawings are included.
