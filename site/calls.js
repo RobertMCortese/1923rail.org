@@ -2,8 +2,8 @@
 // "All aboard!" is a real voice, the ride's maker. The station names are made by a computer. The files hold about 14 stops each; only the coming stop's two clips are
 // unpacked and kept, for phones that are short of memory. A stop without a clip stays silent.
 class Calls{
-  constructor(st,snd){this.st=st;this.snd=snd;this.till=0;this.packs=new Map();fetch('calls.json').then(r=>r.ok?r.json():null).then(d=>this.d=d).catch(()=>{})}
-  pack(n){let p=this.packs.get(n);if(!p){p=fetch('call/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer);p.catch(()=>setTimeout(()=>this.packs.delete(n),9000));this.packs.set(n,p);if(this.packs.size>3)for(const k of this.packs.keys())if(k&&k!==n){this.packs.delete(k);break}}return p}
+  constructor(st,snd){this.st=st;this.snd=snd;this.till=0;this.packs=new Map();fetch('calls.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>this.d=d).catch(()=>{})}
+  pack(n){let p=this.packs.get(n);if(!p){p=fetch('call/'+n+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer);p.catch(()=>setTimeout(()=>this.packs.delete(n),9000));this.packs.set(n,p);if(this.packs.size>3)for(const k of this.packs.keys())if(k&&k!==n){this.packs.delete(k);break}}return p}
   get(k,[n,a,len]){const S=this.snd;k='call '+k;if(S.B[k]!==undefined)return;S.B[k]=null;this.pack(n).then(b=>new Promise((y,x)=>S.c.decodeAudioData(b.slice(a,a+len),y,x))).then(b=>{if(S.B[k]===null)S.B[k]={b,at:0,len:b.duration,a:0,z:b.duration}}).catch(()=>{})}
   say(k,out){const S=this.snd,st=this.st,q=S.B['call '+k],t=S.c.currentTime;if(!q)return false;if(t<this.till+.6)return true;
     const v=st.away?'seat':st.view,cab=v==='driver'||v==='front',d=S.dist||0,vol=st.away?.75:v==='seat'?.6:cab?.3:(out?.75:.45)*clamp(1.05-d/(out?150:90),0,1);this.till=t+q.len;if(vol>.01)S.play('call '+k,vol,{low:v==='seat'?9000:cab?2600:out?9000:3200,echo:v==='seat'?.05:.12,to:v==='seat'?undefined:S.train});return true}
