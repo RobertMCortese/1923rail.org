@@ -57,3 +57,9 @@ Added with version 54:
 
 - Stockton, Lodi and Sacramento: [Elk Grove Historical Society](https://elkgrovehistoricalsociety.com/), [American-Rails](https://www.american-rails.com), [City of Sacramento](https://www.cityofsacramento.gov), [Lodi Wine](https://www.lodiwine.com/blog/Historic-Lodi), and the Wikipedia articles linked in [notes/notes_traction.md](notes/notes_traction.md). Facts only.
 - Overhead map between Stockton and Sacramento: US Geological Survey sheets of 1908 to 1913 (public domain).
+
+Added with version 55, music:
+
+Library of Congress National Jukebox transfers, as uploaded to archive.org by the Hessel Digital Library, each marked public domain in the United States there:
+Blaze Away (Arthur Pryor's Band, 1909), Up the Street (Arthur Pryor's Band, 1912), The Southerner (Conway's Band, 1915), San Francisco Souvenir March (Pietro Deiro, 1916), Sirens Waltz (Pietro Deiro, 1915), Three O'Clock in the Morning (Paul Whiteman, 1922), Stumbling (Paul Whiteman, 1922), Rose Room (Joseph C. Smith's Orchestra, 1918), Hold Me (Art Hickman's Orchestra, 1919), Kitten on the Keys (Frank Banta and Jack Austin, 1922), 1915 Rag (Mike Bernard, 1913), 'O sole mio (Enrico Caruso, 1916), L'addio a Napoli (Enrico Caruso, 1919), Estudiantina Waltz (Athenian Mandolin Quartet, 1916), Hawaiian Echoes (Louise and Ferera, 1916). Dates are recording dates. Item addresses: https://archive.org/details/ plus the first name in each line of TUNES (music.js).
+Rule: recordings published through 1925 are public domain in the US since January 1, 2026: https://adp.library.ucsb.edu/index.php/resources/detail/516 . Other countries differ.
