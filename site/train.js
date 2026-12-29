@@ -19,7 +19,7 @@ class Train{
   get nose(){return[3.05,6.55]}
   get beam(){return[0,3.9,5.3]}
   get car(){return{x:1,z0:-7.68,dz:1.64,rows:9,sit:2.66,up:2.95}}
-  letter(par,text,w,h,x,y,z,bg,fg){const mt=this.w.label(text+w,w,h,bg,fg);const t=mt.diffuseTexture,c=t.getContext(),H=Math.round(1024*h/w);c.fillStyle=bg;c.fillRect(0,0,1024,H);c.fillStyle=fg;let q=H*.8;do{c.font=`700 ${q}px Georgia,serif`;q*=.94}while(c.measureText(text).width>960);c.fillText(text,512,H*.54);t.update();mt.emissiveColor.set(0,0,0);
+  letter(par,text,w,h,x,y,z,bg,fg){const mt=this.w.label(text+w,w,h,bg,fg),K=World.lettering,k=[text+w,w,h,bg,fg,undefined].join('|'),t=mt.diffuseTexture;if(!K.has(k)){K.set(k,t);const c=t.getContext(),H=Math.round(1024*h/w);c.fillStyle=bg;c.fillRect(0,0,1024,H);c.fillStyle=fg;let q=H*.8;do{c.font=`700 ${q}px Georgia,serif`;q*=.94}while(c.measureText(text).width>960);c.fillText(text,512,H*.54);t.update()}mt.emissiveColor.set(0,0,0);
     mt.backFaceCulling=true;for(const k of[-1,1]){const p=BABYLON.MeshBuilder.CreatePlane('txt',{width:w,height:h},this.sc);p.material=mt;p.parent=par;p.position.set(x*k,y,z);p.rotation.y=k<0?Math.PI/2:-Math.PI/2;p.isPickable=false}}
   engine(k){const g=new Geo(),gr=hex('#55595b'),red=hex('#7d2e23'),brass=hex('#c79a45'),dk=hex('#17191a'),wood=hex('#6b4a30'),cr=hex('#e9e1cb');
     g.cyl(.86,.8,5.9,0,2.72,.75,'z',k,20).cyl(.87,.87,1.3,0,2.72,4.3,'z',gr,20).cyl(.7,.62,.16,0,2.72,5.02,'z',gr,18).cyl(.12,.12,.12,0,2.72,5.14,'z',brass,8);

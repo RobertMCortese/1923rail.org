@@ -32,7 +32,9 @@ const SL={
   last:1,
   // (Babylon tells of a new mesh only later, so its own lists are listened to instead)
   watch(sc){const tap=(n,f)=>{const o=sc[n];sc[n]=function(x,...a){f(x);return o.call(this,x,...a)}};
-    tap('addMesh',m=>{m._gen=SL.now();if(SL.active){m.layerMask=SL.bit;SL.job.set.m.add(m)}});
+    tap('addMesh',m=>{m._gen=SL.now();if(SL.active){m.layerMask=SL.bit;SL.job.set.m.add(m)}else SL.seen=null});tap('removeMesh',m=>{if(m.layerMask!==SL.bit&&m.layerMask!==0)SL.seen=null});
+    // Babylon asks every thing on its list whether it is to be drawn: those in the making, and those being cleared away, are left out
+    const all=sc.getActiveMeshCandidates;sc.getActiveMeshCandidates=()=>{if(!SL.two?.())return all();if(!SL.seen){const d=sc.meshes.filter(m=>m.layerMask!==SL.bit&&m.layerMask!==0);SL.seen={data:d,length:d.length}}return SL.seen};
     tap('addTransformNode',n=>{if(SL.active)SL.job.set.t.add(n)});tap('addMaterial',x=>{if(SL.active)SL.job.set.x.add(x)});
     tap('addCamera',c=>{if(SL.active)c.layerMask|=SL.bit})}
 };

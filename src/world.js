@@ -140,7 +140,7 @@ class World{
     this.rails=new RailBridges(this);
     const L=this.line,{cell:c,nx,nz}=this.d;this.depots=[];
     for(const[name,s0]of this.d.stations){const s=Math.max(62,s0);
-      const cost=k=>{let q=0;const want=this.part.stations?.find(e=>e[0]===name)?.[2];if(want&&want!==k)q+=1e3;for(const o of[-24,0,24]){const[x,,z]=L.off(s+o,k*20);if(this.part.loop)for(const r of this.townData.roads)if(r.k==='hwy')for(let i=0;i<r.p.length;i+=2)if(Math.abs(r.p[i][0]-x)<9&&Math.abs(r.p[i][1]-z)<9)q+=.2}for(let a=-14;a<=14;a+=7){const[x,y,z]=L.off(s+a,k*13);q+=Math.abs(this.h(x,z)-y)+(this.s2(this.cd,x,z)<16?9:0)}return q};
+      const cost=k=>{let q=0;const want=this.part.stations?.find(e=>e[0]===name)?.[2];if(want&&want!==k)q+=1e3;for(const T of this.steam||[])if(!T.second&&!T.el){let m=0;for(const o of[-16,-8,0,8,16])for(const l of[6,10,14]){const c=L.off(s+o,k*l);for(let i=0;i<T.L.n;i++)if(Math.abs(T.L.x[i]-c[0])<4&&Math.abs(T.L.z[i]-c[2])<4){m=1;break}}q+=m*400} /* a depot never stands on another line's track */for(const o of[-24,0,24]){const[x,,z]=L.off(s+o,k*20);if(this.part.loop)for(const r of this.townData.roads)if(r.k==='hwy')for(let i=0;i<r.p.length;i+=2)if(Math.abs(r.p[i][0]-x)<9&&Math.abs(r.p[i][1]-z)<9)q+=.2}for(let a=-14;a<=14;a+=7){const[x,y,z]=L.off(s+a,k*13);q+=Math.abs(this.h(x,z)-y)+(this.s2(this.cd,x,z)<16?9:0)}return q};
       const side=this.part.electric?-1:cost(1)<=cost(-1)?1:-1;this.depots.push({name,s,side});if(this.part.electric&&this.inStreet(s,5))continue;
       const p=L.at(s);
       for(let j=-8;j<=8;j++)for(let i=-8;i<=8;i++){const a=Math.round(p.x/c)+i,b=Math.round(p.z/c)+j;if(a<0||b<0||a>=nx||b>=nz)continue;
@@ -230,7 +230,10 @@ class World{
     const w=BABYLON.MeshBuilder.CreateLineSystem('wires',{lines:wires},this.sc);w.color=new BABYLON.Color3(.2,.2,.2);w.alpha=.55;w.isPickable=false;w.freezeWorldMatrix();
   }
   // poles stand every 45 metres, stepped along a little where that spot is a road or a stream
-  poleAt(n){const C=this.pk??=new Map();let v=C.get(n);if(v!==undefined)return v;v=n;let bc=1e9;for(const o of[0,3,-3,6,-6,9,-9,12,-12,15,-15,18,-18,21,-21]){const s=n+o;if(s<5||s>this.line.len-5||this.inT(s,8))continue;const q=this.line.off(s,this.wlat(s)),c=(this.s2(this.rd,q[0],q[2])<1?100:0)+(this.s2(this.cd,q[0],q[2])<8.5?60:0)+Math.abs(o);if(c<bc){bc=c;v=s}}C.set(n,v);return v}
+  // is this spot on another line's track, or closer to it than r metres?
+  onRails(x,z,r){if(!this.railCells){const M=this.railCells=new Map();for(const T of this.steam||[])for(let i=0;i<T.L.n;i++){const X=T.L.x[i],Z=T.L.z[i],k=(X>>4)*65536+(Z>>4);let a=M.get(k);if(!a)M.set(k,a=[]);a.push(X,Z,i+1<T.L.n?T.L.x[i+1]:X,i+1<T.L.n?T.L.z[i+1]:Z)}}
+    for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const a=this.railCells.get(((x>>4)+i)*65536+(z>>4)+j);if(a)for(let k=0;k<a.length;k+=4){const u=a[k+2]-a[k],v=a[k+3]-a[k+1],t=clamp(((x-a[k])*u+(z-a[k+1])*v)/(u*u+v*v||1),0,1);if((a[k]+u*t-x)**2+(a[k+1]+v*t-z)**2<r*r)return true}}return false}
+  poleAt(n){const C=this.pk??=new Map();let v=C.get(n);if(v!==undefined)return v;v=n;let bc=1e9;for(const o of[0,3,-3,6,-6,9,-9,12,-12,15,-15,18,-18,21,-21]){const s=n+o;if(s<5||s>this.line.len-5||this.inT(s,8))continue;const q=this.line.off(s,this.wlat(s)),c=(this.s2(this.rd,q[0],q[2])<1?100:0)+(this.s2(this.cd,q[0],q[2])<8.5?60:0)+(this.onRails(q[0],q[2],2.2)?200:0)+Math.abs(o);if(c<bc){bc=c;v=s}}C.set(n,v);return v}
   dirt(){return this.verge??=(()=>{const m=this.mat('verge');new Surface(m,{a:this.tiles.earth,d:this.tiles.dapple,size:2.1,bump:1.1,shade:.9,dapple:.1});return m})()}
   // does a road run along here, close beside the car line?
   byRoad(s){const k=s/40|0,M=this.byR??=[];if(M[k]===undefined){let n=0;for(let i=-2;i<=2;i++)for(const l of[-11,-7,7,11]){const o=this.line.off(k*40+20+i*18,l);if(this.s2(this.rd,o[0],o[2])<4){n++;break}}M[k]=n>2}return M[k]}
@@ -259,7 +262,7 @@ class World{
   blot(out,x,z,r){ // soft shadow lying on the slope, stretched away from the sun
     const cx=x+r*.55,cz=z+r*.35,e=3,gx=(this.h(cx+e,cz)-this.h(cx-e,cz))/6,gz=(this.h(cx,cz+e)-this.h(cx,cz-e))/6,l=Math.hypot(gx,1,gz),q=new BABYLON.Quaternion();
     BABYLON.Quaternion.FromUnitVectorsToRef(V(0,1,0),V(-gx/l,1/l,-gz/l),q);out.push(...BABYLON.Matrix.Compose(V(r*1.25,1,r),q,V(cx,this.h(cx,cz)+.16,cz)).asArray())}
-  label(text,w,h,bg,fg,font){const t=new BABYLON.DynamicTexture('t'+text,{width:1024,height:Math.round(1024*h/w)},this.sc,true),H=Math.round(1024*h/w),x=t.getContext();x.fillStyle=bg;x.fillRect(0,0,1024,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';
+  label(text,w,h,bg,fg,font){const K=World.lettering??=new Map(),k=[text,w,h,bg,fg,font].join('|'),had=K.get(k);if(had)return this.mat('m'+text,{backFaceCulling:true,zOffset:-3,zOffsetUnits:-8,diffuseTexture:had,emissiveColor:new BABYLON.Color3(.12,.12,.12)});const t=new BABYLON.DynamicTexture('t'+text,{width:1024,height:Math.round(1024*h/w)},this.sc,true),H=Math.round(1024*h/w),x=t.getContext();x.fillStyle=bg;x.fillRect(0,0,1024,H);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';
     let z=H*.72;do{x.font=`700 ${z}px ${font||'Georgia,serif'}`;z*=.94}while(x.measureText(text).width>940);x.fillText(text,512,H*.53);t.update();t.anisotropicFilteringLevel=8;return this.mat('m'+text,{backFaceCulling:true,zOffset:-3,zOffsetUnits:-8,diffuseTexture:t,emissiveColor:new BABYLON.Color3(.12,.12,.12)})}
   skyLight(){const q=this.skyM,v=n=>q.setVector3(n[0],V(...n[1])),s=SKY;[['sunV',s.sun],['moonV',s.moon],['hor',s.hor],['low',s.low],['mid',s.mid],['top',s.top],['clA',s.cl],['clB',s.cs]].forEach(v);q.setFloat('t',SURF.t);q.setFloat('night',s.night);q.setFloat('turn',s.turn());q.setFloat('full',s.full);q.setFloat('cover',[.53,.56,.55,.45][s.season])}
   towns(){const L=this.line,R=rng(12),yel=hex('#d8b25a'),brn=hex('#6a4327'),roof=hex('#6b5a4c'),plank=hex('#9a8360'),dark=hex('#2b2f31');
@@ -341,13 +344,13 @@ class World{
   street(used){ // the shops of Los Gatos, facing the depot across the street
     const L=this.line,q=this.depots.find(e=>e.name==='Los Gatos'),k=q.side,f=new Skin(),r=new Skin(),g=new Geo(),Q=this.skin.cells,S=[];let n=0;
     for(let s=q.s-58;s<q.s+150;s+=8.3){if(s>q.s-38&&s<q.s+42)continue;const p=L.at(s),T=this.town_,ay=Math.atan2(p.tx,p.tz)-k*Math.PI/2,go=[0,2,4,6,8,-2,-4].find(e=>{const m=L.off(s,k*(44+e)),C=Math.cos(ay),D=Math.sin(ay);return[[-4,-7],[4,-7],[-4,7],[4,7],[0,7],[0,-7],[-4,0],[4,0]].every(o=>!T.onRoad(m[0]+o[0]*C+o[1]*D,m[2]-o[0]*D+o[1]*C,null,-1))&&T.free(m[0],m[2],ay,[3.85,7])});if(go===undefined)continue;const lat=k*(44+go),c=L.off(s,lat),fr=L.off(s,k*(37+go));if([-5,5].some(e=>{const o=L.off(s+e,lat);return this.s2(this.cd,o[0],o[2])<22}))continue;
-      const y=this.h(fr[0],fr[2]);if(Math.abs(this.h(c[0],c[2])-y)>4)continue;const v=[0,3,1,2,1,3,0,2][n++%8],ry=Math.atan2(p.tx,p.tz);used.push([c[0],c[2]]);S.push(c);this.town_.claim(c[0],c[2],ry-k*Math.PI/2,[3.85,7.1]);
+      const y=this.h(fr[0],fr[2]);if(Math.abs(this.h(c[0],c[2])-y)>4)continue;n++;const ry=Math.atan2(p.tx,p.tz),lot={x:c[0],z:c[2],ry:ry-k*Math.PI/2,size:2};(this.lotRow??=[]).push(lot);SHOPS.assign(this,this.lotRow);const v=lot.v-7;used.push([c[0],c[2]]);S.push(c);this.town_.claim(c[0],c[2],ry-k*Math.PI/2,[3.85,7.1]);
       for(const G of[f,r,g])G.at(c[0],y+.15,c[2],0,ry-k*Math.PI/2,0);
-      const wood=v===3,sd=wood?Q.sw:Q.sb,tint=[[1,1,1],[1,1,1],[1,1,1],hex('#d9cfae')][v],H=7.7;f.wall(Q['s'+v],0,7,0,8,0,tint);for(const e of[-1,1])f.wall(sd,e*4,0,e*Math.PI/2,14,0,tint);f.wall(sd,0,-7,Math.PI,8,0,tint);
+      const wood=v===3,sd=wood?Q.sw:v?Q.sp:Q.sb,tint=lot.c,H=7.7;SHOPS.face(f,Q,lot);for(const e of[-1,1])f.wall(sd,e*4,0,e*Math.PI/2,14,0,tint);f.wall(sd,0,-7,Math.PI,8,0,tint);
       r.quad([[-4,H-.6,-7],[4,H-.6,-7],[4,H-.4,7],[-4,H-.4,7]],[[0,0],[3,0],[3,5],[0,5]],[0,1,0],[.35,.33,.31]);
       const tr=v===1?hex('#7a3b2a'):[.88,.85,.76];g.box(8.2,.3,.6,0,H-.1,7.15,tr).box(8.1,.2,.4,0,H-.38,7.1,tr).box(8.05,.16,.3,0,4.35,7.08,tr);
       g.box(8.3,.14,3.2,0,.02,8.6,hex('#a39a89'));
-      const aw=[hex('#7d8f72'),hex('#a5583f'),hex('#d8cba8'),hex('#6d7f91')][v];for(let i=0;i<16;i++){const x=-3.8+i*.475,co=i%2?aw:[.88,.84,.72];g.face([[x,3.5,7.06],[x+.475,3.5,7.06],[x+.475,2.75,9],[x,2.75,9]],co,[0,1,.4]);g.face([[x,2.75,9],[x+.475,2.75,9],[x+.475,2.5,9.01],[x,2.5,9.01]],co,[0,0,1])}
+      SHOPS.trim(g,lot);
       if(n%3===0){for(const e of[-3.9,3.9])g.box(.12,2.6,.12,e,1.3,9.9,hex('#4a3a2a'));g.box(7.9,.1,.1,0,1.05,9.9,hex('#5a4632'))}}
     if(!n)return;f.home().mesh('shops',this.sc,this.front).freezeWorldMatrix();r.home().mesh('shoproofs',this.sc,this.shingle).freezeWorldMatrix();g.home().mesh('shoptrim',this.sc,this.wood).freezeWorldMatrix();const B=[];for(const c of S)this.blot(B,c[0],c[2],8);this.shadeInst(B)}
   // fair-weather clouds: layers of noise on a flat ceiling far overhead, brighter where the sun gets in, drifting with the wind

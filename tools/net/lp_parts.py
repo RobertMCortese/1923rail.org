@@ -79,3 +79,16 @@ P+=[('WD',28900,44300,[['Livermore',29875,1],['Trevarno',32505,0,'s'],['Ulmar',3
  ('WG',66900,74900,[['Tracy',68295,1],['Banta',73435,1]]),
  ('WH',72100,87100,[['Banta',73435,1],['Mossdale',80430,0,'s'],['Lathrop',85645,1]]),
  ('WI',84400,102455,[['Lathrop',85645,1],['French Camp',92975,1],['Stockton',100415,-1]])]
+# Central California Traction: Stockton by Lodi Junction to Sacramento, and the branch into Lodi (metres 100000 on), mileage of the 1910s sheets
+P+=[('CA',0,11900,[['Stockton (Traction car)',60,0,'s'],['Weber and Aurora (Traction car)',600,0,'s'],['Park and Aurora (Traction car)',1270,0,'s'],['Wilson Way (Traction car)',1960,0,'s'],['Car Shops',3240,0,'s'],['Foppiano',10150,0,'s']]),
+ ('CB',9300,19400,[['Foppiano',10150,0,'s'],['Morada',11700,0,'s'],['Black Lands',13955,0,'s'],['Norton',16355,0,'s'],['Haight',17855,0,'s'],['Ampere',18755,0,'s']]),
+ ('CC',18000,27700,[['Ampere',18755,0,'s'],['Kettleman',20455,0,'s'],['Lodi Junction',21580,0,'s'],['Roma',22950,0,'s'],['Dougherty',25305,0,'s'],['Youngstown',26900,0,'s']]),
+ ('CD',26000,36800,[['Youngstown',26900,0,'s'],['Peltier',28505,0,'s'],['Kennefick',33360,0,'s']]),
+ ('CE',32500,43800,[['Kennefick',33360,0,'s'],['Herald',40350,0,'s'],['Centralia',42965,0,'s']]),
+ ('CF',42000,55000,[['Centralia',42965,0,'s'],['Walmort',49745,0,'s'],['Dillard',52540,0,'s'],['Wilton',54375,0,'s']]),
+ ('CG',53500,62500,[['Wilton',54375,0,'s'],['Sheldon',57730,0,'s'],['Coffing',61430,0,'s']]),
+ ('CH',60500,73900,[['Coffing',61430,0,'s'],['Pioneer',66840,0,'s'],['Polk',72990,0,'s']]),
+ ('CI',72000,79500,[['Polk',72990,0,'s'],['Colonial Heights',76130,0,'s'],['State Fair Grounds',77785,0,'s'],['Second Avenue',78300,0,'s']]),
+ ('CK',77400,84645,[['Second Avenue',78300,0,'s'],['Alhambra and Y',79985,0,'s'],['Twenty-first and X (Traction car)',81350,0,'s'],['Tenth and X (Traction car)',82720,0,'s'],['Eighth and R (Traction car)',83770,0,'s'],['Sacramento, Eighth and K',84580,0,'s']]),
+ ('CJ',100000,103865,[['Lodi Junction (Lodi car)',100160,0,'s'],['Cherokee Lane',102090,0,'s'],['Lodi Avenue',103090,0,'s'],['Lodi, Sacramento and Pine',103500,0,'s'],['Lodi, Locust Street',103790,0,'s']])]
+

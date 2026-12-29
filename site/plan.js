@@ -11,38 +11,71 @@ const Planner=(()=>{
   function hops(day,has,city){if(KEEP&&KEEP.day===day&&KEEP.has===has.id&&KEEP.city===city)return KEEP.H;const out=[],num=new Map();let nk=0;for(let d=-1;d<3;d++){const w=String((((day+d-1)%7)+7)%7+1);for(const t of RAIL.trains){const D=RIDE[t.line];if(!D||!t.days.includes(w)||TOWNCAR.has(t.line)&&(!city||d>1))continue;let p=null;const S=t.S.filter(o=>o.k&&has(nm(o.at)));
         for(const o of S){if(p)out.push({t,id:t.no+(t.line==='niles'&&t.no!=='504'||t.line==='milpitas'||t.line==='altamont'?'w':'')+'/'+d,line:t.line==='over'&&(p.at==='College Park'||o.at==='College Park')?'wye':t.line==='bay'&&(/^(San Jose|College Park)$/.test(p.at)||/^(San Jose|College Park)$/.test(o.at))?'penin':t.line, // these two stand on a track of their own
           d,k:0,a:nm(p.at),b:nm(o.at),dep:p.t+d*1440,arr:o.t+d*1440,dir:Math.sign(o.mi-p.mi)*D});p=o}}}
-    for(const h of out){const id=h.id+(h.line==='penin'||h.line==='wye'||h.line==='bay'?h.line:'');h.k=num.get(id)??(num.set(id,nk),nk++)}
-    out.sort((x,y)=>x.dep-y.dep||x.arr-y.arr);out.at=new Map();for(const h of out){const l=out.at.get(h.a);l?l.push(h):out.at.set(h.a,[h])}if(has.id&&!MEM.lite)KEEP={day,has:has.id,city,H:out};return out}
-  function earliest(H,from,to,t0,first){ // connection scan: the soonest one can be at each station
-    const at=new Map([[from,{t:t0}]]),on=new Map(),walk=s=>{const l=at.get(s);for(const[q,m]of NEXT.get(s)||[]){const t=l.t+m;if(!(at.get(q)?.t<=t))at.set(q,{t,walk:s,dep:l.t,prev:l})}};if(!first)walk(from);
-    for(let i=since(H,t0);i<H.length;i++){const h=H[i],e=at.get(to);if(e&&e.t<=h.dep)break;const id=h.k;let o=on.get(id);if(!o){const l=at.get(h.a);if(!l)continue;if(first&&!l.via&&!l.walk&&h!==first)continue;const same=l.via&&l.via.id===h.id;if(l.t+(l.via&&!same&&!(l.via.t.no==='503'&&h.t.no==='504')?CHANGE:0)>h.dep)continue;o={h,l};on.set(id,o)}
-      const b=at.get(h.b);if(!b||h.arr<b.t){at.set(h.b,{t:h.arr,via:h,on:o});walk(h.b)}}
-    let e=at.get(to);if(!e||!e.via&&!e.walk)return null;const L=[];while(e&&(e.via||e.walk)){if(e.walk){L.unshift({walk:1,from:e.walk,to:L.length?L[0].from:to,dep:e.dep,arr:e.t});e=e.prev}else{L.unshift({t:e.via.t,id:e.via.id,line:e.via.line,d:e.via.d,dir:e.via.dir,from:e.on.h.a,to:e.via.b,dep:e.on.h.dep,arr:e.via.arr});e=e.on.l}}
+    for(const h of out){const id=h.id+(h.line==='penin'||h.line==='wye'||h.line==='bay'?h.line:'');h.k=num.get(id)??(num.set(id,nk),nk++);h.x=ix(h.a);h.y=ix(h.b)}out.nk=nk;
+    out.sort((x,y)=>x.dep-y.dep||x.arr-y.arr);out.D=Float64Array.from(out,h=>h.dep);out.X=Int32Array.from(out,h=>h.x);out.K=Int32Array.from(out,h=>h.k);out.at=new Map();for(const h of out){const l=out.at.get(h.a);l?l.push(h):out.at.set(h.a,[h])}if(has.id)KEEP={day,has:has.id,city,H:out};return out}
+  // ways worth the ride for their own sake: a trip that calls at one of these places has been that way
+  const SCENIC=[['over the Santa Cruz Mountains',['Glenwood','Laurel','Wrights']],['through Niles Canyon',['Sunol','Brightside','Farwell']],['along Monterey Bay',['Aptos','Capitola','Seabright']],['over the bay marshes',['Drawbridge','Alviso']]].map(([say,at])=>({say,at:new Set(at)}));
+  // going by way of a stop also counts when the trip calls just round the corner from it
+  const byWay=n=>new Set([n,...(NEXT.get(n)||[]).filter(([,m])=>m<=7).map(([q])=>q)]);
+  // every stop a trip calls at, in order
+  const calls=r=>{const O=[],add=n=>{if(O[O.length-1]!==n)O.push(n)};for(const l of r.legs){add(l.from);if(!l.walk){const s=l.d*1440;for(const t of /^(84|87)$/.test(l.t.no)?RAIL.trains.filter(t=>t.no===l.t.no).sort((a,b)=>a.S[0].t-b.S[0].t):[l.t])for(const o of t.S)if(o.k&&o.t+s>l.dep&&o.t+s<l.arr)add(nm(o.at))}add(l.to)}return O};
+  const passes=(r,at)=>calls(r).some(n=>at.has(n)),loops=r=>{const c=calls(r);return new Set(c).size<c.length};
+  // stations by number, so that the scans need no looking up of names
+  const NUM=new Map(),NAME=[],WAY=[],ix=n=>{let i=NUM.get(n);if(i===undefined){i=NAME.length;NUM.set(n,i);NAME.push(n);WAY.push([]);WAY[i]=(NEXT.get(n)||[]).map(([q,m])=>[ix(q),m])}return i};
+  // the same scan, but the trip must call at one of the stops in via: every station is kept twice, for riders who have not been there yet (0) and who have (1)
+  function earliestVia(H,from,to,t0,first,via,till=1e9){
+    const N=NAME.length,at=[new Array(N).fill(),new Array(N).fill()],on=[new Array(H.nk).fill(),new Array(H.nk).fill()],V=new Set([...via].map(ix)),T=ix(to),put=(y,s,l)=>{if(V.has(s))y=1;const o=at[y][s];if(o&&o.t<=l.t)return;at[y][s]=l;if(!l.walk&&(l.via||!first))for(const[q,m]of WAY[s])put(y,q,{t:l.t+m,walk:NAME[s],dep:l.t,prev:l})};put(0,ix(from),{t:t0});
+    const{D,X,K}=H;for(let i=since(H,t0),n=H.length;i<n;i++){const e=at[1][T],id=K[i],x=X[i];if(e&&e.t<=D[i]||D[i]>till)break;if(!at[0][x]&&!at[1][x]&&!on[0][id]&&!on[1][id])continue;const h=H[i];
+      for(let y=1;y>=0;y--){let o=on[y][id];if(!o){const l=at[y][x];if(!l||first&&!l.via&&!l.walk&&h!==first)continue;const same=l.via&&l.via.id===h.id;if(l.t+(l.via&&!same&&!(l.via.t.no==='503'&&h.t.no==='504')?CHANGE:0)>h.dep)continue;o=on[y][id]={h,l}}
+        const z=V.has(h.y)?1:y;if(z&&!on[1][id])on[1][id]=o;put(z,h.y,{t:h.arr,via:h,on:o})}}
+    return at[1][T]}
+  function earliest(H,from,to,t0,first,via,till){ // connection scan: the soonest one can be at each station
+    if(via)return trace(earliestVia(H,from,to,t0,first,via,till),to,via);
+    const F=ix(from),T=ix(to),at=new Array(NAME.length).fill(),on=new Array(H.nk).fill(),walk=s=>{const l=at[s];for(const[q,m]of WAY[s]){const t=l.t+m;if(!(at[q]?.t<=t))at[q]={t,walk:NAME[s],dep:l.t,prev:l}}};at[F]={t:t0};if(!first)walk(F);
+    const{D,X,K}=H;for(let i=since(H,t0),n=H.length;i<n;i++){const e=at[T],id=K[i];if(e&&e.t<=D[i])break;let o=on[id];if(!o&&!at[X[i]])continue;const h=H[i];if(!o){const l=at[X[i]];if(!l)continue;if(first&&!l.via&&!l.walk&&h!==first)continue;const same=l.via&&l.via.id===h.id;if(l.t+(l.via&&!same&&!(l.via.t.no==='503'&&h.t.no==='504')?CHANGE:0)>h.dep)continue;o=on[id]={h,l}}
+      const b=at[h.y];if(!b||h.arr<b.t){at[h.y]={t:h.arr,via:h,on:o};walk(h.y)}}
+    return trace(at[T],to)}
+  // from the last station back to the first, and tidied up
+  function trace(e,to,via){if(!e||!e.via&&!e.walk)return null;const L=[];while(e&&(e.via||e.walk)){if(e.walk){L.unshift({walk:1,from:e.walk,to:L.length?L[0].from:to,dep:e.dep,arr:e.t});e=e.prev}else{L.unshift({t:e.via.t,id:e.via.id,line:e.via.line,d:e.via.d,dir:e.via.dir,from:e.on.h.a,to:e.via.b,dep:e.on.h.dep,arr:e.via.arr});e=e.on.l}}
     for(let i=1;i<L.length;i++)if(L[i].id&&L[i].id===L[i-1].id){if(L[i].line===L[i-1].line&&L[i].dir===L[i-1].dir){L[i-1].to=L[i].to;L[i-1].arr=L[i].arr;L.splice(i--,1)}else L[i].through=1}
     // no riding out to meet a train that comes through here anyway
-    for(let i=0;i+1<L.length;i++){const p=L[i],q=L[i+1];if(p.walk||q.walk||q.through)continue;const o=q.t.S.find(o=>o.k&&nm(o.at)===p.from&&o.t+q.d*1440>=p.dep&&o.t+q.d*1440>q.dep&&o.t+q.d*1440<q.arr);if(o){q.from=p.from;q.dep=o.t+q.d*1440;L.splice(i,1);i=Math.max(-1,i-2)}}
+    for(let i=0;i+1<L.length;i++){const p=L[i],q=L[i+1];if(p.walk||q.walk||q.through||via&&!via.has(p.from)&&passes({legs:[p]},via))continue;const o=q.t.S.find(o=>o.k&&nm(o.at)===p.from&&o.t+q.d*1440>=p.dep&&o.t+q.d*1440>q.dep&&o.t+q.d*1440<q.arr);if(o){q.from=p.from;q.dep=o.t+q.d*1440;L.splice(i,1);i=Math.max(-1,i-2)}}
     // a walk at the start can begin just in time
     if(L[0].walk&&L[1]){const m=L[0].arr-L[0].dep;L[0].arr=L[1].dep-CHANGE;L[0].dep=L[0].arr-m}
     return{legs:L,dep:L[0].dep,arr:L[L.length-1].arr,changes:Math.max(0,L.filter(l=>!l.walk&&!l.through).length-1)}}
-  function find(from,to,day,t0,has=ALL,max=5){if(from===to)return[];const near=WALK.find(w=>w.includes(from)&&w.includes(to)&&w[2]<15);if(near)return[{legs:[{walk:1,from,to,dep:t0,arr:t0+near[2]}],dep:t0,arr:t0+near[2],changes:0}];const H=hops(day,has,ONCAR(from)||ONCAR(to)),R=[],soon=earliest(H,from,to,t0);if(!soon)return[];
-    const starts=(H.at.get(from)||[]).filter(h=>h.dep>=t0&&h.dep<t0+1440).slice(0,60);for(const h of starts){const r=earliest(H,from,to,h.dep,h);if(r)R.push(r)}
-    for(const[q,m]of NEXT.get(from)||[]){const p=from;for(const h of(H.at.get(q)||[]).filter(h=>h.dep>=t0+m+CHANGE&&h.dep<t0+1440).slice(0,30)){const r=earliest(H,q,to,h.dep,h);if(r&&!r.legs.some(l=>l.from===from||l.to===from)){const e=h.dep-CHANGE;r.legs.unshift({walk:1,from:p,to:q,dep:e-m,arr:e});r.dep=e-m;R.push(r)}}}
+  function find(from,to,day,t0,has=ALL,max=5,via=null){if(from===to)return[];const near=!via&&WALK.find(w=>w.includes(from)&&w.includes(to)&&w[2]<15);if(near)return[{legs:[{walk:1,from,to,dep:t0,arr:t0+near[2]}],dep:t0,arr:t0+near[2],changes:0}];const H=hops(day,has,ONCAR(from)||ONCAR(to)||!!via&&[...via].some(ONCAR)),R=[],soon=earliest(H,from,to,t0,undefined,via);if(!soon)return[];
+    const starts=(H.at.get(from)||[]).filter(h=>h.dep>=t0&&h.dep<t0+1440).slice(0,60);for(const h of starts){const r=earliest(H,from,to,h.dep,h,via);if(r)R.push(r)}
+    for(const[q,m]of NEXT.get(from)||[]){const p=from;for(const h of(H.at.get(q)||[]).filter(h=>h.dep>=t0+m+CHANGE&&h.dep<t0+1440).slice(0,30)){const r=earliest(H,q,to,h.dep,h,via&&via.has(from)?null:via);if(r&&(via||!r.legs.some(l=>l.from===from||l.to===from))){const e=h.dep-CHANGE;r.legs.unshift({walk:1,from:p,to:q,dep:e-m,arr:e});r.dep=e-m;R.push(r)}}}
     if(!R.length)R.push(soon);
     // keep a trip only if no other one leaves as late, arrives as early and changes as little
     const good=(x,y)=>y.dep>=x.dep&&y.arr<=x.arr&&y.changes<=x.changes&&(y.dep>x.dep||y.arr<x.arr||y.changes<x.changes);
-    const best=Math.min(...R.map(x=>x.arr-x.dep)),keep=R.filter((x,i)=>x.arr-x.dep<=best*2.2+150&&!R.some((y,j)=>good(x,y)||j<i&&y.dep===x.dep&&y.arr===x.arr&&y.changes===x.changes));const out=keep.map(r=>bed(r,H,to)).sort((x,y)=>x.arr-y.arr||y.dep-x.dep);
+    const best=Math.min(...R.map(x=>x.arr-x.dep)),keep=R.filter((x,i)=>x.arr-x.dep<=best*2.2+150&&!R.some((y,j)=>good(x,y)||j<i&&y.dep===x.dep&&y.arr===x.arr&&y.changes===x.changes));let out=keep.map(r=>bed(r,H,to,via)).sort((x,y)=>x.arr-y.arr||y.dep-x.dep);
+    // by way of a stop: no riding back over the same rails, unless every other way takes over two hours more
+    if(via){const ok=out.filter(r=>!loops(r));out=out.filter(r=>ok.includes(r)||!ok.some(o=>o.arr<=r.arr+120))}
     // too late to get there today, but not too late to set out: go as far as the trains go and sleep on the way
-    if(soon.dep<1440&&!out.some(r=>r.dep<1440)){const r=bed(soon,H,to),i=r.legs.findIndex((l,i)=>i&&night(r.legs[i-1].arr,l.dep));if(i>0&&INNS[r.legs[i].from])out.unshift(r)}return out.slice(0,max)}
+    if(soon.dep<1440&&!out.some(r=>r.dep<1440)){const r=bed(soon,H,to,via),i=r.legs.findIndex((l,i)=>i&&night(r.legs[i-1].arr,l.dep));if(i>0&&INNS[r.legs[i].from])out.unshift(r)}return out.slice(0,max)}
   // does the wait from a to b go through the night?
   const night=(a,b)=>b-a>200&&Math.floor((a-210)/1440)<Math.floor((b-210)/1440);
   // a change that lasts all night should be where there is a hotel: get off earlier, or stay on to a place that has one
-  function bed(r,H,to){const L=r.legs,i=L.findIndex((l,i)=>i&&night(L[i-1].arr,l.dep));if(i<1||INNS[L[i].from])return r;const out=[];
+  function bed(r,H,to,via){const L=r.legs,i=L.findIndex((l,i)=>i&&night(L[i-1].arr,l.dep));if(i<1||INNS[L[i].from])return r;const out=[];
     for(let j=i-1;j>=0;j--){const p=L[j];if(p.walk)continue;const S=p.t.S.filter(o=>o.k&&INNS[nm(o.at)]&&nm(o.at)!==p.from&&o.t+p.d*1440>p.dep&&o.t+p.d*1440<=p.arr+240).map(o=>[nm(o.at),o.t+p.d*1440]);if(j&&INNS[p.from])S.push([p.from,L[j-1].arr,1]);
-      for(const[X,arr,stay]of S){if(X===to)continue;const m=earliest(H,X,to,(Math.floor((arr-210)/1440)+1)*1440+300);if(!m||m.legs[0].walk)continue;const A=[...L.slice(0,j),...(stay?[]:[{...p,to:X,arr}]),...m.legs];out.push({legs:A,dep:r.dep,arr:m.arr,far:arr,changes:A.filter(l=>!l.walk&&!l.through).length-1})}}
+      for(const[X,arr,stay]of S){if(X===to)continue;const been=via&&passes({legs:[...L.slice(0,j),...(stay?[]:[{...p,to:X,arr}])]},via),m=earliest(H,X,to,(Math.floor((arr-210)/1440)+1)*1440+300,undefined,been?null:via);if(!m||m.legs[0].walk)continue;const A=[...L.slice(0,j),...(stay?[]:[{...p,to:X,arr}]),...m.legs];out.push({legs:A,dep:r.dep,arr:m.arr,far:arr,changes:A.filter(l=>!l.walk&&!l.through).length-1})}}
     return out.sort((x,y)=>x.arr-y.arr||y.far-x.far)[0]||r}
+  // the scenic ways between two stations: no doubling back over the same stops, and not absurdly longer than the plain way
+  const scenery=r=>SCENIC.filter(w=>passes(r,w.at)).map(w=>w.say);
+  // for each way: the soonest trip that has been there, leaving as late as it can, then the next one after it
+  function scenic(from,to,day,t0,has=ALL,per=2,plain=null){if(WALK.some(w=>w.includes(from)&&w.includes(to)&&w[2]<15))return[];const H=hops(day,has,ONCAR(from)||ONCAR(to)),R=[];
+    const late=(r,t,go)=>{let a=t,b=Math.min(r.arr,t0+1440);while(b-a>1){const m=a+b>>1,x=go(m);if(x&&x.arr<=r.arr){a=m;r=x.dep>=r.dep?x:r}else b=m}return[r,b]}; // leave as late as one can and still be there as soon
+    let q=plain||earliest(H,from,to,t0);if(!q)return[];if(!plain)q=late(q,t0,t=>earliest(H,from,to,t))[0];const quick=q.arr-q.dep,span=quick*1.5+Math.min(75,quick);
+    for(const w of SCENIC){let t=t0;for(let k=0;k<per;k++){const go=t=>earliest(H,from,to,t,undefined,w.at,Math.min(4320,q.dep+span+(k||!plain?1440:240)));let r=go(t);if(!r||r.dep>=t0+1440)break;
+        let b;[r,b]=late(r,t,go);t=Math.max(Math.floor(r.dep)+1,b);r=bed(r,H,to,w.at);
+        if(r.arr-r.dep<=span&&!loops(r)&&!R.some(x=>x.dep===r.dep&&x.arr===r.arr&&x.changes===r.changes))R.push(r)}}
+    return R.sort((x,y)=>x.arr-y.arr||y.dep-x.dep)}
+  // the first trip by each scenic way that a list does not show yet, two at most
+  const more=(R,all)=>{const O=[];for(const w of SCENIC)if(O.length<2&&![...R,...O].some(r=>passes(r,w.at))){const r=all.find(r=>passes(r,w.at));if(r)O.push(r)}return O};
   const served=()=>{const s=new Set();for(const t of RAIL.trains)if(RIDE[t.line])for(const o of t.S)if(o.k)s.add(nm(o.at));return s};
   const miles=l=>WALK.find(w=>w.includes(l.from)&&w.includes(l.to))?.[3]??1;
-  return{find,served,nm,WALK,miles,night}})();
+  return{forget:()=>{KEEP=null},find,scenic,scenery,more,passes,byWay,served,nm,WALK,miles,night}})();
 
 // Riding a planned trip: which stop comes next, when to leave it, and what happens between trains.
 class Trip{
@@ -100,6 +133,7 @@ class PlanWindow{
     const has=Planner.served();this.P=[];for(const q of st.places)if(!this.P.some(p=>p.name===q.pn))this.P.push({name:q.pn,s:q.s,flag:q.flag,on:has.has(q.name),line:q.line});{const on=new Set(this.P.filter(p=>p.on).map(p=>p.name));this.has=n=>on.has(n);this.has.id=1}
     this.W=null;this.a='';this.b='';this.R=[];this.pick=-1;
     const opt='<option value="">Choose a station</option>'+this.sets().map(([n,A])=>`<optgroup label="${n}">${A.map(p=>`<option${p.on?'':' disabled'} value="${p.name}">${p.name}${p.on?'':' (no passenger train in 1923)'}</option>`).join('')}</optgroup>`).join('');for(const k of['pfrom','pto']){$(k).innerHTML=opt;$(k).onchange=()=>{this[k==='pfrom'?'a':'b']=$(k).value;this.look()}}
+    $('pvia').innerHTML=opt.replace('<option value="">Choose a station</option>','<option value="">Any way, soonest first</option><option value="*">The scenic way</option>');this.via='';$('pvia').onchange=()=>{this.via=$('pvia').value;this.look()};
     $('pswap').onclick=()=>{[this.a,this.b]=[this.b,this.a];this.look()};$('pdate').onchange=()=>{const m=/^1923-(\d\d)-(\d\d)$/.exec($('pdate').value);if(m)this.day=(Date.UTC(1923,m[1]-1,+m[2])-Date.UTC(1923,0,1))/864e5+1;this.look()};$('ptime').onchange=()=>this.look();
     $('pclose').onclick=()=>open(false);$('pbtn').disabled=false;$('pbtn').onclick=()=>open(true);this.box.addEventListener('keydown',e=>{if(e.key==='Escape')open(false);e.stopPropagation()});
     $('pin').onclick=()=>this.by(1.6);$('pout').onclick=()=>this.by(1/1.6);
@@ -122,14 +156,14 @@ class PlanWindow{
   xy(s){const m=this.w/this.W.w,p=this.st.map.pos(s);return[(p.x-this.W.x)*m+this.w/2,(this.W.z-p.z)*m+this.h/2]}
   hit(x,y){let b=24,o=null;for(const p of this.P){const[u,v]=this.xy(p.s),d=Math.hypot(u-x,v-y)+(p.on?0:9);if(d<b){b=d;o=p}}return o}
   tap(p){if(!p.on){this.$('psay').textContent=`No passenger train called at ${p.name} in July 1923.`;return}if(!this.a||this.a&&this.b){this.a=p.name;this.b=''}else if(p.name!==this.a)this.b=p.name;this.look()}
-  look(){const $=this.$;$('pfrom').value=this.a;$('pto').value=this.b;this.R=[];this.pick=-1;const say=t=>$('psay').textContent=t;if(!this.a)say('Pick the station or trolley stop where you want to start, on the map or in the menu.');else if(!this.b)say(`From ${this.a}. Now pick where to go.`);else if(this.a===this.b)say('Pick two different stations.');
-    else{const m=/^(\d+):(\d+)/.exec($('ptime').value);const all=Planner.find(this.a,this.b,this.day,m?+m[1]*60+ +m[2]:0,this.has,99);this.R=all.slice(0,6);{const k=this.R.findIndex(r=>r.legs.length===1&&r.legs[0].t?.car);if(k>0&&/ trolley stop$/.test(this.a+this.b)&&this.R[k].arr-this.R[0].arr<=60)this.R.unshift(...this.R.splice(k,1))}this.last=Math.max(...all.filter(r=>r.dep<1440).map(r=>r.dep),-1);if(all.length>11)for(const t of[1350,1200,1020,840]){const L=Math.max(...Planner.find(this.a,this.b,this.day,t,this.has,99).filter(r=>r.dep<1440).map(r=>r.dep),-1);if(L>this.last){this.last=L;break}}this.pick=this.R.length?0:-1;this.near();if(this.R.length)this.tell();else say('No train connects these two in the next day.')}
-    this.list();this.draw();if(this.R.length&&innerWidth<760)$('psay').scrollIntoView({block:'start'})}
+  look(){const $=this.$;$('pfrom').value=this.a;$('pto').value=this.b;$('pvia').value=this.via;this.R=[];this.pick=-1;const say=t=>$('psay').textContent=t;if(!this.a)say('Pick the station or trolley stop where you want to start, on the map or in the menu.');else if(!this.b)say(`From ${this.a}. Now pick where to go.`);else if(this.a===this.b)say('Pick two different stations.');
+    else{const m=/^(\d+):(\d+)/.exec($('ptime').value);const t0=m?+m[1]*60+ +m[2]:0,v=this.via,by=v&&v!=='*'&&v!==this.a&&v!==this.b?Planner.byWay(v):null,seek=t=>v==='*'?Planner.scenic(this.a,this.b,this.day,t,this.has):Planner.find(this.a,this.b,this.day,t,this.has,99,by),all=seek(t0);this.R=all.slice(0,6);if(!by&&all.length)this.R.push(...Planner.more(this.R,v?all:Planner.scenic(this.a,this.b,this.day,t0,this.has,1,all[0])));{const k=this.R.findIndex(r=>r.legs.length===1&&r.legs[0].t?.car);if(k>0&&/ trolley stop$/.test(this.a+this.b)&&this.R[k].arr-this.R[0].arr<=60)this.R.unshift(...this.R.splice(k,1))}this.last=Math.max(...all.filter(r=>r.dep<1440).map(r=>r.dep),-1);if(all.length>11)for(const t of[1350,1200,1020,840]){const L=Math.max(...seek(t).filter(r=>r.dep<1440).map(r=>r.dep),-1);if(L>this.last){this.last=L;break}}this.pick=this.R.length?0:-1;this.near();if(this.R.length)this.tell();else say(v==='*'?'There is no scenic way between these two that day. Choose "Any way" to see the other trips.':by?`No trip that day goes by way of ${v}.`:'No train connects these two in the next day.')}
+    if(MEM.lite)Planner.forget();this.list();this.draw();if(this.R.length&&innerWidth<760)$('psay').scrollIntoView({block:'start'})}
   // when to be at the station, in plain words
   tell(){const r=this.R[this.pick],e=this.$('psay');if(!r){e.textContent='Pick one of these trips.';return}const n=r.legs.filter(l=>!l.walk&&!l.through).length,on=r.legs.filter(l=>!l.walk),w=!n?'to walk there':n===1?on[0].t.car?'to catch your trolley':'to catch your train':on.every(l=>l.t.car)?'to catch the trolleys for your trip':on.some(l=>l.t.car)?'to catch the trains and trolleys for your trip':'to catch the trains for your trip';
     e.textContent='';const b=document.createElement('b');b.textContent=`You have to leave ${this.a} by ${clockOf(r.dep)} ${w}.`;e.append(b);if(this.last>=0)e.append(this.last>r.dep?` The last chance that day is at ${clockOf(this.last)}.`:r.dep<1440?' That is the last chance that day.':'')}
   list(){const o=this.$('pout2');o.textContent='';const el=(t,c,x,p)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;p?.append(e);return e};
-    this.R.forEach((r,i)=>{const b=el('div','trip'+(i===this.pick?' on':''),null,o),h=el('button','th',null,b);h.setAttribute('aria-expanded',i===this.pick);el('b','',`${clockOf(r.dep)} to ${clockOf(r.arr)}`,h);el('span','',`${spanOf(r.arr-r.dep)}, ${r.changes?r.changes===1?'one change':r.changes+' changes':'no change'}, ${(k=>k.size>1?'by train and trolley':k.has(1)?'by trolley':k.size?'by train':'on foot')(new Set(r.legs.filter(l=>!l.walk).map(l=>l.t.car?1:0)))}`,h);h.onclick=()=>{this.pick=i;this.near();this.tell();this.list();this.draw()};
+    this.R.forEach((r,i)=>{const b=el('div','trip'+(i===this.pick?' on':''),null,o),h=el('button','th',null,b);h.setAttribute('aria-expanded',i===this.pick);el('b','',`${clockOf(r.dep)} to ${clockOf(r.arr)}`,h);el('span','',`${spanOf(r.arr-r.dep)}, ${r.changes?r.changes===1?'one change':r.changes+' changes':'no change'}, ${(k=>k.size>1?'by train and trolley':k.has(1)?'by trolley':k.size?'by train':'on foot')(new Set(r.legs.filter(l=>!l.walk).map(l=>l.t.car?1:0)))}`,h);{const w=Planner.scenery(r);if(w.length)el('span','sc','Scenic: '+w.join(', '),h)}h.onclick=()=>{this.pick=i;this.near();this.tell();this.list();this.draw()};
       if(i!==this.pick)return;const u=el('ol','',null,b);let was=null,foot=0;for(const l of r.legs){if(was!=null&&!l.walk&&!l.through&&l.dep-was>=1)el('li','gap',Planner.night(was,l.dep)?`Overnight in ${l.from}${INNS[l.from]?`, at ${theInn(INNS[l.from])}`:''}`:`${spanOf(l.dep-was)} to ${foot?'wait':'change'} at ${l.from}`,u);was=l.arr;foot=l.walk;const li=el('li','',null,u);if(l.walk){el('b','',`${clockOf(l.dep,false)} Walk to ${l.to}`,li);el('span','',`About ${Math.round(l.arr-l.dep)} minute${Math.round(l.arr-l.dep)>1?"s":""}, ${Planner.miles(l)} miles`,li)}else{el('b','',`${clockOf(l.dep,false)} ${l.through?'Stay on the train':l.from}`,li);el('span','',`${carOf(l.t)}, to ${l.to}, ${clockOf(l.arr,false)}`,li)}}
       const g=el('button','ride','Ride this',b);g.onclick=()=>this.go(r)})}
   go(r){this.st.closePlan();if(!this.st.run)this.st.begin('seat');this.trip.start(r,this.day,this.hop)}

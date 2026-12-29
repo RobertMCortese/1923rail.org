@@ -89,10 +89,7 @@ function paintBuildings(sc){
     const n=st.n||4;for(let i=0;i<n;i++){const x=w*(i+.5)/n;if(st.arch){for(const[k,c]of[[a,css(T)],[b,'rgb(200,0,0)']]){k.fillStyle=c;k.beginPath();k.arc(gx(x),gy(6.75),.66*S,Math.PI,0);k.fill()}m.fillStyle='#000';m.beginPath();m.arc(gx(x),gy(6.75),.66*S,Math.PI,0);m.fill()}sash(x,4.95,.95,1.85,{c:T,nx:st.nx||1,hood:!st.arch})}
     box(0,h-1.5,w,.12,T,.8);for(let x=.1;x<w;x+=.3)box(x,h-1.36,.16,.2,T.map(v=>v*.9),.9);tone(0,h-1.16,w,.03,'rgba(0,0,0,.4)');box(0,h-1.13,w,.3,T,.7);for(let x=.35;x<w;x+=1.21)box(x,h-1.13,.2,.75,T,.98);box(0,h-.38,w,.38,T.map(v=>v*.95),.95)};
   const wood=(x,y,w,h)=>boards(x-.2,y,w+.4,h,.16,null),plaster=(x,y,w,h)=>{box(x,y,w,h,[.86,.8,.68],.5);for(let i=0;i<w*h*14;i++)tone(J(x,x+w),J(y,y+h),J(.05,.6),J(.03,.4),R()<.5?'rgba(110,90,60,.045)':'rgba(255,250,235,.06)');};
-  add('s0',8,9.2,-1.5,front('GROCERIES & PROVISIONS',brick,{dark:[.17,.24,.19],band:'#1d2c22',ink:'#e8d9a8',goods:[190,120,70],arch:1}));
-  add('s1',8,9.2,-1.5,front('HARDWARE',(x,y,w,h)=>brick(x,y,w,h,[.62,.36,.25]),{dark:[.3,.13,.1],band:'#5b1f18',ink:'#f1e4c0',goods:[130,130,120],n:3,nx:2}));
-  add('s2',8,9.2,-1.5,front('DRUGS',plaster,{dark:[.2,.18,.15],band:'#e9e0c8',ink:'#2b2118',goods:[90,140,130],arch:1,n:3}));
-  add('s3',8,9.2,-1.5,front('DRY GOODS',wood,{dark:[.16,.2,.27],band:'#27364a',ink:'#efe6cf',goods:[170,150,160],n:4,nx:2}));
+  SHOPS.cells({add,box,tone,boards,brick,stone,sash,glass,text,plaster,WHITE,J,gx,gy,css,ink:()=>a});
   add('sb',14,9.2,-1.5,q=>{stone(0,-1.5,14,1.6);brick(0,0,14,7.8);for(const x of[2.6,7,11.4])sash(x,4.95,.9,1.7,{nx:1});a.save();a.globalAlpha=.5;box(3.4,1.1,7.2,2.5,'#cfc4a6',null,null);text('GENERAL',7,2.85,.8,'#33475a');text('MERCHANDISE',7,1.8,.8,'#7a2a20',undefined,6.6);a.restore()});
   add('sw',14,9.2,-1.5,q=>{stone(0,-1.5,14,1.6);boards(-.2,0,14.4,7.8,.16);corner(14,0,7.8);for(const x of[2.6,7,11.4]){sash(x,4.95,.9,1.7);if(x!==7)sash(x,1.2,.9,1.7)}});
   // ---- landmarks, drawn after old photographs

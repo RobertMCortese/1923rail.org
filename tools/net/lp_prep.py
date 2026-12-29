@@ -53,7 +53,7 @@ if K=='5' or K=='6': # the great quarry at Logan was a small cut in 1919: carry 
     if inn.any() and edge.sum()>50:
         e=np.flatnonzero(edge.ravel())[::37];pts=np.r_[np.c_[X.ravel()[e],Z.ravel()[e]],[[33420-ox,-22080-oz],[33900-ox,-22300-oz],[34300-ox,-22400-oz],[33600-ox,-21800-oz]]];v=np.r_[H.ravel()[e],[149,118,112,112]]
         G=griddata(pts,v,(X[inn],Z[inn]),'linear');G=np.where(np.isnan(G),H[inn],G);w=np.clip((1-r[inn])*5,0,1)*np.clip((dist[inn]-70)/60,0,1);H[inn]=H[inn]*(1-w)+np.maximum(H[inn],G)*w;H=np.where(binary_dilation(inn,iterations=4),gaussian_filter(H,3),H)
-STREET={'C1':[(0,5520),(9700,10190)],'C2':[(1400,1890),(10600,12315)],'S1':[(0,5250)],'S2':[(9700,10240)],'S3':[(380,1000),(6100,7165)],'G1':[(0,420)],'T1':[(0,3930)],'T2':[(0,430)],'L3':[(9100,10025)],'U1':[(0,5330),(6240,7165),(10430,10995)]}.get(K,[(-50,1e6)] if K[0]=='J' or K in('U2','U3','O4') else [])   # a street lies level with the rails from kerb to kerb
+STREET={'CA':[(0,3400)],'CI':[(3950,7500)],'CK':[(0,7245)],'CJ':[(1950,3865)],'C1':[(0,5520),(9700,10190)],'C2':[(1400,1890),(10600,12315)],'S1':[(0,5250)],'S2':[(9700,10240)],'S3':[(380,1000),(6100,7165)],'G1':[(0,420)],'T1':[(0,3930)],'T2':[(0,430)],'L3':[(9100,10025)],'U1':[(0,5330),(6240,7165),(10430,10995)]}.get(K,[(-50,1e6)] if K[0]=='J' or K in('U2','U3','O4') else [])   # a street lies level with the rails from kerb to kerb
 sw=np.zeros(n)
 for a_,b_ in STREET:sw=np.maximum(sw,np.clip(np.minimum(u-a_+12,b_+12-u)/12,0,1))
 sw=np.where(inB,0,sw)[idx];w0=6.5+8.5*sw;t=np.clip((dist-w0)/32,0,1);t=t*t*(3-2*t);TN=[[float(b[0]-s[0]),float(b[1]-s[0])] for b in (pr['tun'] if 'tun' in pr.files else []) if b[1]>s[0] and b[0]<s[-1]];inT=np.zeros(n,bool)
@@ -141,6 +141,8 @@ if K[0]=='O':   # no vegetation survey is published for this stretch: by rule, a
     hot=dry&(np.hypot((XV-12050)/620,(ZV+56350)/430)<1);A=np.where(hot,19,A)
     XV,ZV=XT,ZT
     sand=dry&(sd_<np.where(XV>11700,75+30*nz_,16))&(Hs<16);scr=dry&~sand&(sd_<380)&(XV>11700);A=np.where(scr,17,A);A=np.where(sand,0,A);HT=np.where(sand,2,HT);CV=np.where(sand,0,CV)
+if os.environ['LINE']=='cct':   # by rule: valley oaks, cottonwoods, willows and sycamores along the rivers, wide on the Mokelumne, Dry Creek and Cosumnes; grass with a few oaks on the swales about Wilton
+    hl=~flat&~bV&(wV>0);A=np.where(hl,0,A);HT=np.where(hl,2,HT);CV=np.where(hl,6,CV);rv=(wV<np.minimum(60+nz_*28,92))&(wV>-2)&~bV&((s[idx]>8000).reshape(H.shape)[::2,::2][:pnz,:pnx]);A=np.where(rv&(nz_>-.8),14,A);CV=np.where(A==14,62,CV);HT=np.where(A==14,44,HT)
 Image.fromarray(np.dstack([A*10,HT,CV]).astype(np.uint8)).save(f'ride/plants{K}.png',compress_level=9)
 FW,FH=int((nx*C+18000)//60)+2,int((nz*C+18000)//60)+2;FX,FZ=np.meshgrid(-9000+np.arange(FW)*60.,-9000+np.arange(FH)*60.);a_,tf=dem();sm=globals().setdefault('sm_',gaussian_filter(a_,3));lo_,la_=T.transform(FX+ox+OX,FZ+oz+OZ,direction='INVERSE');c_,r_=tf*(lo_,la_);hf=map_coordinates(sm,[r_-.5,c_-.5],order=1,mode='nearest');q=np.clip((hf+10)*50,0,65535).astype(np.uint16);Image.fromarray(np.dstack([q>>8,q&255,q*0]).astype(np.uint8)).save(f'ride/far{K}.png',compress_level=9)
 stn=[[q[0],int(round(q[1]-s[0]))] for q in STN]

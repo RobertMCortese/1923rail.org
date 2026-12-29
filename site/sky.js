@@ -87,5 +87,5 @@ class Lamps{
 }
 SL.fn(Lamps.prototype.stations,function*(){const w=this.w;if(w.part.electric)return;const L=w.line,g=new Geo(),P=[],k=hex('#2f3330'),W=[1,.66,.3];for(const q of w.depots){if(SL.due())yield;{if(BARE.has(q.name))continue;const e=w.part.small.includes(q.name)?4.6:q.name==='Los Gatos'?15.4:10.9;for(const o of[-e-9,-e,e,e+9]){if(SL.due())yield;{const p=L.off(q.s+o,q.side*5.35);if(!w.town_.free(p[0],p[2],0,[.25,.25])||w.s2(w.rd,p[0],p[2])<1.5)continue;w.town_.claim(p[0],p[2],0,[.22,.22],'lamp');const y=Math.max(L.at(q.s+o).y+.1,w.h(p[0],p[2]));
       g.cyl(.05,.04,2.6,p[0],y+1.3,p[2],'y',k,7).cyl(.09,.09,.3,p[0],y+.15,p[2],'y',k,8).cyl(.13,.17,.32,p[0],y+2.78,p[2],'y',hex('#efe2b8'),6).cone(.22,.2,p[0],y+2.94,p[2],k,k,6);P.push([p[0],y+2.78,p[2],1.5,...W,0],[p[0],y+.06,p[2],4.6,...W.map(v=>v*.34),1])}}}}
-    if(P.length){const m=g.mesh('lampposts',this.sc,w.solid);m.freezeWorldMatrix();this.mesh(P)}});
+    if(P.length){const m=g.mesh('lampposts',this.sc,w.solid);m.freezeWorldMatrix();if(SL.due())yield;this.mesh(P)}});
 SKY.calc();

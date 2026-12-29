@@ -14,6 +14,8 @@ class Farm{
   xz(u,v){return[u*this.c-v*this.s,u*this.s+v*this.c]}
   at(x,z){const[u,v]=this.uv(x,z),A=204,B=136,j=Math.floor(v/B),o=(j&1)*68,i=Math.floor((u+o)/A),e=Math.min(u+o-i*A,(i+1)*A-u-o,v-j*B,(j+1)*B-v);return[this.parcel(i,j),e]}
   crop(x,z){if(x>0&&z>0&&x<this.w.X1&&z<this.w.Z1&&(this.urban(x,z)>.3||this.yard(x,z)))return null;const[p,e]=this.at(x,z);return e<2.6?null:p}
+  // ground kept clean by the grower: orchard and vineyard with the lanes round each block. Nothing wild takes root here; yards, roadsides and creek banks are not part of it
+  tended(x,z){if(x>0&&z>0&&x<this.w.X1&&z<this.w.Z1&&(this.urban(x,z)>.3||this.yard(x,z)))return false;const u=this.at(x,z)[0].use;return!!ORCH[u]||u==='vines'}
   tint(x,z,m,n){const q=this.crop(x,z);this.turf=!q?.7:q.use==='hay'||q.use==='pasture'?1:ORCH[q.use]||q.use==='vines'?.8:q.use==='seed'?.3:.1;if(!q)return mix(hex('#a4926a'),hex('#8c8a52'),clamp(n*1.3-.2,0,1));const f=.93+q.h*.14,k=q.use,c=ORCH[k]?mix(hex('#a78c66'),hex('#8d7350'),m):k==='vines'?mix(hex('#ab946b'),hex('#94794f'),m):k==='hay'?mix(q.h>.5?hex('#d2b96f'):hex('#c0a45c'),hex('#a98f4f'),m*.6):k==='pasture'?mix(hex('#a39a55'),hex('#7e8a47'),m):k==='seed'?mix(hex('#8c8b62'),q.h>.5?hex('#a58aa0'):hex('#b9a44c'),m*.7):k==='beets'?mix(hex('#6d7f42'),hex('#8d7a52'),m*.7):mix(hex('#77804a'),hex('#8d7850'),m);return c.map(v=>v*f)}
   // strips of fenced pasture near the line, kept to level ground free of roads, houses and water
   fields(){const w=this.w,L=w.line,R=rng(w.part.base|0),out=[];for(let s=420;s<L.len-500;s+=1150+R()*700){let done=false;for(let t=0;t<14&&!done;t++){const s0=s+t*55,k=R()<.5?1:-1;let n=130+R()*90;if(w.depots.some(q=>q.s>s0-130&&q.s<s0+n+130))continue;for(const l0 of[18,31]){const l1=l0+48+R()*20,clear=(a0,a1)=>{for(let a=a0;a<=a1;a+=8)for(let l=l0-3;l<=l1+5;l+=6){const p=L.off(s0+a,k*l),x=p[0],z=p[2];if(x<30||z<30||x>w.X1-30||z>w.Z1-30||w.s2(w.cd,x,z)<15||w.s2(w.td,x,z)<14&&l>17||w.townRoad(x,z)<8||w.d.sea!=null&&w.h(x,z)<4||this.urban(x,z)>.12||this.yard(x,z,34))return false;const ty=w.flora.type(x,z)[0];if(ty!==12&&ty!==0&&ty!==15)return false}return true};
@@ -31,7 +33,7 @@ class Farm{
 World.prototype.townRoad=function(x,z){return this.s2(this.rd,x,z)};
 const hayCock=()=>{const h0=hex('#b0924f'),h1=hex('#dcc27a');return new Geo().cyl(.95,.72,.7,0,.35,0,'y',h0,9,false).cone(.74,.75,0,.68,0,h0,h1,9)};
 Object.assign(Flora.prototype,{
-  farStand(x,z,t,past,k0,put,R){const go=(i,s)=>put(x,z,s*(past?1.45:1),k0+i);if(t===12){const q=this.w.farm.crop(x,z);if(q&&ORCH[q.use]){if(R()<.93)go(9,.68)}else if(R()<.008)go(12,.7);return}
+  farStand(x,z,t,past,k0,put,R){const go=(i,s)=>put(x,z,s*(past?1.45:1),k0+i);if(t===12){const q=this.w.farm.crop(x,z);if(q&&ORCH[q.use]){if(R()<.93)go(9,.68)}else if(R()<.008&&!this.w.farm.tended(x,z))go(12,.7);return}
     if(this.isHouse(x,z))return;const u=R();if(t===13&&u<.13)go(10,.35);else if(t===14&&u<.72)go(10,.7+R()*.4);else if(t===15&&u<.24)go(12,.7+R()*.3);else if(t===16&&u<.16)go(R()<.3?11:12,.5);else if(t===17&&u<.55)go(8,1);else if(t===18&&u<.85)go(11,.8+R()*.3)},
   crops(R,gd,gw,gh,cell,vines){const W=this.w,F=W.farm,L=W.line,seen=new Set(),rows=new Map(),shocks=new Map();let count=0;const D=(x,z)=>gd[Math.min(gh-1,Math.round(z/60))*gw+Math.min(gw-1,Math.round(x/60))];
     const ok=(x,z,rd=3.2)=>x>10&&z>10&&x<W.X1-20&&z<W.Z1-20&&W.s2(W.td,x,z)>17.5&&W.s2(W.rd,x,z)>rd&&W.s2(W.cd,x,z)>13&&!W.life.open(x,z)&&this.type(x,z)[0]===12&&!!F.crop(x,z)&&!this.isHouse(x,z)&&!W.atDepot(x,z);

@@ -1,7 +1,7 @@
 // node slices.js DIR FILE...: writes the pausable form of the slow building methods beside the ordinary one, in place. Run on the published copy only;
 // the sources stay as they are. See slices.js in the ride.
 const fs=require('fs'),path=require('path'),acorn=require(path.join(__dirname,'acorn.js'));
-const NAMES=new Set((process.env.SLICE||`side creek circuits park names fill parts terrain horizon mountains towns landmarks landmarks2 landmarks3 street track steamTrack westernWorks bridges beach ocean coreRows stops1923 cityMarks
+const NAMES=new Set((process.env.SLICE||`onSteam side creek circuits park names fill parts terrain horizon mountains towns landmarks landmarks2 landmarks3 street track steamTrack westernWorks bridges beach ocean coreRows stops1923 cityMarks
 grade build ribbons flushRibbons houses yards crossings flume blocks cityRows plant crops undergrowth rowMeshes stands_ beasts fences crews flock start parts lanes homeParts stations
 streets trade porches kids hands creeks strollers kennel roosts hens choose fill_ rocks shafts overhead work_ vessels flowers`).split(/\s+/));
 const walk=(n,f)=>{if(!n||typeof n!=='object')return;if(Array.isArray(n)){for(const q of n)walk(q,f);return}if(typeof n.type==='string'&&f(n)===false)return;for(const k in n)if(k!=='type'&&k!=='start'&&k!=='end')walk(n[k],f)};
@@ -16,6 +16,8 @@ function one(src,name){
     const visit=n=>walk(n,q=>{
       if(q!==fn&&isF(q))return false;if(q.type==='ClassExpression'||q.type==='ClassDeclaration')return false;
       if(/^(For|While|DoWhile|ForOf|ForIn)Statement$/.test(q.type)){const b=q.body;if(b.type!=='EmptyStatement'){put(b.start,'{if(SL.due())yield;',-1);put(b.end,'}',1)}}
+      // between two pieces of work of a method: this.a();this.b()
+      if(q.type==='BlockStatement')for(const t of q.body){const e=t.type==='ExpressionStatement'&&t.expression;if(e&&e.type==='CallExpression'&&e.callee.type==='MemberExpression'&&e.callee.object.type==='ThisExpression')put(t.start,'if(SL.due())yield;',-3)}
       if(q.type==='CallExpression'&&q.callee.type==='MemberExpression'&&!q.callee.computed){const c=q.callee,p=c.property.name;
         if(NAMES.has(p)&&c.object.type!=='Super'){const A=q.arguments;put(q.start,'(yield*SL.m(',-2);put(c.object.end,`,'${p}',[`+(A.length?'':'])')+')'.repeat(A.length?0:0),0);
           // drop everything from the end of the object to the first argument, and close the brackets

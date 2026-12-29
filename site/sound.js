@@ -173,4 +173,4 @@ SL.fn(Sound.prototype.start,function*(){if(this.c){this.c.resume();return}const 
     this.echo=c.createGain();this.echo.gain.value=.5;const cv=c.createConvolver();cv.buffer=e;this.echo.connect(cv);cv.connect(this.out);
     // everything the train makes comes from where the train is
     this.train=c.createGain();this.tpan=c.createStereoPanner?c.createStereoPanner():c.createGain();this.tlow=c.createBiquadFilter();this.tlow.type='lowpass';this.tlow.frequency.value=16000;this.train.connect(this.tlow);this.tlow.connect(this.tpan);this.tpan.connect(this.out);this.tsend=c.createGain();this.tsend.gain.value=.12;this.tlow.connect(this.tsend);this.tsend.connect(this.echo);
-    this.rumble=this.loop(140,'lowpass');this.wind=this.loop(520,'bandpass');this.hiss=this.loop(3800,'highpass');this.phase=0;this.joint=0;this.load()});
+    this.rumble=this.loop(140,'lowpass');this.wind=this.loop(520,'bandpass');this.hiss=this.loop(3800,'highpass');this.phase=0;this.joint=0;if(SL.due())yield;this.load()});

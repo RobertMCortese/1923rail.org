@@ -6,7 +6,7 @@ const CARS={
   steam:{n:10,z0:-7.05,dz:1.6154,x:[.64,1.12],y:1.78,floor:1.27,door:8.78,out:1.5,inn:8.3},
   car:{n:13,z0:-5.3,dz:.87,x:[.55,.97],y:1.61,floor:1.13,door:6.24,out:1.3,inn:5.9}};
 class Riders{
-  constructor(st){this.st=st;this.A=[];this.W=[];this.id=0;this.R=Math.random;this.crew=null}
+  constructor(st){this.st=st;this.A=[];this.W=[];this.id=0;this.R=Math.random;this.crew=null;this.G=new Map();this.cut=1}
   get kind(){return this.st.train.kind||(this.st.train.electric?CARS.car:CARS.steam)}
   get folk(){return this.st.world?.life?.folk}
   // how full the cars are here: few people at the ends of a line, the most about the middle, and fewer still late at night
@@ -20,44 +20,75 @@ class Riders{
   settle(p){const K=this.kind;p.mode='seat';p.act='ride';p.lx=p.sx;p.lz=p.sz;p.ly=K.y;p.lr=0;p.v=0;p.path=null}
   // one, two or three who belong together
   party(){const u=this.R(),g=++this.id,mk=(k,o)=>this.person({kind:k,g,...o}),mw=()=>this.R()<.45?'w':'m';if(u<.46)return[mk(mw(),{hobby:this.R()<.3?'paper':'window'})];if(u<.76)return[mk(mw(),{chat:1}),mk(mw(),{chat:-1})];if(u<.86)return[mk(mw(),{hobby:'window'}),mk(mw(),{hobby:'paper'})];return[mk(this.R()<.7?'w':'m',{chat:.5}),mk('c',{hobby:'window'})]}
-  fill(){this.A=[];this.W=[];this.at=null;const n=this.load();let t=0;while(this.A.length<n&&t++<200){const G=this.party(),b=this.A.length<n*.4&&this.bench(G.length>1,this.st.coach)||this.bench(G.length>1);if(!b)break;G.forEach((p,i)=>{this.sit(p,b,G.length>1?i:b[3]);this.settle(p);this.A.push(p)})}}
+  fill(){this.A=[];if(this.cut>0){this.W=[];this.G.clear()}this.at=null;const n=this.load();let t=0;while(this.A.length<n&&t++<200){const G=this.party(),b=this.A.length<n*.4&&this.bench(G.length>1,this.st.coach)||this.bench(G.length>1);if(!b)break;G.forEach((p,i)=>{this.sit(p,b,G.length>1?i:b[3]);this.settle(p);this.A.push(p)})}}
   local(c,x,z){const m=c.m.position,r=c.m.rotation.y,a=x-m.x,b=z-m.z;return[a*Math.cos(r)-b*Math.sin(r),a*Math.sin(r)+b*Math.cos(r)]}
   base(c){const m=c.m.computeWorldMatrix(true).m;return[m[0],m[1],m[2],m[4],m[5],m[6],m[8],m[9],m[10],m[12],m[13],m[14]]}
   ground(q,x,z){const w=this.st.world,h=w.top(x,z);if(this.st.line.electric||!q||w.part.small?.includes(q.name))return h;const s=q.s-w.part.base,p=w.line.at(s);return Math.hypot(p.x-x,p.z-z)<40&&Math.abs((x-p.x)*p.tz-(z-p.z)*p.tx)<5.7?Math.max(h,p.y+.12):h}
   stopHere(d=9){const st=this.st;return st.places.find(q=>q.line===st.line&&Math.abs(st.gap(q))<d)}
-  // people at the edge of the road or street, for a stop where nobody happens to stand yet
-  gather(q){const st=this.st,w=st.world,L=w.line,s=q.s-w.part.base,K=this.kind,R=this.R,dep=w.depots.find(o=>Math.abs(o.s-s)<30),k=dep?.side||1,D=st.train.dir;if(s<20||s>L.len-20)return;const have=this.waiters(q).length,want=Math.min(4,1+(R()*3|0));for(let i=have;i<want;i++){const c=st.line.electric?(R()<.6?-1:1)*K.door+(R()-.5)*2.6:(R()-.5)*30,l=w.edge(s,k)+(st.line.electric?(w.inStreet(s,5)?3.6:3.1)+R()*1.3:3.2+R()*1.2),p=L.off(clamp(s+c*D,2,L.len-2),k*l),a=L.at(s);
-      if(!w.town_.free(p[0],p[2],0,[.35,.35]))continue;const o=this.person({kind:R()<.45?'w':R()<.2?'c':'m',x:p[0],z:p[2],y:this.ground(q,p[0],p[2]),ry:Math.atan2(-a.tz*k,a.tx*k)+(R()-.5)*.8});o.act='stand';o.mode='wait';o.q=q;o.hold=!o.kid&&R()<.3?'case':null;this.W.push(o)}}
-  waiters(q){return[...this.W.filter(p=>p.mode==='wait'&&p.q===q),...(this.folk?.P||[]).filter(p=>p.act==='wait'&&!p.hid&&!p.off&&p.head!==0&&p.stop&&Math.abs(p.stop.s+this.st.world.part.base-q.s)<30&&this.folk.about(p))]}
+  // can this spot be seen just now, near enough to notice somebody turn up or go?
+  seen(x,z,far=215){const c=this.cam;if(!c||this.cut>0)return false;const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);if(d>far)return false;if(d<12)return true;const y=this.st.scene.activeCamera.rotation.y;return(dx*Math.sin(y)+dz*Math.cos(y))/d>.35}
+  // the stops ahead and just behind: first the ways round each are worked out, then people gather there while the train is still far off
+  scan(){const st=this.st,w=st.world,L=w.line,far=MEM.lite?560:760;for(const[q,g]of this.G)if(Math.abs(st.gap(q))>far+260||g.w!==w&&g.w!=null&&!this.within(q))this.G.delete(q);
+    const Q=[];for(const q of st.places){if(q.line!==st.line||this.G.has(q)||!this.within(q))continue;const g=st.gap(q);if(g>-12&&g<far)Q.push([g,q])}
+    Q.sort((a,b)=>a[0]-b[0]);for(const[,q]of Q.slice(0,3)){const s=q.s-w.part.base,dep=w.depots.find(o=>Math.abs(o.s-s)<30),k=dep?.side||1,p=L.off(s,k*(w.edge(s,k)+3.6));this.G.set(q,{w,k,dep,ways:new Ways(w,p[0],p[2],dep),met:0})}}
+  within(q){const w=this.st.world,s=q.s-w.part.base;return s>=20&&s<=w.line.len-20}
+  // who waits at a stop where nobody happens to stand yet. Some are there already, unless that place is in plain sight; the others are on their way from a door or down the street
+  gather(q){const st=this.st,w=st.world,L=w.line,s=q.s-w.part.base,K=this.kind,R=this.R,G=this.G.get(q);if(!G||G.met)return;G.met=1;const k=G.k,D=st.train.dir,have=this.waiters(q,1).length,want=Math.min(4,1+(R()*3|0)),n=Math.max(want-have,R()<.6?1:0),v=st.train.v;
+    for(let i=0;i<n;i++){const c=st.line.electric?(R()<.6?-1:1)*K.door+(R()-.5)*2.6:(R()-.5)*30,l=w.edge(s,k)+(st.line.electric?(w.inStreet(s,5)?3.6:3.1)+R()*1.3:3.2+R()*1.2),p=L.off(clamp(s+c*D,2,L.len-2),k*l),a=L.at(s);
+      if(!w.town_.free(p[0],p[2],0,[.35,.35]))continue;const face=Math.atan2(-a.tz*k,a.tx*k)+(R()-.5)*.8,hid=!this.seen(p[0],p[2]);let way=null;
+      if(!hid||R()<.5){const o=G.ways.pick(R,o=>o.door||!this.seen(G.ways.px(o.k),G.ways.pz(o.k),150)),P=o&&G.ways.route(p[0],p[2],o);if(P){P.reverse();P.push([p[0],p[2]]);
+          // as far along as it takes to be there about when the train is, but never into view out of nowhere
+          const len=P.reduce((m,e,i)=>i?m+Math.hypot(e[0]-P[i-1][0],e[1]-P[i-1][1]):0,0),T=Math.max(0,st.gap(q))/Math.max(5,v*.8)+4;let skip=Math.max(0,len-1.2*T*(.55+R()*.5));if(hid||skip<1){const Q=P.map(e=>e.slice());let r=skip;while(Q.length>1&&r>0){const d=Math.hypot(Q[1][0]-Q[0][0],Q[1][1]-Q[0][1]);if(d<=r){r-=d;Q.shift()}else{const f=r/d;Q[0]=[Q[0][0]+(Q[1][0]-Q[0][0])*f,Q[0][1]+(Q[1][1]-Q[0][1])*f];r=0}}if(Q.length>1&&!this.seen(...Q[0]))way=Q}
+          if(!way&&(o.door||!this.seen(...P[0],150)))way=P}}
+      if(!way&&!hid)continue;const at=way?way.shift():[p[0],p[2]],o=this.person({kind:R()<.45?'w':R()<.2?'c':'m',x:at[0],z:at[1],y:this.ground(q,at[0],at[1]),ry:way?Math.atan2(way[0][0]-at[0],way[0][1]-at[1]):face});o.act='stand';o.mode=way?'come':'wait';o.way=way;o.face=face;o.q=q;o.pace=1.15+R()*.3;o.hold=!o.kid&&R()<.3?'case':null;this.W.push(o)}}
+  waiters(q,all){return[...this.W.filter(p=>(p.mode==='wait'||p.mode==='come'&&(all||p.way.length<2&&Math.hypot(p.way[0]?.[0]-p.x,p.way[0]?.[1]-p.z)<14))&&p.q===q),...(this.folk?.P||[]).filter(p=>p.act==='wait'&&!p.hid&&!p.off&&p.head!==0&&p.stop&&Math.abs(p.stop.s+this.st.world.part.base-q.s)<30&&this.folk.about(p))]}
   // the exchange at a stop: some leave, about as many come, and the numbers drift towards what is usual on this part of the line
   open(q){const st=this.st,T=st.train,K=this.kind,R=this.R,el=T.electric,n=this.A.filter(p=>p.mode==='seat').length,P=st.places.filter(o=>o.line===st.line),end=!st.line.loop&&(q===P[T.dir>0?P.length-1:0]),d=this.load()-n,few=el?1+(R()*2.6|0):2+(R()*4|0),off=end?n:clamp(few+Math.max(0,-d),1,el?6:10),on=end?0:clamp(few+Math.max(0,d),0,el?6:9);
     const dep=st.world.depots.find(o=>Math.abs(o.s+st.world.part.base-q.s)<30),sd=dep?.side||1,k=sd*T.dir,s0=q.s-st.world.part.base;this.over=st.world.edge(s0,sd)-sd*st.world.keep(s0,T.dir);let left=off,t=0;while(left>0&&t++<40){const S=this.A.filter(p=>p.mode==='seat');if(!S.length)break;const a=S[R()*S.length|0],G=S.filter(p=>p.g===a.g&&p.c===a.c);G.forEach((p,i)=>this.leave(p,k,q,i*.7+(off-left)*.55));left-=G.length}
-    const W=this.waiters(q);for(const p of W)p.dd=Math.min(...T.coaches.flatMap(c=>{const[x,z]=this.local(c,p.x,p.z);return[-K.door,K.door].map(e=>Math.hypot(x,z-e))}));W.sort((a,b)=>a.dd-b.dd);let pr=null;W.slice(0,on).forEach((p,i)=>{pr=this.enter(p,k,i,pr)});this.k=k;this.t0=0}
+    const W=this.waiters(q);for(const p of W)p.dd=Math.min(...T.coaches.flatMap(c=>{const[x,z]=this.local(c,p.x,p.z);return[-K.door,K.door].map(e=>Math.hypot(x,z-e))}));W.sort((a,b)=>a.dd-b.dd);let pr=null;W.slice(0,on).forEach((p,i)=>{pr=this.enter(p,k,i,pr)});this.k=k;this.t0=0;this.more=Math.max(0,Math.min(3,on)-W.length)}
   leave(p,k,q,wait){const K=this.kind,R=this.R,e=p.lz>=0?1:-1;p.mode='out';p.act='ride';p.wait=.8+wait+R();p.q=q;p.path=[[0,p.sz+.25],[0,e*K.inn],[0,e*K.door],[k*K.out*.8,e*K.door],[k*(2.6+(this.over||0)+R()*1.6),e*K.door+(R()-.5)*1.6]]}
-  enter(w,k,i,prev){const T=this.st.train,K=this.kind,R=this.R;let best=null;T.coaches.forEach((c,ci)=>{const[x,z]=this.local(c,w.x,w.z);for(const e of[-1,1]){const d=Math.hypot(x-k*2,z-e*K.door);if(!best||d<best[0])best=[d,ci,e,x,z]}});if(!best||best[0]>36)return null;const[,ci,e,x,z]=best;
-    let p=w;if(w.mode!=='wait'){p={...w,mode:'',id:++this.id,at:[0,0],stop:null,path:null};w.hid=true;w.moved=1;w.gone=1}else this.W.splice(this.W.indexOf(w),1);
-    const mate=prev&&prev.c===ci&&!this.taken(ci,prev.r,prev.e,0)&&R()<.55;if(mate){this.sit(p,[ci,prev.r,prev.e],0);p.g=prev.g;if(!p.kid&&!prev.kid){p.chat=1;prev.chat=-1;prev.hobby=null}}else{const b=this.bench(false,ci,e*K.door);if(!b){if(w!==p)w.hid=false;return null}this.sit(p,b);p.g=++this.id;p.chat=0;p.hobby=R()<.3&&!p.kid?'paper':'window'}
+  enter(w,k,i,prev){const T=this.st.train,K=this.kind,R=this.R;let best=null;T.coaches.forEach((c,ci)=>{const[x,z]=this.local(c,w.x,w.z);for(const e of[-1,1]){const d=Math.hypot(x-k*2,z-e*K.door);if(!best||d<best[0])best=[d,ci,e,x,z]}});if(!best||best[0]>36||best[0]/1.15+i*.75>19)return null;const[,ci,e,x,z]=best;
+    let p=w;if(w.mode!=='wait'&&w.mode!=='come'){p={...w,mode:'',id:++this.id,at:[0,0],stop:null,path:null};w.hid=true;w.moved=1;w.gone=1}else{this.W.splice(this.W.indexOf(w),1);w.way=null}
+    const mate=prev&&prev.c===ci&&!this.taken(ci,prev.r,prev.e,0)&&R()<.55;if(mate){this.sit(p,[ci,prev.r,prev.e],0);p.g=prev.g;if(!p.kid&&!prev.kid){p.chat=1;prev.chat=-1;prev.hobby=null}}else{const b=this.bench(false,ci,e*K.door);if(!b){if(w!==p)w.hid=false;else{w.mode='wait';this.W.push(w)}return null}this.sit(p,b);p.g=++this.id;p.chat=0;p.hobby=R()<.3&&!p.kid?'paper':'window'}
     p.act='stand';p.mode='in';p.wait=.5+i*.75+R()*.5;p.lx=x;p.lz=z;p.lr=0;p.ly=null;p.path=[[k*Math.max(2.05,K.out+.5),e*K.door],[k*K.out*.8,e*K.door],[0,e*K.door],[0,e*K.inn],[0,p.sz+.25],[p.sx,p.sz]];this.A.push(p);return p}
   // along the path at a walk; the height follows from where the feet are
   walk(p,dt,q){const K=this.kind,T=this.st.train,c=T.coaches[p.c];if((p.wait-=dt)>0){p.v=0;return false}if(p.mode==='out'&&p.hold)p.hold=null;p.act='stand';let left=1.15*dt;p.v=1.15;while(left>0&&p.path.length){const g=p.path[0],dx=g[0]-p.lx,dz=g[1]-p.lz,d=Math.hypot(dx,dz);if(d>.05){const y=Math.atan2(dx,dz);p.lr+=clamp(ang(y-p.lr),-dt*7,dt*7)}if(d<=left){p.lx=g[0];p.lz=g[1];left-=d;p.path.shift()}else{p.lx+=dx/d*left;p.lz+=dz/d*left;left=0}}
     p.ph+=1.15*dt*4.55/p.sc;const a=Math.abs(p.lx),hi=K.floor;if(a>K.out*.8){const b=this.base(c),x=b[9]+b[0]*p.lx+b[6]*p.lz,z=b[11]+b[2]*p.lx+b[8]*p.lz,g=this.ground(q,x,z)-b[10],u=clamp((a-K.out*.8)/.75,0,1);p.ly=hi+(g-hi)*Math.min(1,Math.ceil(u*3-.001)/3*.4+u*.6)}else p.ly=hi;return !p.path.length}
-  step(dt,cam,snap){const st=this.st,T=st.train,F=this.folk;if(!F||!T)return;const s=st.at(),line=st.line,k=st.k||1,sim=Math.min(dt*k,.5);
-    if(this.F!==F){this.F=F;this.W=[]}if(this.line!==line||this.n!==T.coaches.length||this.s==null||Math.abs(s-this.s)>Math.max(260,T.v*dt*k*4)&&!(line.loop&&Math.abs(Math.abs(s-this.s)-st.END)<60)){this.line=line;this.n=T.coaches.length;this.fill();this.done=null}this.s=s;
-    const here=T.v<.05?this.stopHere():null;if(here&&this.done!==here&&dt>0){this.done=here;this.gather(here);this.open(here)}if(!here&&T.v>2){this.done=null;const q=st.cur();if(q&&this.near!==q){const g=st.gap(q);if(g>25&&g<420){this.near=q;this.gather(q)}}}
-    this.t0=(this.t0||0)+sim;let hold=false;const mv=T.v>.6;
-    for(let i=this.A.length-1;i>=0;i--){const p=this.A[i];if(p.mode==='seat')continue;if(mv){if(p.mode==='out'&&p.path.length>2){this.settle(p);continue}if(p.mode==='in'&&p.path.length>4){this.A.splice(i,1);continue}}
-      const end=dt>0&&this.walk(p,sim,this.done);if(p.path&&(p.mode==='out'?p.path.length>1:p.path.length>3))hold=true;if(!end)continue;if(p.mode==='in'){this.settle(p);continue}
-      const b=this.base(T.coaches[p.c]);p.x=b[9]+b[0]*p.lx+b[6]*p.lz;p.z=b[11]+b[2]*p.lx+b[8]*p.lz;p.ry=T.coaches[p.c].m.rotation.y+p.lr;p.y=this.ground(p.q,p.x,p.z);p.base=null;p.mode='gone';p.go=4+this.R()*9;p.act='stand';this.A.splice(i,1);this.W.push(p)}
+  step(dt,cam,snap){const st=this.st,T=st.train,F=this.folk;if(!F||!T)return;const s=st.at(),line=st.line,k=st.k||1,sim=Math.min(dt*k,.5),wd=st.world.d,gx=cam.x+(wd.dx||0),gz=cam.z+(wd.dz||0);this.cam=cam;if(this.gx==null||Math.hypot(gx-this.gx,gz-this.gz)>Math.max(60,T.v*dt*k*4))this.cut=1;else this.cut-=dt;this.gx=gx;this.gz=gz;
+    if(this.F!==F){ // over the edge into the next landscape: those outside keep their places
+      const o=this.wd;if(!o||this.cut>0)this.W=[];else{const x=(o.dx||0)-(wd.dx||0),z=(o.dz||0)-(wd.dz||0);for(const p of this.W){p.x+=x;p.z+=z;for(const e of p.way||[]){e[0]+=x;e[1]+=z}}}this.F=F;this.wd=wd;for(const[q,g]of this.G)if(g.met)g.w=null;else this.G.delete(q)}if(this.line!==line||this.n!==T.coaches.length||this.s==null||Math.abs(s-this.s)>Math.max(260,T.v*dt*k*4)&&!(line.loop&&Math.abs(Math.abs(s-this.s)-st.END)<60)){this.line=line;this.n=T.coaches.length;this.fill();this.done=null}this.s=s;
+    const here=T.v<.05?this.stopHere():null;if((this.sc=(this.sc||0)-dt)<=0||here&&!this.G.has(here)){this.sc=.4;this.scan()}
+    for(const[q,g]of this.G){if(!g.w)continue;if(!g.ways.ready){g.ways.step(q===here?4:this.cut>0?6:MEM.lite?.6:1);break}}
+    for(const[q,g]of this.G){if(!g.w||g.met)continue;const d=st.gap(q);if(q===here&&this.cut>0||g.ways.ready&&d<Math.max(330,Math.min(620,T.v*38))||d<250&&this.cut>0){if(this.cut>0)g.ways.step(25);this.gather(q)}}
+    if(here&&this.done!==here&&dt>0){this.done=here;this.open(here)}if(!here&&T.v>2)this.done=null;
+    this.t0=(this.t0||0)+sim;let hold=false;const mv=T.v>.6,K=this.kind;
+    for(let i=this.A.length-1;i>=0;i--){const p=this.A[i];if(p.mode==='seat')continue;if(mv){if(p.mode==='out'&&p.path.length>2){this.settle(p);continue}if(p.mode==='in'&&p.path.length>4){this.A.splice(i,1);this.stand(p,'wait');continue}}
+      const end=dt>0&&(this.walk(p,sim,this.done)||mv&&p.mode==='out'&&p.path.length===1&&Math.abs(p.lx)>K.out+.3);if(p.path&&(p.mode==='out'?p.path.length>1:p.path.length>3))hold=true;if(!end)continue;if(p.mode==='in'){this.settle(p);continue}
+      this.A.splice(i,1);this.stand(p,'gone')}
     this.holding=hold&&this.t0<26;
     // those outside, before and after
-    this.W=this.W.filter(p=>Math.hypot(p.x-cam.x,p.z-cam.z)<420);if(this.W.length>40)this.W.shift();
-    for(const p of this.W){if(p.mode==='gone'){if(p.go>0&&dt>0){const x=p.x+Math.sin(p.ry)*1.1*sim,z=p.z+Math.cos(p.ry)*1.1*sim;if(F.room(x,z,.4,3)){p.x=x;p.z=z;p.go-=1.1*sim;p.v=1.1;p.ph+=1.1*sim*4.55/p.sc;p.y=this.ground(p.q,x,z)}else p.go=0}else p.v=0}else p.v=0;p.look=Math.sin(SURF.t*.23+p.seed)*.4;if(Math.hypot(p.x-cam.x,p.z-cam.z)<260)F.draw(p,SURF.t,false)}
+    if(dt>0)this.outside(sim,here);for(const p of this.W){p.look=Math.sin(SURF.t*.23+p.seed)*.4;if(Math.hypot(p.x-cam.x,p.z-cam.z)<Math.max(260,SURF.far??0))F.draw(p,SURF.t,false)}
     // those on board: only cars close enough to look into
     const t=SURF.t,B=T.coaches.map(c=>{const d=Math.hypot(c.m.position.x-cam.x,c.m.position.z-cam.z);return d<130?this.base(c):null});
     // people outside close to each car, in the car's own measurements
     const O=T.coaches.map((c,i)=>{if(!B[i]||T.v<.8)return null;const L=[];for(const f of F.P){if(f.hid||f.off||f.gone||Math.abs(f.l)>42)continue;const[x,z]=this.local(c,f.x,f.z);if(Math.abs(x)>2.6&&Math.abs(x)<42&&z>-16&&z<34)L.push([x,z,f])}return L});
     for(const p of this.A){const b=B[p.c];if(!b)continue;p.base=b;const x=b[9]+b[0]*p.lx+b[6]*p.lz,z=b[11]+b[2]*p.lx+b[8]*p.lz;if(Math.hypot(x-cam.x,z-cam.z)<.43)continue;this.mood(p,t,dt);this.greet(p,O[p.c],T,dt);F.draw(p,t,false)}
     this.men(dt,cam,t,B)}
+  // off the car and onto the ground, in the measurements of the landscape
+  stand(p,mode){const T=this.st.train,b=this.base(T.coaches[p.c]);p.x=b[9]+b[0]*p.lx+b[6]*p.lz;p.z=b[11]+b[2]*p.lx+b[8]*p.lz;p.ry=T.coaches[p.c].m.rotation.y+p.lr;p.q??=this.done||this.st.cur();p.y=this.ground(p.q,p.x,p.z);p.base=null;p.path=null;p.way=null;p.end=null;p.act='stand';p.mode=mode;p.face=p.ry;p.v=0;p.pace=1.1+this.R()*.3;this.W.push(p)}
+  // everybody on foot by the stops: on the way to the train, waiting, or on the way home
+  outside(sim,here){const c=this.cam,cap=MEM.lite?26:64,F=this.folk;
+    this.W=this.W.filter(p=>!p.over&&Math.hypot(p.x-c.x,p.z-c.z)<420);if(this.W.length>cap){const far=this.W.filter(p=>!this.seen(p.x,p.z)).sort((a,b)=>Math.hypot(b.x-c.x,b.z-c.z)-Math.hypot(a.x-c.x,a.z-c.z)).slice(0,this.W.length-cap);if(far.length)this.W=this.W.filter(p=>!far.includes(p))}
+    for(const p of[...this.W]){p.v=0;if(p.mode==='gone'&&!p.end){const g=this.G.get(p.q),w=g?.w&&g.ways;if(w&&!w.ready)continue; // those who belong together leave together
+        if(w){const key=p.g,o=w.goal.get(key)||w.pick(this.R);if(o){w.goal.set(key,o);const P=w.route(p.x,p.z,o);if(P){p.way=P;p.end=o}}}
+        if(!p.end){p.end={};const y=p.ry,l=26;p.way=F.room(p.x+Math.sin(y)*l,p.z+Math.cos(y)*l,.5,3)&&F.room(p.x+Math.sin(y)*l/2,p.z+Math.cos(y)*l/2,.5,3)?[[p.x+Math.sin(y)*l,p.z+Math.cos(y)*l]]:[]}}
+      if(p.way?.length)this.stride(p,sim);else if(p.mode==='come'){p.mode='wait';p.way=null;if(here===p.q&&this.more>0&&this.t0<8){this.more--;this.enter(p,this.k,0,null);continue}}
+      else if(p.mode==='gone'&&p.end){if(p.end.door)p.over=1;else if(!this.seen(p.x,p.z,190))p.over=1}
+      if(p.mode==='wait'&&p.face!=null)p.ry+=clamp(ang(p.face-p.ry),-sim*2.5,sim*2.5)}}
+  // a walk along the way, round anybody who stands in it
+  stride(p,sim){let left=p.pace*sim;p.v=p.pace;const x0=p.x,z0=p.z;while(left>0&&p.way.length){const g=p.way[0],dx=g[0]-p.x,dz=g[1]-p.z,d=Math.hypot(dx,dz);if(d<=left){p.x=g[0];p.z=g[1];left-=d;p.way.shift()}else{p.x+=dx/d*left;p.z+=dz/d*left;left=0}}
+    const last=p.end?.door&&p.way.length<3||p.mode==='come'&&p.way.length<2;if(!last&&sim<.3){if(p.mode==='gone'||p.mode==='come'){const y=Math.atan2(p.x-x0,p.z-z0),near=(o,r)=>{if(o===p||o.hid)return;const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d>r||d<.01||dx*Math.sin(y)+dz*Math.cos(y)<-.1)return;const e=(r-d)*Math.min(1,sim*5),a=dx*Math.cos(y)-dz*Math.sin(y)>0?-1:1,X=p.x+Math.cos(y)*a*e,Z=p.z-Math.sin(y)*a*e;if(this.folk.room(X,Z,.3,2.3)){p.x=X;p.z=Z}};for(const o of this.W)near(o,.75);if((p.nt=(p.nt||0)-sim)<0){p.nt=.7;p.nb=this.folk.P.filter(o=>(o.act==='wait'||o.act==='talk'||o.act==='sweep')&&!o.hid&&Math.hypot(o.x-p.x,o.z-p.z)<4)}for(const o of p.nb||[])near(o,.8)}}
+    if(p.way.length){const g=p.way[0],y=Math.atan2(g[0]-p.x,g[1]-p.z);p.ry+=clamp(ang(y-p.ry),-sim*5,sim*5)}p.ph+=p.pace*sim*4.55/p.sc;const h=p.end?.kind==='station'&&p.way.length<2?p.y:this.ground(p.q,p.x,p.z);p.y=Math.abs(h-p.y)>1.5?h:p.y+(h-p.y)*Math.min(1,sim*9)}
   // what somebody in a seat is doing: talk with the neighbour, read, or watch the country go by
   mood(p,t,dt){let k=0;if(p.mode!=='seat'){p.hold=p.hold==='paper'?null:p.hold;p.gest=0}else if(p.chat){const mate=p.i?-1:1,turn=Math.sin(t*.31+(p.g%50))*(p.chat>0?1:-1);k=mate*p.e*(turn>-.2?.95:.45)+Math.sin(t*.7+p.seed)*.12;p.gest=turn>.1?Math.max(0,Math.sin(t*1.9+p.seed))*Math.max(0,Math.sin(t*.47+p.seed)):0;p.hold=null}
     else if(p.hobby==='paper'){k=Math.sin(t*.2+p.seed)>.93?p.e*.8:0;p.hold='paper';p.gest=0}else{const u=Math.sin(t*(p.kid?.33:.13)+p.seed);k=u>-.25?p.e*(.75+.35*Math.sin(t*.21+p.seed)):u<-.8?-p.e*.4:.1;p.hold=null;p.gest=0}
@@ -113,3 +144,8 @@ const st=F0.still;F0.still=function(n,x,y,z,...a){const t=this.w.pavedAt(x,z);re
 // note down where sidewalks are drawn, for slabAt
 {const b0=World.prototype.build,m0=Geo.prototype.mesh;let now=null;World.prototype.build=async function(...a){now=this;try{return await b0.apply(this,a)}finally{if(now===this)now=null}};
 Geo.prototype.mesh=function(name,...a){if(now&&(name==='walk'||name==='street')&&!World.street.cab(now)){const S=now.slabs??=new Map(),P=this.p,I=this.i,v=i=>[P[i*3],P[i*3+1],P[i*3+2]];for(let i=0;i<I.length;i+=3){const t=[v(I[i]),v(I[i+1]),v(I[i+2])],X=t.map(q=>q[0]),Z=t.map(q=>q[2]);if(Math.max(...X)-Math.min(...X)>60||Math.max(...Z)-Math.min(...Z)>60||Math.abs((X[1]-X[0])*(Z[2]-Z[0])-(X[2]-X[0])*(Z[1]-Z[0]))<.3)continue;for(let x=Math.min(...X)/8|0;x<=(Math.max(...X)/8|0);x++)for(let z=Math.min(...Z)/8|0;z<=(Math.max(...Z)/8|0);z++){const k=x*8192+z;let l=S.get(k);if(!l)S.set(k,l=[]);l.push(t)}}}return m0.call(this,name,...a)}}
+
+// Who is out changes with the hour and the season. Nobody turns up or goes home in plain sight: the change waits until that spot is out of view or far off.
+// When the clock itself is moved, or a cut scene is playing, everybody changes at once.
+{const ab=Folk.prototype.about;Folk.prototype.about=function(p){const v=!!ab.call(this,p),t=SKY.day*24+SKY.h;if(this.clk==null||Math.abs(t-this.clk)>.25)this.turnN=(this.turnN||0)+1;this.clk=t;
+  const st=window.ride,r=st?.riders;if(p.on===undefined||p.on===v||p.tn!==this.turnN||!r||st.cut||!r.seen(p.x,p.z)){p.on=v;p.tn=this.turnN}return p.on}}

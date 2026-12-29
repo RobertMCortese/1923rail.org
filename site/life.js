@@ -94,7 +94,7 @@ class Life{
         M.RotationZ(f).multiply(M.Translation(.035,.03,0)).multiply(B).copyToArray(this.bb[1],i*32);M.Scaling(-1,1,1).multiply(M.RotationZ(-f)).multiply(M.Translation(-.035,.03,0)).multiply(B).copyToArray(this.bb[1],i*32+16)});
       this.bm.forEach(m=>{m.thinInstanceBufferUpdated('matrix');if(!any)m.setEnabled(false)})}}
 }
-SL.fn(Life.prototype.build,function*(){(yield*SL.m(this,'fences',[]));(yield*SL.m(this,'beasts',[]));(yield*SL.m(this,'flock',[]));(yield*SL.m(this,'crews',[]));this.folk=new Folk(this.w);(yield*SL.m(this.folk,'start',[]));this.folk.streets_=new Streets(this.w,this.folk);(yield*SL.m(this.folk.streets_,'start',[]))});
+SL.fn(Life.prototype.build,function*(){if(SL.due())yield;(yield*SL.m(this,'fences',[]));if(SL.due())yield;(yield*SL.m(this,'beasts',[]));if(SL.due())yield;(yield*SL.m(this,'flock',[]));if(SL.due())yield;(yield*SL.m(this,'crews',[]));this.folk=new Folk(this.w);(yield*SL.m(this.folk,'start',[]));this.folk.streets_=new Streets(this.w,this.folk);(yield*SL.m(this.folk.streets_,'start',[]))});
 SL.fn(Life.prototype.fences,function*(){const W=this.w,L=W.line,R=rng(61),g0=hex('#8d7d68');
     for(const F of this.F){if(SL.due())yield;{if(!F.s||F.use==='glade'||F.use==='vines')continue;const g=new Geo(),run=[],h0=W.thin.q.field?0:W.thin.panel('field',3.6,-.2,1.4,[[-1.865,-1.735,-.2,1.25,g0],...[.45,.82,1.14].map(y=>[-1.8,1.8,y-.06,y+.06,g0])],256,64);const add=(s,l)=>run.push(L.off(s,F.k*l));
       const edge=l=>{for(let s=F.s[0];s<=F.s[1];s+=3.6)add(s,l)};edge(F.l[0]);for(let l=F.l[0];l<F.l[1];l+=3.6){if(SL.due())yield;add(F.s[1],l);}

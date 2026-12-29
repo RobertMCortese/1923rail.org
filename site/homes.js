@@ -113,7 +113,7 @@ Object.assign(Folk.prototype,{
       if(h.v<3&&r()<.13)put('quilt',P.bays[0],P.post-P.wall+P.wall,0,0);if(r()<.1)put('dog',(P.steps[0]+P.steps[1])/2+.2,P.rail-.35,0,r()*.8);
       if(h.v<3&&r()<.14){for(const u of P.posts){if(SL.due())yield;if(r()<.75)put('vine',u,P.post+.08,0,r()*6);}if(r()<.6)for(let u=-P.span/2+1.7;u<P.span/2-1;u+=3.1){if(SL.due())yield;put('vtop',u,P.post+.12,P.top+.14)}}
       // somebody seeing to the flowers
-      if(d<140&&folk<205&&r()<.06){const u=P.steps[1]+.9,q=at(u,P.step+.35);if(this.room(q[0],q[1],.3,8)){folk++;this.spawn({kind:'w',x:q[0],z:q[1],y:w.h(q[0],q[1]),ry:h.ry+Math.PI-.6,act:'water',hold:'can'})}}}}
+      if(d<140&&folk<205&&r()<.06){const u=P.steps[1]+.9,q=at(u,P.step+.35);if(this.room(q[0],q[1],.3,8)){folk++;if(SL.due())yield;this.spawn({kind:'w',x:q[0],z:q[1],y:w.h(q[0],q[1]),ry:h.ry+Math.PI-.6,act:'water',hold:'can'})}}}}
     // wash day behind the house
     for(const t of w.things||[]){if(SL.due())yield;{if(t[2]!==2.5||R()>.3||this.ndist(t[0],t[1])>200)continue;const h=near.find(q=>Math.hypot(q[1].x-t[0],q[1].z-t[1])<16)?.[1];if(!h)continue;const x=t[0]+Math.sin(h.ry)*.95+Math.cos(h.ry)*.4,z=t[1]+Math.cos(h.ry)*.95-Math.sin(h.ry)*.4;if(this.room(x,z,.3,8))this.spawn({kind:'w',x,z,y:w.h(x,z),ry:h.ry+Math.PI,act:'pegs'})}}
     this.homeStat={dressed,sunk,folk,still:this.homeN}}),
@@ -137,8 +137,8 @@ Object.assign(Folk.prototype,{
         else if(game==='hoop')kid(0,0,0,{act:'chase',a0:0,cr:2.9,toy:'hoop',girl:false});
         else if(game==='skip'){kid(0,0,0,{act:'skip',girl:R()<.8});if(R()<.6)kid(1.25,-.5,-.9,{act:'stand'})}
         else if(game==='catch'){const s=R()*50;kid(0,-2.5,0,{act:'catch',lead:1,sd:s,girl:false});kid(0,2.5,Math.PI,{act:'catch',sd:s,girl:R()<.4})}
-        else if(game==='swing'){const y=Math.min(w.h(...pt(-1.35,0)),w.h(...pt(1.35,0)));if(Math.abs(w.h(...pt(-1.35,0))-w.h(...pt(1.35,0)))>.35)continue;this.still('frame',c[0],y,c[1],ry);kid(0,0,0,{act:'swing',y:y+2.56});if(R()<.5)kid(1.9,.9,-1.6,{act:'stand'})}
-        else{this.still('stall',c[0],w.h(...c),c[1],ry);kid(-.25,-.65,0,{act:'stand'});if(R()<.7)kid(.45,-.6,.1,{act:'stand',girl:true})}
+        else if(game==='swing'){const y=Math.min(w.h(...pt(-1.35,0)),w.h(...pt(1.35,0)));if(Math.abs(w.h(...pt(-1.35,0))-w.h(...pt(1.35,0)))>.35)continue;if(SL.due())yield;this.still('frame',c[0],y,c[1],ry);kid(0,0,0,{act:'swing',y:y+2.56});if(R()<.5)kid(1.9,.9,-1.6,{act:'stand'})}
+        else{if(SL.due())yield;this.still('stall',c[0],w.h(...c),c[1],ry);kid(-.25,-.65,0,{act:'stand'});if(R()<.7)kid(.45,-.6,.1,{act:'stand',girl:true})}
         if(R()<.3){const p=pt(r*.9,-r*.9);if(this.room(p[0],p[1],.4,8))this.still('coaster',p[0],w.h(...p),p[1],R()*6)}
         C[game]=(C[game]||0)+1;last.push([...c,r]);n++;break}}}}this.homeStat.games=C}),
   // the moves that go with all this, before the figure is drawn; gives back the frame of the hips
