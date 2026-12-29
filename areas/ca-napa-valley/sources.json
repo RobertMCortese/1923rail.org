@@ -1,7 +1,9 @@
 [
  {
   "id": "wiki-route",
-  "title": "Wikipedia: San Francisco, Napa and Calistoga Railway",
+  "title": "San Francisco, Napa and Calistoga Railway",
+  "publisher": "Wikipedia",
+  "date": "2026",
   "url": "https://en.wikipedia.org/wiki/San_Francisco,_Napa_and_Calistoga_Railway",
   "license": "cc-by-sa",
   "use": "facts",
@@ -9,7 +11,9 @@
  },
  {
   "id": "vallejo-museum",
-  "title": "Vallejo Naval and Historical Museum blog, on Georgia Street in 1906",
+  "title": "Monticello Wharf",
+  "publisher": "Vallejo Naval and Historical Museum",
+  "date": "April 16, 2008",
   "url": "https://vallejomuseum.blogspot.com/2008/04/in-1906-passengers-disembarking-from.html",
   "license": "copyright",
   "use": "facts",
@@ -17,7 +21,9 @@
  },
  {
   "id": "register-carhouse",
-  "title": "Napa Valley Register: a remnant remains from Napa's train past",
+  "title": "A remnant remains from Napa's train past, by Barry Eberling",
+  "publisher": "Napa Valley Register",
+  "date": "August 27, 2022",
   "url": "https://napavalleyregister.com/news/local/a-remnant-remains-from-napas-train-past/article_a84a866c-1764-11ed-a447-97107d5d0834.html",
   "license": "copyright",
   "use": "facts",
@@ -25,7 +31,9 @@
  },
  {
   "id": "register-shelter",
-  "title": "Napa Valley Register, on the stone waiting shelter and Kelly siding",
+  "title": "Shock of the new: Harry Ayres and Napa's electric railway, by Nancy S. Brennan",
+  "publisher": "Napa Valley Register",
+  "date": "April 11, 2010",
   "url": "https://napavalleyregister.com/lifestyles/real-napa/article_d94000a6-451e-11df-963b-001cc4c002e0.html",
   "license": "copyright",
   "use": "facts",
@@ -33,7 +41,9 @@
  },
  {
   "id": "register-valley",
-  "title": "Napa Valley Register: before the car, an electric railroad ruled the Napa Valley",
+  "title": "Before the car, an electric railroad ruled the Napa Valley, by Tom Stockwell",
+  "publisher": "Napa Valley Register",
+  "date": "no date",
   "url": "https://napavalleyregister.com/news/local/before-the-car-an-electric-railroad-ruled-the-napa-valley/article_c953dc64-6e1e-5ed6-b13a-c324dd0e412f.html",
   "license": "copyright",
   "use": "facts",
@@ -41,7 +51,9 @@
  },
  {
   "id": "napa-context",
-  "title": "City of Napa: city-wide historic context, part 2",
+  "title": "City-wide historic context, part 2 of 5 (PDF)",
+  "publisher": "City of Napa",
+  "date": "no date",
   "url": "https://www.cityofnapa.org/DocumentCenter/View/471/City-Wide-Historic-Part-2-of-5-PDF",
   "license": "copyright",
   "use": "facts",
@@ -49,39 +61,99 @@
  },
  {
   "id": "trolley-tuesdays",
-  "title": "Trolley Tuesdays, on the cars of the line",
+  "title": "The San Francisco, Napa, and Calistoga Railway, by Rey Castillo",
+  "publisher": "Twice-Weekly Trolley History",
+  "date": "May 20, 2021",
   "url": "https://trolleytuesdays.blogspot.com/2021/05/trolley-thursday-52021-san-francisco.html",
   "license": "copyright",
   "use": "facts",
   "read": true
  },
  {
-  "id": "usgs-sheets",
-  "title": "USGS survey sheets: Mare Island 1916 and 1949, Calistoga 1927, Sonoma 1942, St. Helena 1942, Cuttings Wharf 1949",
-  "url": "https://ngmdb.usgs.gov/topoview/",
+  "id": "usgs-mare-island-1916",
+  "title": "Mare Island quadrangle, 1:62,500, 1916",
+  "publisher": "US Geological Survey",
+  "date": "1916",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/CA/62500/CA_Mare%20Island_298113_1916_62500_geo.pdf",
+  "license": "public-domain",
+  "use": "data",
+  "read": true
+ },
+ {
+  "id": "usgs-mare-island-1949",
+  "title": "Mare Island quadrangle, 1:24,000, 1949",
+  "publisher": "US Geological Survey",
+  "date": "1949",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/CA/24000/CA_Mare%20Island_292723_1949_24000_geo.pdf",
+  "license": "public-domain",
+  "use": "data",
+  "read": true
+ },
+ {
+  "id": "usgs-cuttings-wharf-1949",
+  "title": "Cuttings Wharf quadrangle, 1:24,000, 1949",
+  "publisher": "US Geological Survey",
+  "date": "1949",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/CA/24000/CA_Cuttings%20Wharf_289711_1949_24000_geo.pdf",
+  "license": "public-domain",
+  "use": "data",
+  "read": true
+ },
+ {
+  "id": "usgs-calistoga-1927",
+  "title": "Calistoga quadrangle, 1:62,500, 1927",
+  "publisher": "US Geological Survey",
+  "date": "1927",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/CA/62500/CA_Calistoga_465409_1927_62500_geo.pdf",
+  "license": "public-domain",
+  "use": "data",
+  "read": true
+ },
+ {
+  "id": "usgs-sonoma-1942",
+  "title": "Sonoma quadrangle, 1:62,500, 1942",
+  "publisher": "US Geological Survey",
+  "date": "1942",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/CA/62500/CA_Sonoma_301738_1942_62500_geo.pdf",
+  "license": "public-domain",
+  "use": "data",
+  "read": true
+ },
+ {
+  "id": "usgs-st-helena-1942",
+  "title": "St. Helena quadrangle, 1:62,500, 1942",
+  "publisher": "US Geological Survey",
+  "date": "1942",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/CA/62500/CA_St%20Helena_298976_1942_62500_geo.pdf",
   "license": "public-domain",
   "use": "data",
   "read": true
  },
  {
   "id": "federal-roads",
-  "title": "US federal road file for California (The National Map, TRAN_California_State_Shape.zip)",
-  "url": "https://prd-tnm.s3.amazonaws.com/",
+  "title": "Federal road file for California (The National Map, 932 MB)",
+  "publisher": "US Geological Survey",
+  "date": "2026",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Tran/Shape/TRAN_California_State_Shape.zip",
   "license": "public-domain",
   "use": "data",
   "read": true
  },
  {
   "id": "ohm",
-  "title": "OpenHistoricalMap: Southern Pacific beside the electric line",
-  "url": "https://www.openhistoricalmap.org/",
+  "title": "Southern Pacific between St. Helena and Calistoga",
+  "publisher": "OpenHistoricalMap",
+  "date": "no date",
+  "url": "https://www.openhistoricalmap.org/way/200464956",
   "license": "cc0",
   "use": "data",
   "read": true
  },
  {
   "id": "nrhp-napa",
-  "title": "Wikipedia: National Register listings in Napa County",
+  "title": "National Register of Historic Places listings in Napa County",
+  "publisher": "Wikipedia",
+  "date": "2026",
   "url": "https://en.wikipedia.org/wiki/National_Register_of_Historic_Places_listings_in_Napa_County,_California",
   "license": "cc-by-sa",
   "use": "facts",
@@ -89,9 +161,71 @@
  },
  {
   "id": "chl-napa",
-  "title": "Wikipedia: California Historical Landmarks in Napa County",
+  "title": "California Historical Landmarks in Napa County",
+  "publisher": "Wikipedia",
+  "date": "2026",
   "url": "https://en.wikipedia.org/wiki/California_Historical_Landmarks_in_Napa_County",
   "license": "cc-by-sa",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "state-359",
+  "title": "California Historical Landmark No. 359, Old Bale Mill",
+  "publisher": "California Office of Historic Preservation",
+  "date": "no date",
+  "url": "https://ohp.parks.ca.gov/ListedResources/Detail/359",
+  "license": "unknown",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "state-563",
+  "title": "California Historical Landmark No. 563, Charles Krug Winery",
+  "publisher": "California Office of Historic Preservation",
+  "date": "no date",
+  "url": "https://ohp.parks.ca.gov/ListedResources/Detail/563",
+  "license": "unknown",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "state-687",
+  "title": "California Historical Landmark No. 687, Napa Valley Railroad Depot",
+  "publisher": "California Office of Historic Preservation",
+  "date": "no date",
+  "url": "https://ohp.parks.ca.gov/ListedResources/Detail/687",
+  "license": "unknown",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "state-814",
+  "title": "California Historical Landmark No. 814, Beringer Brothers Winery",
+  "publisher": "California Office of Historic Preservation",
+  "date": "no date",
+  "url": "https://ohp.parks.ca.gov/ListedResources/Detail/814",
+  "license": "unknown",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "state-828",
+  "title": "California Historical Landmark No. 828, Veterans Home of California",
+  "publisher": "California Office of Historic Preservation",
+  "date": "no date",
+  "url": "https://ohp.parks.ca.gov/ListedResources/Detail/828",
+  "license": "unknown",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "state-878",
+  "title": "California Historical Landmark No. 878, First Presbyterian Church Building",
+  "publisher": "California Office of Historic Preservation",
+  "date": "no date",
+  "url": "https://ohp.parks.ca.gov/ListedResources/Detail/878",
+  "license": "unknown",
   "use": "facts",
   "read": true
  }

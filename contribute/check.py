@@ -3,11 +3,15 @@
 
     python3 contribute/check.py areas/ca-south-san-francisco
     python3 contribute/check.py --all
+    python3 contribute/check.py --citations areas/ca-south-san-francisco
+
+The last one lists every entry with its sources, so that a reviewer can open them one by one.
 
 Errors must be fixed. Warnings are things to look at: fix them, or explain them in notes.md.
 It only reads files. It runs nothing from the folder and never goes online, so it can't tell
 whether a source is real or says what you claim. A person still reviews every submission."""
 import json, math, os, re, sys
+from urllib.parse import urlsplit
 
 YEAR = 1923
 FILES = {"area.json", "sources.json", "lines.geojson", "stops.geojson", "structures.geojson",
@@ -22,6 +26,13 @@ STRUCTURES = {"bridge", "trestle", "tunnel", "crossing", "junction", "yard", "en
 # licenses under which shapes and tables may be copied into this repository
 OPEN = {"public-domain", "cc0", "cc-by"}
 LICENSES = OPEN | {"cc-by-sa", "odbl", "nc-or-nd", "copyright", "unknown"}
+# pages that lead to a whole collection, not to the map or document itself
+PORTALS = {"ngmdb.usgs.gov/topoview", "ngmdb.usgs.gov/topoview/viewer", "ngmdb.usgs.gov/maps/topoview",
+           "apps.nationalmap.gov/downloader", "loc.gov/collections/sanborn-maps", "archive.org/details/texts",
+           "openhistoricalmap.org/copyright"}
+# answers that don't tell a reviewer where to look
+VAGUE = {"website", "web site", "web page", "webpage", "page", "the page", "article", "the article", "map", "the map", "link",
+         "see link", "see url", "see page", "url", "online", "source", "various", "unknown", "none", "null", "text", "somewhere"}
 HEADINGS = ["On record", "Guesses", "Not running in 1923", "Gaps", "How the lines were traced"]
 SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*\Z")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", re.I)
@@ -100,6 +111,7 @@ class Area:
     def __init__(self, folder):
         self.folder, self.r = folder, Report()
         self.sources, self.lines, self.box = {}, {}, None
+        self.used, self.cites = set(), []
 
     def load(self, name):
         path = os.path.join(self.folder, name)
@@ -140,23 +152,40 @@ class Area:
         return self.want(where, d, key, lambda v: isinstance(v, str) and v in values,
                          "one of: " + ", ".join(sorted(values)), optional)
 
-    def cited(self, where, d):
-        """Source ids of a record, all of them listed in sources.json."""
-        ids = self.want(where, d, "sources", lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v),
-                        "a list of ids from sources.json") or []
-        for i in ids:
+    def cited(self, where, d, key="sources"):
+        """Citations of a record, [{"id": ..., "at": ...}]. Returns the ids that are in sources.json."""
+        found = []
+        rows = self.want(where, d, key, lambda v: isinstance(v, list),
+                         "a list such as [{\"id\": \"usgs-1915\", \"at\": \"Grand Avenue, middle of the sheet\"}]") or []
+        for c in rows:
+            if not (isinstance(c, dict) and isinstance(c.get("id"), str)):
+                self.r.error(where, f"each entry of '{key}' needs an \"id\" from sources.json and an \"at\" that says "
+                                    "where in it: the page, section, map sheet or place on the map")
+                continue
+            i, at = c["id"], c.get("at")
             if i not in self.sources:
                 self.r.error(where, f"source '{i}' is not in sources.json")
-        return [i for i in ids if i in self.sources]
+                continue
+            found.append(i)
+            self.used.add(i)
+            if not isinstance(at, str) or len(at.strip()) < 4 or at.strip(" .").lower() in VAGUE:
+                self.r.error(where, f"say in \"at\" where in '{i}' this is found: the page, section, map sheet or place on the map")
+            self.cites.append((where, self.sources[i], at if isinstance(at, str) else "?", key))
+        return found
 
     def basis(self, where, d):
-        """confidence 2 needs a source that was opened and read, 1 is a guess that says so."""
+        """confidence 2 needs a source that was opened and read, 1 needs what is guessed, and why."""
         c = self.want(where, d, "confidence", lambda v: whole(v) and v in (1, 2), "2 (on record) or 1 (partly guessed)")
         ids = self.cited(where, d)
         if c == 2 and not any(self.sources[i].get("read") is True for i in ids):
-            self.r.error(where, "confidence 2 needs at least one source with \"read\": true")
+            self.r.error(where, "confidence 2 needs a citation of a source with \"read\": true. Without one it is a guess: "
+                                "confidence 1, with 'guessed' and 'why'")
         if c == 1:
             self.text(where, d, "guessed")
+            why = self.text(where, d, "why")
+            if why and len(why.strip()) < 15:
+                self.r.error(where, "'why' must give the reason for the guess, so that a reviewer can judge it")
+            self.cites.append((where, None, f"guess: {d.get('guessed')}. Why: {d.get('why')}", "sources"))
         return c
 
     def years(self, where, d, start, end):
@@ -245,10 +274,9 @@ class Area:
         self.landmark_list()
         self.service_list()
         self.notes()
-        used = getattr(self, "used", set())
         for i in self.sources:
-            if i not in used:
-                r.warn("sources.json", f"'{i}' is never used")
+            if i not in self.used:
+                r.warn("sources.json", f"'{i}' is never cited")
         return r
 
     def area(self, name):
@@ -294,7 +322,13 @@ class Area:
                 self.r.error(w, "id is used twice")
             self.sources[k] = s
             self.text(w, s, "title")
-            self.want(w, s, "url", lambda v: isinstance(v, str) and re.match(r"https?://[^\s<>\"']+\Z", v), "a web address", True)
+            self.text(w, s, "publisher")
+            t = self.text(w, s, "date")
+            if t and not re.search(r"\b1[5-9]\d\d\b|\b20\d\d\b|no date", t):
+                self.r.error(w, "'date' must hold the year it was published, or \"no date\" if the source gives none")
+            u = self.want(w, s, "url", lambda v: isinstance(v, str) and re.match(r"https?://[^\s<>\"']+\Z", v), "a web address", True)
+            if u:
+                self.direct(w, u)
             if s.get("url") is None and "url" in s:
                 self.text(w, s, "where")
             lic = self.one_of(w, s, "license", LICENSES)
@@ -306,8 +340,21 @@ class Area:
             if use == "data" and lic == "cc-by":
                 self.text(w, s, "attribution")
 
+    def direct(self, w, url):
+        """The link must open the document itself, not a site's front page or a list of search results."""
+        try:
+            u = urlsplit(url)
+            host = (u.hostname or "").removeprefix("www.")
+        except ValueError:
+            self.r.error(w, "'url' can't be read")
+            return
+        path = u.path.rstrip("/")
+        if (not path and not u.query and not u.fragment) or (host + path).lower() in PORTALS:
+            self.r.error(w, "'url' is the front page of a site or collection. Link the page, map sheet or document itself")
+        elif path.lower().endswith("/search") or (host.startswith(("google.", "bing.", "duckduckgo."))):
+            self.r.error(w, "'url' is a search. Link the page you found with it")
+
     def line_list(self):
-        used = self.used = set()
         ends = []
         for w, d, c in self.features("lines.geojson", "LineString"):
             k = self.want(w, d, "id", lambda v: isinstance(v, str) and SLUG.match(v), "small letters, digits and hyphens")
@@ -322,15 +369,11 @@ class Area:
             self.want(w, d, "gauge_mm", lambda v: whole(v) and 300 <= v <= 2200, "a gauge in millimetres, 1435 for standard", True)
             self.years(w, d, "from_year", "to_year")
             self.basis(w, d)
-            used.update(self.cited_quiet(d))
-            t = self.want(w, d, "traced_from", lambda v: isinstance(v, list) and v and all(isinstance(x, str) for x in v),
-                          "a list of ids from sources.json") or []
-            used.update(t)
+            t = self.cited(w, d, "traced_from")
+            if not t and d.get("traced_from") == []:
+                self.r.error(w, "'traced_from' must name the maps the line was traced from")
             for i in t:
-                s = self.sources.get(i)
-                if s is None:
-                    self.r.error(w, f"traced_from '{i}' is not in sources.json")
-                elif s.get("use") != "data":
+                if self.sources[i].get("use") != "data":
                     self.r.error(w, f"traced from '{i}', so that source needs \"use\": \"data\" and an open license")
             if k:
                 self.lines[k] = c
@@ -346,11 +389,6 @@ class Area:
                 m, j = min(near)
                 if 2 < m < 60:
                     self.r.warn(f"lines.geojson ({k})", f"ends {m:.0f} m from '{j}': if they joined, let them share a point")
-
-    @staticmethod
-    def cited_quiet(d):
-        s = d.get("sources")
-        return [x for x in s if isinstance(x, str)] if isinstance(s, list) else []
 
     def shape(self, w, kind, c):
         steps = [metres(a, b) for a, b in zip(c, c[1:])]
@@ -398,7 +436,6 @@ class Area:
             self.text(w, d, "side", True)
             self.text(w, d, "building", True)
             self.basis(w, d)
-            self.used.update(self.cited_quiet(d))
             if (line, n) in seen:
                 self.r.error(w, "the same stop is listed twice on this line")
             seen.add((line, n))
@@ -421,7 +458,6 @@ class Area:
             self.want(w, d, "length_m", lambda v: number(v) and v > 0, "a length in metres", True)
             self.text(w, d, "looks", True)
             self.basis(w, d)
-            self.used.update(self.cited_quiet(d))
 
     def landmark_list(self):
         for w, d, p in self.features("landmarks.geojson", "Point"):
@@ -439,7 +475,6 @@ class Area:
             self.want(w, d, "floors", lambda v: number(v) and 0 < v <= 100, "a number of floors", True)
             self.off_track(w, d, p, min(a, b) / 2 if a and b else 0)
             self.basis(w, d)
-            self.used.update(self.cited_quiet(d))
 
     def off_track(self, w, d, p, half):
         """A building may not stand on a track, except over it, like Grand Central Terminal in New York."""
@@ -478,7 +513,12 @@ class Area:
             if e is None and t is None:
                 self.r.warn(w, "has neither times nor minutes_between")
             self.basis(w, s)
-            self.used.update(self.cited_quiet(s))
+
+    def show_citations(self):
+        for w, s, at, key in self.cites:
+            line = f"{w} | " + (f"{'traced from' if key == 'traced_from' else 'see'} {s.get('title')}, {s.get('publisher')}, "
+                                f"{s.get('date')} | {s.get('url') or s.get('where')} | {at}" if s else at)
+            print("- [ ] " + HIDDEN.sub("?", line).replace("\n", " ").replace("::", ": :"))
 
     def notes(self):
         path = os.path.join(self.folder, "notes.md")
@@ -500,6 +540,8 @@ class Area:
 
 
 def main(args):
+    citations = args[:1] == ["--citations"]
+    args = args[1:] if citations else args
     if args == ["--all"]:
         root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "areas")
         args = sorted(os.path.join(root, d) for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)))
@@ -510,6 +552,8 @@ def main(args):
     for folder in args:
         a = Area(folder)
         r = a.check()
+        if citations:
+            a.show_citations()
         print(f"{os.path.normpath(folder)}: {len(a.lines)} line(s), {len(r.errors)} error(s), {len(r.warnings)} warning(s)")
         for kind, found in (("ERROR  ", r.errors), ("warning", r.warnings)):
             for x in found:

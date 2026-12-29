@@ -4,7 +4,7 @@ Started, and open to anyone: see [the pick up note](../../contribute/pickup/ca-n
 
 ## On record
 
-- Vallejo to Napa opened July 4, 1905, Yountville 1907, St. Helena January 1, 1908, Calistoga September 1912. Regular service ended in September 1937, and the last run was on February 13, 1938 (wiki-route).
+- Vallejo to Napa opened July 4, 1905, Yountville 1907, St. Helena January 1, 1908, Calistoga September 12, 1912. The last passenger trains ran on September 12, 1937, and a farewell trip on February 13, 1938 (wiki-route).
 - 41.7 miles, a single wire with 3,300 volts of alternating current, 25 cycles (wiki-route).
 - In Vallejo from Monticello Wharf at the foot of Georgia Street, up the middle of Georgia Street, then Sonoma Boulevard. Up to ten round trips a day (vallejo-museum).
 - In Napa by Soscol Avenue, Third Street and Jefferson Street. Only from 1930 did the trains go round Napa on Southern Pacific tracks. That is why the sheet of 1942 shows the company's name on another line (napa-context).
@@ -14,11 +14,13 @@ Started, and open to anyone: see [the pick up note](../../contribute/pickup/ca-n
 - The course between Napa and Yountville, and the crossing north of St. Helena.
 - The exact places of nearly all stops. Their names are written on the survey sheets, some of which are from after 1923.
 - Bridges over the smaller creeks. Another 19 small creeks cross the line without a name and are left out.
-- Landmark texts marked with confidence 1 were not checked on a page. The building years of Beringer, Charles Krug and the Veterans Home are still to look up.
+
+Each guess is marked in the files, with the reason.
 
 ## Not running in 1923
 
-- Nothing found yet. Separate city streetcars in Vallejo and Napa were looked for and none were found, but the search was short.
+- Trailer 55, a former McKeen car, came only in 1927 (trolley-tuesdays).
+- Separate city streetcars in Vallejo and Napa were looked for and none were found, but the search was short.
 
 ## Gaps
 

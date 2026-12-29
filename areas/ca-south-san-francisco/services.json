@@ -9,7 +9,8 @@
   "first": "06:00",
   "last": "23:30",
   "confidence": 1,
-  "guessed": "All of it. No timetable was found",
+  "guessed": "All of it",
+  "why": "No timetable was found. Every 30 minutes suits one car going up and down a line of three miles",
   "sources": []
  }
 ]

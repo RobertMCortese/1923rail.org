@@ -50,3 +50,5 @@ Leads, not finished entries. "Date checked" says whether the year was seen on th
 | Cotati Plaza | 38.32667, -122.70611 | The six-sided town square. | [page](https://en.wikipedia.org/wiki/California_Historical_Landmarks_in_Sonoma_County) | no |
 | Church of Saint Teresa, Bodega | 38.34611, -122.9725 | White church of the 1860s, later in "The Birds". | [page](https://en.wikipedia.org/wiki/California_Historical_Landmarks_in_Sonoma_County) | no |
 | Hood Mansion, Los Guilicos | 38.44361, -122.57667 | Brick house of 1858 near the Santa Rosa branch. | [page](https://en.wikipedia.org/wiki/California_Historical_Landmarks_in_Sonoma_County) | no |
+
+**Before you use anything from this page:** it is a lead, not a citation. Open the source yourself and cite it with a direct link and the exact spot, as [FORMAT.md](../FORMAT.md) shows.

@@ -49,3 +49,5 @@ Leads, not finished entries. "Date checked" says whether the year was seen on th
 | Mission San Rafael site | 37.97433, -122.52791 | The old mission was gone; the replica is from 1949. Draw the parish church instead. | [page](https://en.wikipedia.org/wiki/California_Historical_Landmarks_in_Marin_County) | no |
 | Pioneer Paper Mill ruins | 38.02882, -122.74156 | Burned mill at Taylorville on Lagunitas Creek. | [page](https://en.wikipedia.org/wiki/California_Historical_Landmarks_in_Marin_County) | no |
 | Olompali | 38.1525, -122.56972 | Burdell estate by Burdell station. | [page](https://en.wikipedia.org/wiki/California_Historical_Landmarks_in_Marin_County) | no |
+
+**Before you use anything from this page:** it is a lead, not a citation. Open the source yourself and cite it with a direct link and the exact spot, as [FORMAT.md](../FORMAT.md) shows.

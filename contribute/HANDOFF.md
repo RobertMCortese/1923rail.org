@@ -6,7 +6,7 @@ You are Claude Code, working for someone who wants to add their area to a free r
 
 1. **The year is 1923.** A line that opened in 1925 or closed in 1919 isn't in the ride. It goes into `notes.md`, so that nobody has to find that out again.
 2. **Never invent.** Unknown is `null`. A guess is allowed where riders need something, such as a stop at a street corner, but it is marked. A small honest map is better than a full one nobody can trust.
-3. **Say where each fact comes from**, and only cite pages you opened. What you remember from training is a lead, not a source. So are lists from other AI tools and search result snippets.
+3. **Show where each fact comes from, so that a reviewer can check it.** Every line, stop, structure, landmark and service cites its source with the exact spot: page, section, table row or place on the map sheet. Link the page itself, not the front page of a site. A guess says why you guessed it. The check refuses an area where this is missing. Only cite pages you opened. What you remember from training is a lead, not a source. So are lists from other AI tools and search result snippets.
 4. **Copy shapes only from open sources.** See the table below. Facts are free to use from anywhere, in your own words.
 5. **Ask your person before anything public**: the claim issue, the pull request, comments. Show them the text first. Never contact clubs or museums yourself. Suggest it, and let them decide.
 6. **Keep private things out.** No email addresses, no paths from their computer, no real name unless they want it as the credit.
@@ -61,10 +61,12 @@ Show your person this list before you go on. They may know more, and it decides 
 
 Don't put pictures, scans or recordings in the repository, whatever their license. Link to them as a source.
 
+**Write the citation down while the page is open**: title, publisher, date, direct link, and where on the page the fact stands. Looking it up again later takes far longer. For USGS maps, link the sheet you used, not topoView: the download link of the sheet works.
+
 ## Step 4: trace the lines
 
 - **Follow a map of the time, not today's street.** Streets have been moved and widened, and tracks often lay at one side.
-- **Check the map sheet first.** Old sheets can be shifted by 40 m or more. Compare a few things that haven't moved, such as street corners, a courthouse or a bridge, and correct for the shift. Write the shift in `notes.md`.
+- **Check the map sheet first.** Old sheets can be shifted, often by 50 m and sometimes by 200 m. Compare a few things that haven't moved, such as street corners, a courthouse or a bridge, and correct for the shift. Write the shift in `notes.md`.
 - Draw every line on top of the old map as a picture, and look at it, stretch by stretch. Mistakes that numbers don't show are plain to see there.
 - A streetcar turns a corner in a curve of 10 to 20 m, and a steam train needs far more. A sharp corner in your line is a tracing mistake.
 - Double track, passing loops, wyes, and the exact end of the line matter: the cars really drive them.
@@ -92,7 +94,7 @@ python3 contribute/check.py areas/<state>-<place>
 It needs only Python. Fix every error. Look at every warning, and either fix it or explain it in `notes.md`. The check can't tell whether something is true, so do this too:
 
 - Open each `.geojson` file on GitHub, in your branch. GitHub shows it as a map. Look at it with your person.
-- Take ten facts at random and open their sources again. If one is wrong, check them all.
+- Run `python3 contribute/check.py --citations areas/<state>-<place>`. It lists every entry with its link and spot. Take ten at random, open them, and see if you find the fact where it says. If one is wrong, check them all.
 
 ## Step 8: send it
 

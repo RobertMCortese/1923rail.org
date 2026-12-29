@@ -2,17 +2,32 @@
  {
   "line": "napa-valley-route",
   "name": "Cars both ways",
-  "cars": "About nine motor cars and five trailers, green, wooden cars by Niles among them. Trailer 55 was a former McKeen car. Box motor 100 came in 1922",
+  "cars": "Wooden cars by Niles, green. About nine motor cars and five trailers in all. Box motor 100, of steel, came in 1922",
   "minutes_between": null,
   "times": null,
   "first": null,
   "last": null,
   "trip_minutes": null,
   "confidence": 1,
-  "guessed": "Which cars ran in 1923",
+  "guessed": "How many cars there were in 1923",
+  "why": "The page gives nine and five for the forty years of the line, and Wikipedia for 1931",
   "sources": [
-   "trolley-tuesdays",
-   "register-valley"
+   {
+    "id": "trolley-tuesdays",
+    "at": "Paragraphs on the roster, on the Niles cars and on box motor 100"
+   },
+   {
+    "id": "wiki-route",
+    "at": "Text on the equipment: count of 1931"
+   },
+   {
+    "id": "register-shelter",
+    "at": "Last part: green-painted cars"
+   },
+   {
+    "id": "vallejo-museum",
+    "at": "Text under the photo: as many as ten round trips a day"
+   }
   ]
  }
 ]

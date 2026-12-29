@@ -48,3 +48,5 @@ These times were read from a scan. Check them against it, above all the last tra
 4. Settle the streetcar's route of 1923.
 5. Find landmarks. None have been looked for yet.
 6. After that the line went on to Chico, which had streetcars too.
+
+**Before you use anything from this page:** it is a lead, not a citation. Open the source yourself and cite it with a direct link and the exact spot, as [FORMAT.md](../FORMAT.md) shows.

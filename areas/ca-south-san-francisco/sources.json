@@ -1,15 +1,29 @@
 [
  {
-  "id": "survey-1915",
-  "title": "USGS survey map of San Mateo, 1:62,500, edition of 1915",
-  "url": "https://ngmdb.usgs.gov/topoview/",
+  "id": "usgs-1915",
+  "title": "San Mateo quadrangle, 1:62,500, edition of 1915",
+  "publisher": "US Geological Survey",
+  "date": "1915",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/CA/62500/CA_San%20Mateo_298923_1915_62500_geo.pdf",
+  "license": "public-domain",
+  "use": "data",
+  "read": true
+ },
+ {
+  "id": "usgs-1947",
+  "title": "San Francisco South quadrangle, 1:24,000, 1947",
+  "publisher": "US Geological Survey",
+  "date": "1947",
+  "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/PDF/CA/24000/CA_San%20Francisco%20South_300066_1947_24000_geo.pdf",
   "license": "public-domain",
   "use": "data",
   "read": true
  },
  {
   "id": "city-timeline",
-  "title": "City of South San Francisco: history timeline",
+  "title": "City history timeline (PDF)",
+  "publisher": "City of South San Francisco",
+  "date": "2026",
   "url": "https://www.ssfca.gov/files/assets/public/v/2/library/documents/services/tiki-toki-text-timeline-2026.pdf",
   "license": "copyright",
   "use": "facts",
@@ -17,7 +31,9 @@
  },
  {
   "id": "sf-memory",
-  "title": "San Francisco Memory: Leipsic Junction",
+  "title": "South City Junction circa 1938",
+  "publisher": "SF Memory, David Gallagher Collection",
+  "date": "2023",
   "url": "https://sfmemory.org/Display/sfm002-10137",
   "license": "copyright",
   "use": "facts",
@@ -25,7 +41,9 @@
  },
  {
   "id": "hmdb-206508",
-  "title": "Historical marker with a photo of a car at Grand and Spruce",
+  "title": "Transportation Evolution, historical marker",
+  "publisher": "Historical Marker Database",
+  "date": "2022",
   "url": "https://www.hmdb.org/m.asp?m=206508",
   "license": "copyright",
   "use": "facts",
@@ -33,7 +51,9 @@
  },
  {
   "id": "ssf-history",
-  "title": "Historical Society of South San Francisco: city history",
+  "title": "City history",
+  "publisher": "Historical Society of South San Francisco",
+  "date": "no date",
   "url": "https://ssfhistory.org/city-history",
   "license": "copyright",
   "use": "facts",
@@ -41,7 +61,9 @@
  },
  {
   "id": "sign-hill-nrhp",
-  "title": "National Register nomination, South San Francisco Hillside Sign",
+  "title": "National Register nomination 96000761, South San Francisco Hillside Sign",
+  "publisher": "National Park Service",
+  "date": "1996",
   "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/96000761_text",
   "license": "unknown",
   "use": "facts",

@@ -40,3 +40,5 @@ Leads, not finished entries. "Date checked" says whether the year was seen on th
 | Samuel Martin House | 38.23556, -122.12639 | Stone house of 1861. | [page](https://en.wikipedia.org/wiki/National_Register_of_Historic_Places_listings_in_Solano_County,_California) | yes |
 | Pena Adobe, Vacaville | 38.3375, -122.01528 | Adobe of 1842 in the fruit country. | [page](https://en.wikipedia.org/wiki/California_Historical_Landmarks_in_Solano_County) | no |
 | Bird and Dinkelspiel Store | 38.13278, -121.87111 | Country store of 1875 at Birds Landing. | [page](https://en.wikipedia.org/wiki/National_Register_of_Historic_Places_listings_in_Solano_County,_California) | yes |
+
+**Before you use anything from this page:** it is a lead, not a citation. Open the source yourself and cite it with a direct link and the exact spot, as [FORMAT.md](../FORMAT.md) shows.

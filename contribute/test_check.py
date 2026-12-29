@@ -96,7 +96,7 @@ class CheckTest(unittest.TestCase):
         self.expect("can't be copied under 'odbl'")
 
     def test_traced_from_facts_only(self):
-        self.props("lines.geojson", traced_from=["ssf-history"])
+        self.props("lines.geojson", traced_from=[{"id": "ssf-history", "at": "the map on the page"}])
         self.expect('needs "use": "data"')
 
     def test_unread_source(self):
@@ -106,9 +106,44 @@ class CheckTest(unittest.TestCase):
     def test_guess_must_say_so(self):
         self.props("lines.geojson", confidence=1)
         self.expect("'guessed' is missing")
+        self.expect("'why' is missing")
+
+    def test_reason_must_say_something(self):
+        self.props("lines.geojson", confidence=1, guessed="The course", why="I think so")
+        self.expect("'why' must give the reason")
+
+    def test_fact_without_source(self):
+        for name in ("lines.geojson", "stops.geojson", "landmarks.geojson"):
+            self.props(name, sources=[])
+        self.assertEqual(self.errors().count("confidence 2 needs"), 3)
+
+    def test_citation_must_say_where(self):
+        for bad in ("ssf-history", {"id": "ssf-history"}, {"id": "ssf-history", "at": ""}, {"id": "ssf-history", "at": "See link."},
+                    {"id": "ssf-history", "at": 5}):
+            with self.subTest(bad=bad):
+                self.props("landmarks.geojson", sources=[bad])
+                self.expect("where in")
+
+    def test_link_must_be_direct(self):
+        for url in ("https://ssfhistory.org/", "https://ngmdb.usgs.gov/topoview/", "https://www.google.com/search?q=trolley",
+                    "https://example.org/search?q=x"):
+            with self.subTest(url=url):
+                self.edit("sources.json", lambda d: d[0].update(url=url))
+                self.expect("'url' is ")
+
+    def test_source_needs_publisher_and_date(self):
+        self.edit("sources.json", lambda d: (d[0].pop("publisher"), d[1].update(date="old")))
+        self.expect("'publisher' is missing")
+        self.expect("'date' must hold the year")
+
+    def test_paper_source_says_where_it_is(self):
+        self.edit("sources.json", lambda d: d[0].update(url=None))
+        self.expect("'where' is missing")
+        self.edit("sources.json", lambda d: d[0].update(where="City library, map drawer 3"))
+        self.assertEqual(self.errors(), "")
 
     def test_unknown_source(self):
-        self.props("lines.geojson", sources=["nowhere"])
+        self.props("lines.geojson", sources=[{"id": "nowhere", "at": "page 12"}])
         self.expect("not in sources.json")
 
     def test_empty_heading(self):
