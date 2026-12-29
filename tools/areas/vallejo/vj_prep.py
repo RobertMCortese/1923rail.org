@@ -12,6 +12,13 @@ K=sys.argv[1];C=6.;key,a0,a1,STN=[p for p in Q.P if p[0]==K][0]
 L=np.load(LW+'line.npz');pr=np.load(LW+'prof.npz');m=(L['s']>=a0)&(L['s']<=a1);P,s,y=L['S'][m],L['s'][m],pr['y'][m];u=s-s[0];n=len(s);mg=1150
 lo,hi=P.min(0)-mg,P.max(0)+mg;ox,oz=np.floor(lo/60)*60;nx,nz=int((hi[0]-ox)//C),int((hi[1]-oz)//C);nx+=nx%2;nz+=nz%2;P=P-[ox,oz]
 X,Z=np.meshgrid(np.arange(nx)*C,np.arange(nz)*C);H=height(X+ox,Z+oz);SEA=True;big=shore.water(X+ox,Z+oz) if SEA else np.zeros(H.shape,bool);MR=shore.marsh(X+ox,Z+oz);print('water',big.mean().round(3),'marsh',MR.mean().round(3))
+FREE=[[(-20730, 105000), (-21000, 104772), (-21300, 104472), (-21600, 104202), (-21960, 103932), (-22320, 103632), (-22620, 103452), (-22860, 103152), (-23160, 102642), (-23340, 102240)], [(-22560, 103146), (-22800, 102966), (-23280, 102486), (-23640, 101826), (-23880, 101466), (-24540, 100536), (-25110, 99906), (-25500, 99366), (-25800, 99006), (-26100, 98340)]]   # today's freeway, read off the heights: its cuts and banks are taken away, the ground on both sides carried across
+from scipy.interpolate import griddata,make_interp_spline
+msk=np.zeros(H.shape,bool)
+for W_ in FREE:
+    W_=np.array(W_,float)-[ox,oz];c_=np.r_[0,np.cumsum(np.hypot(*np.diff(W_,axis=0).T))];q_=make_interp_spline(c_,W_,k=2)(np.arange(0,c_[-1],15.));msk|=cKDTree(q_).query(np.c_[X.ravel(),Z.ravel()],distance_upper_bound=80)[0].reshape(X.shape)<80
+ed_=binary_dilation(msk,iterations=2)&~msk;e_=np.flatnonzero(ed_.ravel())[::3]
+if len(e_)>50:Hs_=gaussian_filter(H,1.5);G_=griddata(np.c_[X.ravel()[e_],Z.ravel()[e_]],Hs_.ravel()[e_],(X[msk],Z[msk]),'linear');G_=np.where(np.isnan(G_),H[msk],G_);H[msk]=G_;sm_g=gaussian_filter(H,4);w_=gaussian_filter(msk.astype(float),2)*(msk|ed_);H=H*(1-w_)+sm_g*w_
 H0=H.copy();H=np.where(big,H,clean(H,C));sm_=gaussian_filter(MR.astype(float),2.5);H=H*(1-sm_)+(np.minimum(H,1.35+.25*np.sin(X/37)*np.sin(Z/41)) if not SEA else 1.35+.25*np.sin(X/37)*np.sin(Z/41))*sm_;H0=np.where(MR,1.3,H0)
 if 1:
     wd=np.full(H.shape,1e3)
@@ -109,7 +116,7 @@ coast=SEA&(distance_transform_edt(~bV)*12<60)&~bV&~MR[::2,::2][:pnz,:pnx];A=np.w
 marsh=MR[::2,::2][:pnz,:pnx]
 A=np.where(marsh&~bV,13,A);A=np.where((wV<26+nz_*8)&(wV>-2)&~bV&(A!=17),14,A);A=np.where(bV,0,A);CV=np.where(bV,0,CV);CV=np.where(A>=12,60,CV)
 Image.fromarray(np.dstack([A*10,HT,CV]).astype(np.uint8)).save(f'ride/plants{K}.png',compress_level=9)
-FW,FH=int((nx*C+18000)//60)+2,int((nz*C+18000)//60)+2;FX,FZ=np.meshgrid(-9000+np.arange(FW)*60.,-9000+np.arange(FH)*60.);a_,tf=dem();sm=gaussian_filter(a_,3);lo_,la_=T.transform(FX+ox+OX,FZ+oz+OZ,direction='INVERSE');c_,r_=tf*(lo_,la_);hf=map_coordinates(sm,[r_-.5,c_-.5],order=1,mode='nearest');hf=np.where(shore.water(FX+ox,FZ+oz),-4,np.where(shore.marsh(FX+ox,FZ+oz),1.3,hf));q=np.clip((hf+10)*50,0,65535).astype(np.uint16);Image.fromarray(np.dstack([q>>8,q&255,q*0]).astype(np.uint8)).save(f'ride/far{K}.png',compress_level=9)
+FW,FH=int((nx*C+18000)//60)+2,int((nz*C+18000)//60)+2;FX,FZ=np.meshgrid(-9000+np.arange(FW)*60.,-9000+np.arange(FH)*60.);import rasterio;ds_=rasterio.open('/tmp/w/net/vj/demfar.tif');a_,tf=ds_.read(1),~ds_.transform;sm=gaussian_filter(a_,1.2);lo_,la_=T.transform(FX+ox+OX,FZ+oz+OZ,direction='INVERSE');c_,r_=tf*(lo_,la_);hf=map_coordinates(sm,[r_-.5,c_-.5],order=1,mode='nearest');hf=np.where(shore.water(FX+ox,FZ+oz),-4,np.where(shore.marsh(FX+ox,FZ+oz),1.3,hf));q=np.clip((hf+10)*50,0,65535).astype(np.uint16);Image.fromarray(np.dstack([q>>8,q&255,q*0]).astype(np.uint8)).save(f'ride/far{K}.png',compress_level=9)
 stn=[[q[0],int(round(q[1]-s[0]))] for q in STN]
 json.dump(dict(cell=C,nx=nx,nz=nz,base=-20,scale=50,step=5.,s0=float(s[0]),dx=float(ox),dz=float(oz),**({'sea':.1} if SEA else {}),x=[round(float(v),2) for v in P[:,0]],z=[round(float(v),2) for v in P[:,1]],y=[round(float(v),3) for v in y],bridges=[[round(float(v),1) for v in b] for b in br],tunnels=[[round(a,1),round(b,1)] for a,b in tu],stations=stn,creek=[],streams=ST,lakes=LK),open(f'ride/line{K}.json','w'),separators=(',',':'))
 # ---- roads and houses
@@ -129,7 +136,8 @@ for k,w,p in R:
                 if (~f).sum()<14:continue
                 r2=np.flatnonzero(np.diff(np.r_[0,(~f).astype(int),0]));j=np.argmax(r2[1::2]-r2[::2]);q=q[r2[2*j]:r2[2*j+1]]
                 if len(q)<14 or sea_d[int(np.clip(q[len(q)//2,1]/C,0,nz-1)),int(np.clip(q[len(q)//2,0]/C,0,nx-1))]<14:continue
-        pass
+        ii_=np.clip((q/C).round().astype(int),0,[nx-1,nz-1]);bad=big[ii_[:,1],ii_[:,0]]|MR[ii_[:,1],ii_[:,0]]|shore.inside(shore.SUGAR,q[:,0]+ox,q[:,1]+oz)
+        if bad.mean()>.35 or np.median(d)<20 or (np.median(d)<34 and len(q)*6<260):continue
         RO.append(dict(k=k,w=w,p=[[round(float(e),1),round(float(f),1)] for e,f in q]))
 if K=='3': # Santa Cruz itself was already read for the mountain line
     t2=json.load(open('ride/town.json'))[1]
@@ -147,7 +155,7 @@ if K in('10','C2','S3'): # Los Gatos as drawn for the mountain line
             if b-a>3 and tree.query(q[a:b])[0].min()<1100:RO.append({**r,'p':q[a:b].round(1).tolist()})
     HO=HO[HO[:,1]>13330];HO=np.vstack([HO[:,:2],[[x,z] for x,z,*_ in t2['houses'] if z<=13330]])
     fl=np.array(t2['flume']);fl=fl[fl[:,1]>oz+60];EX=dict(flume=[[round(a-ox,1),round(b-oz,1),round(c,2)] for a,b,c in fl],pool=[t2['pool'][0]-ox,t2['pool'][1]-oz,t2['pool'][2]])
-h=HO[:,:2]-[ox,oz];d,_=tree.query(h);far_=700;h=h[d<far_];HL=[[round(float(a)),round(float(b)),12] for a,b in h]
+h=HO[:,:2]-[ox,oz];d,_=tree.query(h);far_=700;h=h[d<far_];ii_=np.clip((h/C).round().astype(int),0,[nx-1,nz-1]);h=h[~big[ii_[:,1],ii_[:,0]]&~MR[ii_[:,1],ii_[:,0]]];HL=[[round(float(a)),round(float(b)),12] for a,b in h]
 json.dump(dict(roads=RO,houses=HL,**EX),open(f'ride/town{K}.json','w'),separators=(',',':'))
 sh=np.clip(.6+.5*((np.gradient(H,C)[1]-np.gradient(H,C)[0])*.6),0,1)*220;o=np.dstack([sh]*3);pal={12:(200,190,110),13:(90,150,120),14:(60,140,60),5:(70,100,50),1:(130,130,80),2:(20,70,40),3:(40,100,70),17:(180,180,140)};AA=np.kron(A,np.ones((2,2),int))[:nz,:nx]
 AA=np.pad(AA,((0,nz-AA.shape[0]),(0,nx-AA.shape[1])),'edge')

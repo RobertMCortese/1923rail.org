@@ -11,7 +11,7 @@ import lp_parts as Q,shore_eb as shore
 K=sys.argv[1];C=6.;LN=os.environ['LINE']
 WHOLE=[];_pl=json.load(open('/tmp/w/net/eb/places.json'));CEM=[v for k,v in _pl.items() if k not in('campus','cemetery')]+[_pl['campus'],_pl['cemetery']]
 key,a0,a1,STN=[p for p in Q.P if p[0]==K][0]
-L=np.load(LW+'line.npz');pr=np.load(LW+'prof.npz');m=(L['s']>=a0)&(L['s']<=a1);P,s,y=L['S'][m],L['s'][m],pr['y'][m];u=s-s[0];n=len(s);mg=1150
+L=np.load(LW+'line.npz');pr=np.load(LW+'prof.npz');m=(L['s']>=a0)&(L['s']<=a1);P,s,y=L['S'][m],L['s'][m],pr['y'][m];u=s-s[0];n=N0=len(s);mg=1150
 lo,hi=P.min(0)-mg,P.max(0)+mg;ox,oz=np.floor(lo/60)*60;nx,nz=int((hi[0]-ox)//C),int((hi[1]-oz)//C);nx+=nx%2;nz+=nz%2;P=P-[ox,oz]
 X,Z=np.meshgrid(np.arange(nx)*C,np.arange(nz)*C);H=height(X+ox,Z+oz);SEA=True;big=shore.water(X+ox,Z+oz) if SEA else np.zeros(H.shape,bool);MR=shore.marsh(X+ox,Z+oz);print('water',big.mean().round(3),'marsh',MR.mean().round(3))
 H0=H.copy();H=np.where(big,H,clean(H,C));sm_=gaussian_filter(MR.astype(float),2.5);H=H*(1-sm_)+(np.minimum(H,1.35+.25*np.sin(X/37)*np.sin(Z/41)) if not SEA else 1.35+.25*np.sin(X/37)*np.sin(Z/41))*sm_;H0=np.where(MR,1.3,H0)
@@ -180,4 +180,4 @@ for id_,kw,dep in(('sp-niles',dict(second=1),1),('wp',{},0),('ib-7th',dict(secon
     if not k_.any():continue
     e_=np.flatnonzero(k_);ov=ov[e_[0]:e_[-1]+1];dd,jj=dd[e_[0]:e_[-1]+1],jj[e_[0]:e_[-1]+1];q_=ov-[ox,oz];yo=gaussian_filter1d(map_coordinates(H,[q_[:,1]/6,q_[:,0]/6],order=1,mode='nearest'),14,mode='nearest')+.42;yo=np.maximum(yo,2.);w_=gaussian_filter1d(np.clip((55-dd)/25,0,1),6);yo=yo*(1-w_)+y[jj]*w_;cut(ov,yo,plain=1,**kw)
 json.dump(d,open(f'/work/ride/line{K}.json','w'),separators=(',',':'))
-json.dump(dict(key=K,base=Q.BASE[LN]+float(s[0]),len=(n-1)*5,dx=float(ox),dz=float(oz),nx=nx,nz=nz,tunnels=[],stations=[[q[0],q[1],1,0] for q in stn],pts=(P[::6]+[ox,oz]).round(1).tolist(),gap=30,size=[os.path.getsize(f'/work/ride/{f}{K}.png') for f in('height','plants','far')]),open(f'/tmp/w/net/part{K}.json','w'))
+json.dump(dict(key=K,base=Q.BASE[LN]+float(s[0]),len=(N0-1)*5,dx=float(ox),dz=float(oz),nx=nx,nz=nz,tunnels=[],stations=[[q[0],q[1],1,0] for q in stn],pts=(P[::6]+[ox,oz]).round(1).tolist(),gap=30,size=[os.path.getsize(f'/work/ride/{f}{K}.png') for f in('height','plants','far')]),open(f'/tmp/w/net/part{K}.json','w'))

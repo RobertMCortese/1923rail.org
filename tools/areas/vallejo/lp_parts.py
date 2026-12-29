@@ -94,7 +94,7 @@ P+=[('CA',0,11900,[['Stockton (Traction car)',60,0,'s'],['Weber and Aurora (Trac
 
 if os.environ.get('LINE')=='vj':   # Southern Pacific's shore line, Oakland to Port Costa, by the mileposts of the 1923 timetable
     BASE=3710000
-    P=[('P6',0,8900,[['Oakland Sixteenth Street',335,-1],['Berkeley',6115,-1]]),
+    P=[('P6',0,8900,[['Sixteenth Street Station',335,-1],['Berkeley Depot',6115,-1]]),
      ('P7',7600,17300,[['Stege',12310,-1,'s'],['Richmond',15600,-1]]),
      ('P8',16500,26900,[['San Pablo',18185,-1],['Giant',21750,-1,'s'],['Sobrante',23350,-1,'s'],['Krieger',26070,-1,'s']]),
      ('P9',25600,34050,[['Krieger',26070,-1,'s'],['Pinole',28440,-1],['Hercules',29600,-1,'s'],['Rodeo',32300,-1],['Oleum',33800,-1,'s']]),

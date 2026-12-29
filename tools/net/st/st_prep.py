@@ -11,7 +11,7 @@ import lp_parts as Q,shore_st as shore
 K=sys.argv[1];C=6.;LN=os.environ['LINE']
 WHOLE=[];_pl=json.load(open('/tmp/w/net/st/places.json'));CEM=[v for k,v in _pl.items() if k not in('campus','cemetery')]
 key,a0,a1,STN=[p for p in Q.P if p[0]==K][0]
-L=np.load(LW+'line.npz');pr=np.load(LW+'prof.npz');m=(L['s']>=a0)&(L['s']<=a1);P,s,y=L['S'][m],L['s'][m],pr['y'][m];u=s-s[0];n=len(s);mg=1150
+L=np.load(LW+'line.npz');pr=np.load(LW+'prof.npz');m=(L['s']>=a0)&(L['s']<=a1);P,s,y=L['S'][m],L['s'][m],pr['y'][m];u=s-s[0];n=N0=len(s);mg=1150
 lo,hi=P.min(0)-mg,P.max(0)+mg;ox,oz=np.floor(lo/60)*60;nx,nz=int((hi[0]-ox)//C),int((hi[1]-oz)//C);nx+=nx%2;nz+=nz%2;P=P-[ox,oz]
 X,Z=np.meshgrid(np.arange(nx)*C,np.arange(nz)*C);H=height(X+ox,Z+oz);SEA=True;big=shore.water(X+ox,Z+oz) if SEA else np.zeros(H.shape,bool);MR=shore.marsh(X+ox,Z+oz);print('water',big.mean().round(3),'marsh',MR.mean().round(3))
 H0=H.copy();H=np.where(big,H,clean(H,C));sm_=gaussian_filter(MR.astype(float),2.5);H=H*(1-sm_)+(np.minimum(H,1.35+.25*np.sin(X/37)*np.sin(Z/41)) if not SEA else 1.35+.25*np.sin(X/37)*np.sin(Z/41))*sm_;H0=np.where(MR,1.3,H0)
@@ -182,4 +182,4 @@ for id_,kw,ov in st_rails.R:
     if sb.min()<30:w_=np.where(sb<150,0,w_);i_=int(sb.argmin());a_,b_=max(0,i_-16),min(len(yo)-1,i_+16);yo[a_:b_+1]=np.interp(np.arange(a_,b_+1),[a_,b_],[yo[a_],yo[b_]])
     yo=yo*(1-w_)+y[jj]*w_;cut(ov,yo,plain=1,**kw)
 json.dump(d,open(f'/work/ridew/line{K}.json','w'),separators=(',',':'))
-json.dump(dict(key=K,base=Q.BASE[LN]+float(s[0]),len=(n-1)*5,dx=float(ox),dz=float(oz),nx=nx,nz=nz,tunnels=[],stations=[[q[0],q[1],1,0] for q in stn],pts=(P[::6]+[ox,oz]).round(1).tolist(),gap=30,size=[os.path.getsize(f'/work/ridew/{f}{K}.png') for f in('height','plants','far')]),open(f'/tmp/w/net/part{K}.json','w'))
+json.dump(dict(key=K,base=Q.BASE[LN]+float(s[0]),len=(N0-1)*5,dx=float(ox),dz=float(oz),nx=nx,nz=nz,tunnels=[],stations=[[q[0],q[1],1,0] for q in stn],pts=(P[::6]+[ox,oz]).round(1).tolist(),gap=30,size=[os.path.getsize(f'/work/ridew/{f}{K}.png') for f in('height','plants','far')]),open(f'/tmp/w/net/part{K}.json','w'))
