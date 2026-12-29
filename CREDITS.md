@@ -46,3 +46,9 @@ Train times and speeds come from Southern Pacific employee timetables of 1923 (C
 Dates, places and stories come from many books, sites and local historians. They are linked in `notes/` and from the green ? markers in the ride. Only facts were taken from them, retold in our own words. Their pictures are not included.
 
 With thanks to the [Society for the Preservation of Carter Railroad Resources (SPCRR), Fremont](https://www.spcrr.org), whose newsletters are a source for the history in this ride. None of its pictures, maps or drawings are included.
+
+Added with version 53:
+
+- Vincenzo Cortese and Mabury Road, San Jose: [Made Into America](https://madeintoamerica.org/vincenzo-cortese/). Facts only.
+- Shops of 1923: [Polk-Husted directory of San Jose and Santa Clara County, 1923](https://archive.org/details/1923-san-jose-polk-husted-directory-images). Facts only.
+- What grew in the fields: listed with their links in [notes/crops1923.md](notes/crops1923.md). Facts only.
