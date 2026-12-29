@@ -59,7 +59,7 @@ class Trolley{
     const f=BABYLON.MeshBuilder.CreateDisc('dial',{radius:.075,tessellation:26},sc);f.material=this.w.mat('dialc',{diffuseTexture:t,emissiveColor:new BABYLON.Color3(.06,.055,.045)});f.parent=this.loco.m;f.position.set(.62,2.3+U,6.963+E);f.isPickable=false;
     this.hand=P(new Geo().box(.006,.066,.003,0,.024,0,hex('#1b1a17')),.62,2.3,6.956);this.psi=78;this.pump=0}
   get length(){return 14.48}
-  place(){const L=this.w.line,D=this.dir??=1,c=this.loco,m=this.s-D*c.len/2,a=this.w.rail(m+D*c.d,D),b=this.w.rail(m-D*c.d,D),dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;c.s=m;c.m.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);c.m.rotation.set(-Math.atan2(dy,Math.hypot(dx,dz)),Math.atan2(dx,dz),0)}
+  place(){const L=this.w.line,D=this.dir??=1,c=this.loco,m=this.s-D*c.len/2,a=this.w.rail(m+D*c.d,D),b=this.w.rail(m-D*c.d,D),dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;c.s=m;c.m.position.set(STEP(a.x+b.x),STEP(a.y+b.y),STEP(a.z+b.z));c.m.rotation.set(-Math.atan2(dy,Math.hypot(dx,dz)),Math.atan2(dx,dz),0)}
   // two 110 horsepower motors in a car of 40 tons: brisk away from a stop, and about 45 miles an hour flat out
   step(dt,max){const D=this.dir,g=this.w.line.at(this.s-D*7).g*D,v=this.v,pull=this.throttle*Math.min(.62,3.8/Math.max(v,.1)),f=.015+v*v*.00045+this.brake*1.25;let a=pull-g*9.81;if(v>0||a>f)a-=f;else a=Math.abs(a)<=f?0:Math.max(0,a);
     this.acc=a;this.v=clamp(v+a*dt,0,24);if(this.v<.03&&this.throttle<.01)this.v=0;const ds=this.v*dt;this.s+=D*ds;this.wheel+=ds/.42;if(this.s>max||this.s<0){this.s=clamp(this.s,0,max);this.v=0}

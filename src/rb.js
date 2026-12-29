@@ -63,7 +63,7 @@ window.RedTrain=class RedTrain extends Trolley{constructor(w){super(w,1)}
   // two or more cars start together with four motors to each motor car: smooth, and quick for their weight
   // Solano Avenue climbs one in seventeen: the motors take the hill as the big city cars do
   step(dt,max){const g=this.w.line.at(this.s-this.dir*7).g*this.dir;if(g>0&&this.throttle>0)this.v+=Math.min(1,this.throttle*1.7)*g*9.81*.95*dt;super.step(dt,max)}};
-const pose=(c,m,D,at)=>{const a=at(m+D*TK),b=at(m-D*TK),dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;c.s=m;c.m.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);c.m.rotation.set(-Math.atan2(dy,Math.hypot(dx,dz)),Math.atan2(dx,dz),0)};
+const pose=(c,m,D,at)=>{const a=at(m+D*TK),b=at(m-D*TK),dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;c.s=m;c.m.position.set(STEP(a.x+b.x),STEP(a.y+b.y),STEP(a.z+b.z));c.m.rotation.set(-Math.atan2(dy,Math.hypot(dx,dz)),Math.atan2(dx,dz),0)};
 (World.smallCar??={}).red=window.RedTrain;World.smallCar.keytrain=window.RedTrain;
 {const lt=Lamps.prototype.train;Lamps.prototype.train=function(t){lt.call(this,t);if(t instanceof RedTrain)for(const c of t.coaches.slice(1))this.mesh(t.bulbs.map(b=>[...b,1.5,.75,.55,.3,0]),c.m)}}
 // ---- the trains met on the other track, two cars each and full of people

@@ -2,7 +2,7 @@
 // the smokestack's blast on branches, moving water, creek rocks and shafts of sunlight.
 'use strict';
 // How much of the landscape is built. Phones get the lighter version by themselves; the rider can change the trees in the graphics menu.
-const MEM=(()=>{const q=new URLSearchParams(location.search),phone=matchMedia('(pointer:coarse)').matches,get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const MEM=(()=>{const q=new URLSearchParams(location.search),phone=matchMedia('(pointer:coarse)').matches||/OculusBrowser|Quest|Pico|Wolvic/i.test(navigator.userAgent),get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   // a page that is closed says so; if the last one on this phone never did, it ran out of memory, and this time still less is built
   let lite=phone?1:0;if(q.has('lite'))lite=+q.get('lite');else if(phone){const open=get('ride-open');if(open>Date.now()-9e5){put('ride-light',2);put('ride-graphics',null)}if(get('ride-light')===2)lite=2;const mark=()=>put('ride-open',document.hidden?null:Date.now());mark();setInterval(()=>document.hidden||mark(),6e4);addEventListener('pagehide',()=>put('ride-open',null));document.addEventListener('visibilitychange',mark)}
   const sets=[{low:50,medium:100,high:100,ultra:100},{low:25,medium:40,high:70,ultra:100},{low:20,medium:30,high:70,ultra:100}][lite],g=get('ride-graphics')||{},own=g.mode==='custom'&&g.trees>=10&&g.trees<=100?g.trees:sets[g.mode]||sets[['high','medium','low'][lite]];

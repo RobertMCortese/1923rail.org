@@ -3,6 +3,7 @@
 // Figures and hands from the Traveling Engineers' Association examination book: https://gutenberg.org/files/17783/17783-h/17783-h.htm
 // A small steam train: engine, tender and three coaches. Each vehicle faces +z, origin at rail height.
 'use strict';
+const STEP=v=>Math.round(v*512)/1024; // half of v, on a whole step of the graphics card's numbers
 const DIALS=[[-.33,3.2,.135,240,40,'STEAM'],[.33,3.2,.135,160,20,'AIR'],[0,3.12,.105,160,40,'BRAKE']],DIAL=(v,m)=>-2.3+4.6*clamp(v/m,0,1);
 class Train{
   constructor(world){this.w=world;this.sc=world.sc;this.v=0;this.throttle=0;this.brake=0;this.s=112;this.wheel=0;
@@ -110,7 +111,7 @@ class Train{
     for(const z of[-5,0,5])g.cyl(.16,.09,.24,0,3.86,z,'y',hex('#fff0c0'),10).cyl(.02,.02,.3,0,4.05,z,'y',brass,5);return g}
   get length(){return this.cars.reduce((a,c)=>a+c.len,0)}
   // s is where the front of the engine stands; dir is 1 when the train runs the way the line is measured, -1 the other way
-  place(){let s=this.s;const L=this.w.line,D=this.dir??=1;for(const c of this.cars){const m=s-D*c.len/2,a=this.w.rail(m+D*c.d,D),b=this.w.rail(m-D*c.d,D);c.s=m;c.m.position.set((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;c.m.rotation.set(-Math.atan2(dy,Math.hypot(dx,dz)),Math.atan2(dx,dz),0);s-=D*c.len}
+  place(){let s=this.s;const L=this.w.line,D=this.dir??=1;for(const c of this.cars){const m=s-D*c.len/2,a=this.w.rail(m+D*c.d,D),b=this.w.rail(m-D*c.d,D);c.s=m;c.m.position.set(STEP(a.x+b.x),STEP(a.y+b.y),STEP(a.z+b.z));const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z;c.m.rotation.set(-Math.atan2(dy,Math.hypot(dx,dz)),Math.atan2(dx,dz),0);s-=D*c.len}
     const t=this.wheel;for(const a of this.axles)a.rotation.x=t;
     for(const r of this.rods){const q=t+(r.x>0?Math.PI/2:0),y=.74+Math.cos(q)*.3,z=Math.sin(q)*.3;r.m.position.set(r.x*.93,y,.05+z);const Z=3.1,pz=.05+z,xh=Z;r.h.position.set(r.x*1.02,y,pz);r.h.rotation.x=Math.atan2(y-1.05,xh-pz)}}
   step(dt,max){const D=this.dir,g=this.w.line.at(this.s-D*40).g*D,v=this.v,E=this.eng?.on?this.eng:null;

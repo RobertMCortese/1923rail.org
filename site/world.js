@@ -165,9 +165,13 @@ class World{
     const[FW,FH]=this.part.farGrid;if(x>=0&&z>=0&&x<=this.X1&&z<=this.Z1)return this.h(x,z);const e=Math.min(x+9000,z+9000,(FW-2)*60-9000-x,(FH-2)*60-9000-z),w=World.wide&&this.at0?clamp(1-e/1200,0,1):0,far=w?this.landWide(x,z):0;if(w===1)return far; // the fine map eases into the wide one near its edge
     const u=clamp((x+9000)/60,0,FW-1.1),v=clamp((z+9000)/60,0,FH-1.1),i=u|0,j=v|0,a=u-i,b=v-j,g=(p,q)=>{const k=(q*FW+p)*4;return(this.fd[k]*256+this.fd[k+1])/50-10},y=(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b;return y+(far-y)*w}
   landWide(x,z){const{d,W,H}=World.wide,u=clamp((x+this.at0[0]+50000)/240,0,W-1.1),v=clamp((z+this.at0[1]+72000)/240,0,H-1.1),i=u|0,j=v|0,a=u-i,b=v-j,g=(p,q)=>{const k=(q*W+p)*4;return(d[k]*256+d[k+1])/30-10};return(g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b}
+  // sorts the triangles of a wide piece of ground into n by n squares, so that those behind the rider are not drawn
+  static squares(m,v,n){const p=v.positions,ix=v.indices;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<p.length;i+=3){a=Math.min(a,p[i]);b=Math.max(b,p[i]);c=Math.min(c,p[i+2]);d=Math.max(d,p[i+2])}const T=ix.length/3,w=new Uint8Array(T),N=new Uint32Array(n*n+1);
+    for(let t=0;t<T;t++){const k=ix[t*3]*3,q=Math.min(n-1,(p[k]-a)/(b-a)*n|0)+n*Math.min(n-1,(p[k+2]-c)/(d-c)*n|0);w[t]=q;N[q+1]++}for(let q=0;q<n*n;q++)N[q+1]+=N[q];const at=N.slice(),o=new Uint32Array(T*3);for(let t=0;t<T;t++){const k=at[w[t]]++*3;o[k]=ix[t*3];o[k+1]=ix[t*3+1];o[k+2]=ix[t*3+2]}
+    v.indices=o;v.applyToMesh(m);m.subMeshes=[];for(let q=0;q<n*n;q++)if(N[q+1]>N[q])new BABYLON.SubMesh(0,0,p.length/3,N[q]*3,(N[q+1]-N[q])*3,m)}
   horizon(){const[W,Z]=this.part.farGrid,X1=this.X1-34,Z1=this.Z1-34,pos=[],nor=[],col=[],ix=[];for(let j=0;j<Z;j++)for(let i=0;i<W;i++){const x=i*60-9000,z=j*60-9000,y=this.land(x,z),gx=(this.land(x+60,z)-this.land(x-60,z))/120,gz=(this.land(x,z+60)-this.land(x,z-60))/120,l=Math.hypot(gx,1,gz),inn=x>30&&z>30&&x<X1&&z<Z1,m=noise(x/90,z/90),c=this.tint(x,z,y,this.flora.beyond(x,z)[0],m);
       pos.push(x,inn?y-60:y-1.5,z);nor.push(-gx/l,1/l,-gz/l);col.push(...c,1-this.turf);if(i&&j&&!(x>90&&z>90&&x<X1&&z<Z1)){const k=j*W+i;ix.push(k-W-1,k-W,k,k-W-1,k,k-1)}}
-    const m=new BABYLON.Mesh('horizon',this.sc),v=new BABYLON.VertexData();v.positions=pos;v.normals=nor;v.colors=col;v.indices=ix;v.applyToMesh(m);m.material=this.hills();m.isPickable=false;m.hasVertexAlpha=false;m.freezeWorldMatrix()}
+    const m=new BABYLON.Mesh('horizon',this.sc),v=new BABYLON.VertexData();v.positions=pos;v.normals=nor;v.colors=col;v.indices=ix;World.squares(m,v,6);m.material=this.hills();m.isPickable=false;m.hasVertexAlpha=false;m.freezeWorldMatrix()}
   tint(x,z,y,t,m){const c=this.tint0(x,z,y,t,m);this.turf=SHADY[t]?.05:t===1?.3:t===12?this.farm.turf:t===0?1:.3;return c}
   hills(){return this.hillM??=(()=>{const m=this.mat('hills');new Turf(m);return m})()}
   tint0(x,z,y,t,m){return mix(SHADY[t]?mix(hex('#2a4025'),hex('#3b552f'),m):t===1?mix(hex('#5d673c'),hex('#74784a'),m):t===12?this.farm.tint(x,z,m,.5):t===0?mix(hex('#a59c5c'),hex('#7d8446'),m):mix(hex('#455729'),hex('#5e6e35'),m),hex('#8fa6a0'),0)}
@@ -181,7 +185,7 @@ class World{
       let c=sea;this.turf=0;if(!wet){const sl=Math.hypot(gx,gz),dry=clamp((x+this.at0[0]+.9*(z+this.at0[1])-6000)/16000,0,1),q=.75-dry*.95-gz/Math.max(sl,.05)*.3+(m-.5)*.9;c=this.tint(x,z,y,sl<.03?0:this.flora.wide(x,z)?.[0]??(q>.45?2:q>.1?5:q>-.12?1:0),m)}
       pos[k*3]=x;pos[k*3+1]=wet?this.part.sea!=null?-4:0:inn?y-90:y-3;pos[k*3+2]=z;nor[k*3]=-gx/l;nor[k*3+1]=1/l;nor[k*3+2]=-gz/l;col[k*4]=c[0];col[k*4+1]=c[1];col[k*4+2]=c[2];col[k*4+3]=1-this.turf;
       if(i&&j&&!(x>-8400&&z>-8400&&x<xe-300&&z<ze-300))ix.push(k-w-1,k-w,k,k-w-1,k,k-1)}
-    const m=new BABYLON.Mesh('mountains',this.sc),v=new BABYLON.VertexData();v.positions=pos;v.normals=nor;v.colors=col;v.indices=ix;v.applyToMesh(m);m.material=this.hills();m.isPickable=false;m.hasVertexAlpha=false;m.freezeWorldMatrix()}
+    const m=new BABYLON.Mesh('mountains',this.sc),v=new BABYLON.VertexData();v.positions=pos;v.normals=nor;v.colors=col;v.indices=ix;World.squares(m,v,8);m.material=this.hills();m.isPickable=false;m.hasVertexAlpha=false;m.freezeWorldMatrix()}
   town(x,z){ // 1 in the country, small where a town has been cleared
     let w=1;for(const q of this.depots){q.p??=this.line.at(q.s);const r=Math.hypot(x-q.p.x,z-q.p.z),k=this.part.clear[q.name]??125,[R,lo]=k.length?k:[k,.3];if(!R)continue;w*=clamp((r-R*.35)/(R*.65),lo,1)}return w}
   townness(x,z){return clamp((1-this.town(x,z))/.7,0,1)}
@@ -362,7 +366,7 @@ class World{
 }
 SL.fn(World.prototype.horizon,function*(){const[W,Z]=this.part.farGrid,X1=this.X1-34,Z1=this.Z1-34,pos=[],nor=[],col=[],ix=[];for(let j=0;j<Z;j++){if(SL.due())yield;for(let i=0;i<W;i++){if(SL.due())yield;{const x=i*60-9000,z=j*60-9000,y=this.land(x,z),gx=(this.land(x+60,z)-this.land(x-60,z))/120,gz=(this.land(x,z+60)-this.land(x,z-60))/120,l=Math.hypot(gx,1,gz),inn=x>30&&z>30&&x<X1&&z<Z1,m=noise(x/90,z/90),c=this.tint(x,z,y,this.flora.beyond(x,z)[0],m);
       pos.push(x,inn?y-60:y-1.5,z);nor.push(-gx/l,1/l,-gz/l);col.push(...c,1-this.turf);if(i&&j&&!(x>90&&z>90&&x<X1&&z<Z1)){const k=j*W+i;ix.push(k-W-1,k-W,k,k-W-1,k,k-1)}}}}
-    const m=new BABYLON.Mesh('horizon',this.sc),v=new BABYLON.VertexData();v.positions=pos;v.normals=nor;v.colors=col;v.indices=ix;v.applyToMesh(m);m.material=this.hills();m.isPickable=false;m.hasVertexAlpha=false;m.freezeWorldMatrix()});
+    const m=new BABYLON.Mesh('horizon',this.sc),v=new BABYLON.VertexData();v.positions=pos;v.normals=nor;v.colors=col;v.indices=ix;World.squares(m,v,6);m.material=this.hills();m.isPickable=false;m.hasVertexAlpha=false;m.freezeWorldMatrix()});
 SL.fn(World.prototype.mountains,function*(){ // the ranges beyond, on one coarse map shared by the whole loop: the bays, the coast hills and the Diablo Range
     const{W,H}=World.wide,[FW,FH]=this.part.farGrid,ax=-50000-this.at0[0],az=-72000-this.at0[1],R=62000,i0=Math.max(0,Math.ceil((-R-ax)/240)),i1=Math.min(W-1,Math.floor((this.X1+R-ax)/240)),j0=Math.max(0,Math.ceil((-R-az)/240)),j1=Math.min(H-1,Math.floor((this.Z1+R-az)/240)),w=i1-i0+1,h=j1-j0+1;
     const pos=new Float32Array(w*h*3),nor=new Float32Array(w*h*3),col=new Float32Array(w*h*4),Y=new Float32Array(w*h),ix=[],xe=(FW-2)*60-9000,ze=(FH-2)*60-9000,sea=hex('#4f7486');
@@ -372,7 +376,7 @@ SL.fn(World.prototype.mountains,function*(){ // the ranges beyond, on one coarse
       let c=sea;this.turf=0;if(!wet){const sl=Math.hypot(gx,gz),dry=clamp((x+this.at0[0]+.9*(z+this.at0[1])-6000)/16000,0,1),q=.75-dry*.95-gz/Math.max(sl,.05)*.3+(m-.5)*.9;c=this.tint(x,z,y,sl<.03?0:this.flora.wide(x,z)?.[0]??(q>.45?2:q>.1?5:q>-.12?1:0),m)}
       pos[k*3]=x;pos[k*3+1]=wet?this.part.sea!=null?-4:0:inn?y-90:y-3;pos[k*3+2]=z;nor[k*3]=-gx/l;nor[k*3+1]=1/l;nor[k*3+2]=-gz/l;col[k*4]=c[0];col[k*4+1]=c[1];col[k*4+2]=c[2];col[k*4+3]=1-this.turf;
       if(i&&j&&!(x>-8400&&z>-8400&&x<xe-300&&z<ze-300))ix.push(k-w-1,k-w,k,k-w-1,k,k-1)}}}
-    const m=new BABYLON.Mesh('mountains',this.sc),v=new BABYLON.VertexData();v.positions=pos;v.normals=nor;v.colors=col;v.indices=ix;v.applyToMesh(m);m.material=this.hills();m.isPickable=false;m.hasVertexAlpha=false;m.freezeWorldMatrix()});
+    const m=new BABYLON.Mesh('mountains',this.sc),v=new BABYLON.VertexData();v.positions=pos;v.normals=nor;v.colors=col;v.indices=ix;World.squares(m,v,8);m.material=this.hills();m.isPickable=false;m.hasVertexAlpha=false;m.freezeWorldMatrix()});
 SL.fn(World.prototype.terrain,function*(){
     const{cell:c,nx,nz}=this.d,N=48,big=new Map();
     const mat=this.mat('ground');new Turf(mat);new Surface(mat,{ground:true,a:this.tiles.earth,b:this.tiles.rock,d:this.tiles.dapple,size:3.1,bump:1.7,shade:1});
