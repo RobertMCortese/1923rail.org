@@ -229,6 +229,7 @@ async function boot(){
   document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
   $('auto').onclick=()=>setAuto(!st.auto);$('more').onclick=()=>st.small.roll($('panel').classList.contains('all')?'':'all');$('cruise').oninput=()=>{st.cruise=+$('cruise').value;st.own=1;$('real').setAttribute('aria-pressed',false)};$('real').onclick=()=>{setCruise();hud()};
   $('horn').onclick=()=>snd.whistle(1.3);$('bell').onclick=()=>{st.bell=!st.bell;$('bell').setAttribute('aria-pressed',st.bell)};
+  {const b=$('tunes'),M=snd.music??=new Music(snd),f=()=>{b.setAttribute('aria-pressed',M.on);b.textContent=M.on?'Music on':'Music off'};b.onclick=()=>{M.set(!M.on);f()};f()}
   $('mute').onclick=()=>{const m=snd.on;snd.mute(m);$('mute').setAttribute('aria-pressed',m);$('mute').textContent=m?'Sound off':'Sound on'};
   $('skip').onclick=()=>{if(train.dir<0){const t=PARTS.flatMap(P=>P.meta.tunnels.filter(t=>t[0]>0).map(t=>P.base+t[0])).filter(e=>e<at()).pop();if(t&&!st.busy)jump(t+70,()=>{st.wait=0;train.v=9;findNext()});return}const t=PARTS.flatMap((P,k)=>P.meta.tunnels.map(t=>P.base+t[1])).find(e=>e>at()&&e!==PARTS[0].base+PARTS[0].meta.tunnels[1][1]);if(t&&!st.busy)jump(t-70,()=>{st.wait=0;train.v=9;findNext()})};
   $('again').onclick=()=>{$('note').hidden=true;jump(112)};$('stay').onclick=()=>{$('note').hidden=true;setAuto(false)};
