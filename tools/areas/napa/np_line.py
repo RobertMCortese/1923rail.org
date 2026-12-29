@@ -52,10 +52,10 @@ def smooth(P,w):
 def build():
     V,V2,way,N1,N2,N3,N5=main();i=np.hypot(*(SP-(-45208,159190)).T).argmin()
     steam=smooth(np.vstack([SP[i-420:i-12],UP]),14);j=np.hypot(*(SP-(-27250,133830)).T).argmin();u=np.hypot(*(SP-(-28260,134580)).T).argmin()
-    k=np.hypot(*(steam-(-44700,157720)).T).argmin()
+    k=np.hypot(*(steam-(-44740,157900)).T).argmin()
     end=[(-51691,162972),(-51815,163022),(-51938,163072)]
     P=[V[::1],V2,way,off(N1[:np.flatnonzero(N1[:,1]>131500)[0]],-11),N1[np.flatnonzero(N1[:,1]>131560)[0]:],N2,N3[:-2],off(SP[j+10:u-6],8),off(N5[2:np.hypot(*(N5-(-32560,143020)).T).argmin()],11),N5[np.hypot(*(N5-(-32700,143220)).T).argmin():np.hypot(*(N5-(-33650,144170)).T).argmin()]]
-    a=np.hypot(*(N5-(-33900,144420)).T).argmin();b=np.hypot(*(N5-(-41900,154750)).T).argmin();P+=[off(N5[a:b],11),N5[np.hypot(*(N5-(-42150,154980)).T).argmin():np.hypot(*(N5-(-43200,155900)).T).argmin()],off(N5[np.hypot(*(N5-(-43400,156080)).T).argmin():],-11),off(steam[k:np.hypot(*(steam-(-51560,162880)).T).argmin()],-9),end]
+    a=np.hypot(*(N5-(-33900,144420)).T).argmin();b=np.hypot(*(N5-(-41900,154750)).T).argmin();P+=[off(N5[a:b],11),N5[np.hypot(*(N5-(-42150,154980)).T).argmin():np.hypot(*(N5-(-43200,155900)).T).argmin()],off(N5[np.hypot(*(N5-(-43400,156080)).T).argmin():np.hypot(*(N5-(-44440,156580)).T).argmin()],-11),[(-44520,156680),(-44590,156830),(-44640,157050),(-44680,157300)],off(steam[k:np.hypot(*(steam-(-51560,162880)).T).argmin()],-9),end]
     A=dens(np.vstack([np.asarray(p,float) for p in P]));return A,steam
 if __name__=='__main__':
     A,steam=build();n=len(A);Q=A.copy()

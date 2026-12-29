@@ -1,0 +1,18 @@
+[
+ {
+  "line": "napa-valley-route",
+  "name": "Cars both ways",
+  "cars": "About nine motor cars and five trailers, green, wooden cars by Niles among them. Trailer 55 was a former McKeen car. Box motor 100 came in 1922",
+  "minutes_between": null,
+  "times": null,
+  "first": null,
+  "last": null,
+  "trip_minutes": null,
+  "confidence": 1,
+  "guessed": "Which cars ran in 1923",
+  "sources": [
+   "trolley-tuesdays",
+   "register-valley"
+  ]
+ }
+]

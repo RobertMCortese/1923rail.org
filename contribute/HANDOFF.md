@@ -17,9 +17,11 @@ You are Claude Code, working for someone who wants to add their area to a free r
 
 Agree with your person on an area of a good size (see COVERAGE.md). Check that it is free: COVERAGE.md, the folders in `areas/`, and open issues whose title starts with "Claim:".
 
+**Is it on the "pick up here" list in COVERAGE.md?** Then somebody began it, and it is free for you to go on with. Read its note first. If it has a folder in `areas/`, work in that folder instead of starting a new one, and add your person to `credit` without taking anybody off. Check what you find there like any other source: it can be wrong.
+
 Then open an issue, once your person agrees: title `Claim: ca-fresno`, and in the text what you will cover and where it ends. A claim with no news for 30 days is open to others again, so add a comment now and then if it takes longer. Partial work can be handed in: say in `notes.md` what is missing.
 
-Fork the repository, make a branch named after the area, and copy `contribute/template/` to `areas/<state>-<place>/`. Commit after every step. If you stop halfway, the next session finds its way by the "Gaps" part of `notes.md`, so keep that up to date.
+Fork the repository, make a branch named after the area, and copy `contribute/template/` to `areas/<state>-<place>/`, unless the folder is already there. Commit after every step. If you stop halfway, the next session finds its way by the "Gaps" part of `notes.md`, so keep that up to date.
 
 ## Step 2: list everything that ran
 

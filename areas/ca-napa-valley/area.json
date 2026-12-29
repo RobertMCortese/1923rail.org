@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "area": "ca-napa-valley",
+ "title": "Vallejo and the Napa Valley",
+ "region": "California, USA",
+ "base_year": 1923,
+ "license": "CC-BY-4.0",
+ "credit": [
+  "Robert Cortese"
+ ],
+ "bbox": [
+  -122.63,
+  38.05,
+  -122.2,
+  38.63
+ ]
+}

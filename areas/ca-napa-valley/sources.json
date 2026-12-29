@@ -1,0 +1,98 @@
+[
+ {
+  "id": "wiki-route",
+  "title": "Wikipedia: San Francisco, Napa and Calistoga Railway",
+  "url": "https://en.wikipedia.org/wiki/San_Francisco,_Napa_and_Calistoga_Railway",
+  "license": "cc-by-sa",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "vallejo-museum",
+  "title": "Vallejo Naval and Historical Museum blog, on Georgia Street in 1906",
+  "url": "https://vallejomuseum.blogspot.com/2008/04/in-1906-passengers-disembarking-from.html",
+  "license": "copyright",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "register-carhouse",
+  "title": "Napa Valley Register: a remnant remains from Napa's train past",
+  "url": "https://napavalleyregister.com/news/local/a-remnant-remains-from-napas-train-past/article_a84a866c-1764-11ed-a447-97107d5d0834.html",
+  "license": "copyright",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "register-shelter",
+  "title": "Napa Valley Register, on the stone waiting shelter and Kelly siding",
+  "url": "https://napavalleyregister.com/lifestyles/real-napa/article_d94000a6-451e-11df-963b-001cc4c002e0.html",
+  "license": "copyright",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "register-valley",
+  "title": "Napa Valley Register: before the car, an electric railroad ruled the Napa Valley",
+  "url": "https://napavalleyregister.com/news/local/before-the-car-an-electric-railroad-ruled-the-napa-valley/article_c953dc64-6e1e-5ed6-b13a-c324dd0e412f.html",
+  "license": "copyright",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "napa-context",
+  "title": "City of Napa: city-wide historic context, part 2",
+  "url": "https://www.cityofnapa.org/DocumentCenter/View/471/City-Wide-Historic-Part-2-of-5-PDF",
+  "license": "copyright",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "trolley-tuesdays",
+  "title": "Trolley Tuesdays, on the cars of the line",
+  "url": "https://trolleytuesdays.blogspot.com/2021/05/trolley-thursday-52021-san-francisco.html",
+  "license": "copyright",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "usgs-sheets",
+  "title": "USGS survey sheets: Mare Island 1916 and 1949, Calistoga 1927, Sonoma 1942, St. Helena 1942, Cuttings Wharf 1949",
+  "url": "https://ngmdb.usgs.gov/topoview/",
+  "license": "public-domain",
+  "use": "data",
+  "read": true
+ },
+ {
+  "id": "federal-roads",
+  "title": "US federal road file for California (The National Map, TRAN_California_State_Shape.zip)",
+  "url": "https://prd-tnm.s3.amazonaws.com/",
+  "license": "public-domain",
+  "use": "data",
+  "read": true
+ },
+ {
+  "id": "ohm",
+  "title": "OpenHistoricalMap: Southern Pacific beside the electric line",
+  "url": "https://www.openhistoricalmap.org/",
+  "license": "cc0",
+  "use": "data",
+  "read": true
+ },
+ {
+  "id": "nrhp-napa",
+  "title": "Wikipedia: National Register listings in Napa County",
+  "url": "https://en.wikipedia.org/wiki/National_Register_of_Historic_Places_listings_in_Napa_County,_California",
+  "license": "cc-by-sa",
+  "use": "facts",
+  "read": true
+ },
+ {
+  "id": "chl-napa",
+  "title": "Wikipedia: California Historical Landmarks in Napa County",
+  "url": "https://en.wikipedia.org/wiki/California_Historical_Landmarks_in_Napa_County",
+  "license": "cc-by-sa",
+  "use": "facts",
+  "read": true
+ }
+]
