@@ -251,7 +251,7 @@ class World{
     for(let s=a+2;s<b-1;s+=4){const p=L.at(s),f=.75+R()*.4;M.push(...BABYLON.Matrix.RotationY(Math.atan2(p.tx,p.tz)).multiply(BABYLON.Matrix.Translation(p.x,p.y,p.z)).asArray());C.push(f,f,f,1)}this.inst(m,M,C);
     const f=new Geo(),wall=hex('#a39b8b'),trim=hex('#c2baa8'),earth=hex('#6d6a43');
     for(const[s,k]of[[a,1],[b,-1]]){if(s<1||s>L.len-2)continue;const p=L.at(s),ry=Math.atan2(p.tx*k,p.tz*k);f.at(p.x,p.y,p.z,0,ry,0);
-      for(const x of[-1,1])f.box(7,11.4,1,x*6.2,4.6,0,wall).box(.7,6.9,1.3,x*3,2.4,0,trim);
+      for(const x of[-1,1])f.box(2.4,2.8,2.6,x*10.8,.3,-.5,wall).box(7,11.4,1,x*6.2,4.6,0,wall).box(.7,6.9,1.3,x*3,2.4,0,trim);
       f.box(5.5,4.4,1,0,8.1,0,wall).box(6.7,.8,1.35,0,6.15,0,trim).box(20,.7,1.5,0,10.5,0,trim);
       for(const x of[-1,1]){const A=[];for(let i=0;i<=5;i++){const t=Math.PI/2*i/5;A.push([x*2.68*Math.cos(t),3.4+2.28*Math.sin(t),.1])}for(let i=0;i<5;i++)f.face([A[i],A[i+1],[x*3,6.1,.1]],trim,[0,0,-1]);f.face([A[0],[x*3,3.4,.1],[x*3,6.1,.1]],trim,[0,0,-1]);f.face([A[5],[0,6.1,.1],[x*3,6.1,.1]],trim,[0,0,-1])}
       f.box(19,.5,16,0,9.6,8,earth);f.box(18,.3,6,0,-.95,-2.6,hex('#857a62'));f.home()}
