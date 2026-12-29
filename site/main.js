@@ -237,11 +237,14 @@ async function boot(){
   // sit down on whichever bench is nearest
   st.sit=()=>{$('sit').hidden=st.view!=='seat'||!st.up};$('sit').onclick=()=>{const o=st.car;st.sideX=o.x<0?-1:1;st.seat=clamp(Math.round((o.z-train.car.z0)/train.car.dz),0,train.car.rows-1);const y=st.yaw;settle();st.yaw=y};
   const P=new Map();let pinch=0;
+  // dragging with the mouse: 0 as it is, 1 up and down reversed, 2 left and right as well; fingers and the joysticks are left alone
+  let mouse=0;try{mouse=[0,1,2].indexOf(+localStorage.getItem('ride-mouse'));if(mouse<0)mouse=0}catch(e){}
+  {const b=$('rmouse'),show=()=>{b.textContent=['Mouse normal','Mouse reversed up/down','Mouse reversed all ways'][mouse];b.setAttribute('aria-pressed',mouse>0)};b.hidden=!matchMedia('(any-pointer:fine)').matches;b.onclick=()=>{mouse=(mouse+1)%3;try{localStorage.setItem('ride-mouse',mouse)}catch(e){}show()};show()}
   let tap=null;
   cv.onpointerdown=e=>{tap=P.size?null:[e.clientX,e.clientY];P.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)};
   cv.onpointermove=e=>{const a=P.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];P.set(e.pointerId,[e.clientX,e.clientY]);
     if(P.size===2){const[u,v]=[...P.values()],r=Math.hypot(u[0]-v[0],u[1]-v[1]);if(pinch)zoom(pinch/r);pinch=r;return}
-    const k=.0042;if(st.view==='bird'){st.yaw+=dx*k;st.pitch=clamp(st.pitch+dy*k,.03,1.45)}else{st.yaw+=dx*k;st.pitch=clamp(st.pitch-dy*k,-1.1,1.1)}};
+    const m=e.pointerType==='mouse'?mouse:0,k=.0042,kx=m>1?-k:k,ky=m?-k:k;if(st.view==='bird'){st.yaw+=dx*kx;st.pitch=clamp(st.pitch+dy*ky,.03,1.45)}else{st.yaw+=dx*kx;st.pitch=clamp(st.pitch-dy*ky,-1.1,1.1)}};
   cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);pinch=0;if(tap&&e.type==='pointerup'&&st.run&&!st.busy&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])<8){const m=st.marks.hit(e.clientX,e.clientY,cam);if(m)st.marks.open(m)}tap=null};
   cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons&&st.run&&!st.busy){const n=performance.now();if(n-(st.mh||0)<90)return;st.mh=n;cv.style.cursor=st.marks.hit(e.clientX,e.clientY,cam)?'pointer':''}});
   const zoom=f=>{if(st.view==='bird')st.dist=clamp(st.dist*f,14,900);else cam.fov=clamp(cam.fov*f,.35,1.25)};
