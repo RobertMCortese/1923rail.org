@@ -240,7 +240,7 @@ By Derek R. Whaley, published by Zayante Publishing.
 - **UCSF Library**: [Building Hospitals](https://history.library.ucsf.edu/building_hospitals.html)
 - **University of the Pacific**: [Mineral baths, Stockton](https://scholarlycommons.pacific.edu/postcards/1341)
 
-### Local history, churches and companies (63)
+### Local history, churches and companies (64)
 
 - **Burrito Justice**: [Dolores St Bridge](https://burritojustice.com/2014/01/22/dolores-st-bridge)
 - **Chevron Richmond**: [History of the Richmond refinery](https://richmond.chevron.com/about/history)
@@ -256,6 +256,7 @@ By Derek R. Whaley, published by Zayante Publishing.
 - **Genealogy Trails**: [History of Contra Costa County, 1917, chapter 26](http://genealogytrails.com/cal/costa/books/history_of_cc_chapter26.html)
 - **History of Piedmont**: [Key System](https://www.historyofpiedmont.com/keysystem)
 - **Immaculate Conception Church, Tres Pinos**: [About the church](https://immaculateattrespinos.org/about.php)
+- **John Adcock**: [Notes on the American News Company, part 4](https://john-adcock.blogspot.com/2020/08/notes-on-american-news-company-4.html)
 - **Levi Strauss & Co.**: [Back School Lsco S Oldest Sewing Facility](https://www.levistrauss.com/2017/08/02/back-school-lsco-s-oldest-sewing-facility/)
 - **Lighthouse Friends**: [Santa Cruz lighthouse](https://www.lighthousefriends.com/light.asp?ID=87)
 - **Lodi Wine**: [Historic Lodi](https://www.lodiwine.com/blog/Historic-Lodi)

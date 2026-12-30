@@ -105,7 +105,7 @@ class Book{
     {const g=box(-X,0,-Y,Y,0,B,{nofront:1});g.i=g.i.slice(0,6);mesh('frontcover',g,this.cm,this.L)}
     mesh('spine',box(-T/2-B,T/2+B,-Y,Y,0,B),this.cloth,this.S);
     this.block=[-1,1].map(e=>{const g=box(0,1,-H/2,H/2,-1,0,{nofront:1,noback:1});this.blk=g.p.slice();return mesh('block',{...g,live:1},this.edge,e<0?this.L:this.Rt)});
-    for(const m of meshes)m.renderingGroupId=2;this.meshes=meshes;this.mats=mats;keep(meshes,nodes,mats);root.setEnabled(false);this.prof=[null,null];this.tint=new C(1,1,1)}
+    for(const m of meshes)m.renderingGroupId=2;for(const m of meshes)m.isReady=()=>true;/* pages not yet painted keep no waiting screen up */this.meshes=meshes;this.mats=mats;keep(meshes,nodes,mats);root.setEnabled(false);this.prof=[null,null];this.tint=new C(1,1,1)}
   // the grid lies closer together near the spine, where the paper bends most
   U(a){return Math.pow(a/BK.NX,1.35)}
   edges(sc){const w=32,h=8,d=new Uint8Array(w*h*4),R=rng(77);for(let x=0;x<w;x++){const v=.74+R()*.26;for(let y=0;y<h;y++){const k=(y*w+x)*4;d[k]=236*v;d[k+1]=224*v;d[k+2]=192*v;d[k+3]=255}}const t=BABYLON.RawTexture.CreateRGBATexture(d,w,h,sc,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.wrapU=t.wrapV=1;return t}
