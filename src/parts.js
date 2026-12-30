@@ -247,8 +247,8 @@ PARTS.push(
  inland({key:'RB4',as:1,cut:3702728,electric:1,birney:'red',main:{a:5720,b:6445,half:[[5720,9.6]],walk:6445,rows:[[5720,6200,.12],[6200,6445,.55]]},sea:.1,wet:0,double:[-1,6451],streets:[[5720,6445]],crops:{row:.6,hay:.4},beast:['horse']}),
  inland({key:'RBG',electric:1,birney:'red',main:{a:2735,b:4075,half:[[2735,9.6]],shift:[[0,-2.2],[4075,-2.2]],walk:4075,rows:[[2735,3060,.45],[3060,4075,.95]]},sea:.1,wet:0,double:[-1,4076],streets:[[2735,4075]],crops:{row:.6,hay:.4},beast:['horse']}),
  // Oakland Sixteenth Street by Berkeley and Richmond along the bay to Port Costa, metres from 3710000 (eastshore.js)
- inland({key:'P6',sea:.1,wet:0,double:[0,8900],crops:{hay:.3,row:.5,pasture:.2},beast:['horse','cow'],tanks:['Sixteenth Street Station'],pass:[]}),
- inland({key:'P7',sea:.1,wet:.05,double:[0,9700],crops:{hay:.4,row:.3,pasture:.3},beast:['cow','horse'],tanks:['Richmond'],pass:[]}),
+ inland({key:'P6',cut:3718250,sea:.1,wet:0,double:[0,8900],crops:{hay:.3,row:.5,pasture:.2},beast:['horse','cow'],tanks:['Sixteenth Street Station'],pass:[]}),
+ inland({key:'P7',cut:3726900,sea:.1,wet:.05,double:[0,9700],crops:{hay:.4,row:.3,pasture:.3},beast:['cow','horse'],tanks:['Richmond'],pass:[]}),
  inland({key:'P8',sea:.1,wet:.05,double:[0,10400],crops:{hay:.45,row:.2,pasture:.35},beast:['cow','horse'],tanks:['San Pablo'],pass:['Krieger']}),
  inland({key:'P9',sea:.1,wet:0,double:[0,8450],crops:{hay:.5,row:.1,pasture:.4},beast:['cow','horse'],tanks:['Pinole'],pass:['Krieger']}),
  inland({key:'P0',tunnels:['Tunnel No. 1','Tunnel No. 2'],sea:.1,wet:0,double:[0,9590],crops:{hay:.4,pasture:.6},beast:['cow','sheep'],tanks:['Port Costa'],pass:[]}),

@@ -76,6 +76,10 @@ All 15 records are linked under [Sources](#sources).
 
 Recordings published through 1925 are in the public domain in the US since January 1, 2026 ([Discography of American Historical Recordings](https://adp.library.ucsb.edu/index.php/resources/detail/516)). Other countries differ.
 
+## Books to read aboard
+
+Book texts: [Project Gutenberg](https://www.gutenberg.org/). The 12 books are old enough to be out of copyright in the United States; other countries differ. They were shortened for the ride: contents lists, footnotes and translators' introductions are left out, and only six stories are taken from the Bret Harte volume. Each book is linked under [Sources](#sources).
+
 ## Software and lettering
 
 | What | License |
@@ -352,6 +356,23 @@ Every record comes from the National Jukebox of the Library of Congress. The cop
 - [Addio a Napoli](https://archive.org/details/loc-jukebox-33537-l-addio-a-napoli), Enrico Caruso, 1919
 - [Estudiantina Waltz](https://archive.org/details/loc-jukebox-16628-estudiantina-waltz), Athenian Mandolin Quartet, 1916
 - [Hawaiian Echoes](https://archive.org/details/loc-jukebox-18499-hawaiian-echoes-medley), Louise and Ferera, guitars, 1916
+
+### Books to read aboard (12)
+
+The texts come from Project Gutenberg. The year is that of the book or of its translation.
+
+- [The Adventures of Sherlock Holmes, Arthur Conan Doyle](https://www.gutenberg.org/ebooks/1661), 1892
+- [The Call of the Wild, Jack London](https://www.gutenberg.org/ebooks/215), 1903
+- [Riders of the Purple Sage, Zane Grey](https://www.gutenberg.org/ebooks/1300), 1912
+- [The Octopus: A Story of California, Frank Norris](https://www.gutenberg.org/ebooks/268), 1901
+- [The Luck of Roaring Camp and other sketches, Bret Harte](https://www.gutenberg.org/ebooks/6373), 1870
+- [The Silverado Squatters, Robert Louis Stevenson](https://www.gutenberg.org/ebooks/516), 1883
+- [Roughing It, Mark Twain](https://www.gutenberg.org/ebooks/3177), 1872
+- [Three Men in a Boat, Jerome K. Jerome](https://www.gutenberg.org/ebooks/308), 1889
+- [The Odyssey, translated by Samuel Butler](https://www.gutenberg.org/ebooks/1727), 1900
+- [The Thoughts of Marcus Aurelius, translated by George Long](https://www.gutenberg.org/ebooks/15877), 1862
+- [Aesop's Fables, translated by George Fyler Townsend](https://www.gutenberg.org/ebooks/21), 1867
+- [Apology by Plato, translated by Jowett](https://www.gutenberg.org/ebooks/1656), 1871
 
 ### Software and lettering (3)
 

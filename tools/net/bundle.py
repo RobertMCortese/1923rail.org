@@ -14,3 +14,11 @@ open(c,'w').write(t.replace(a,"fetch('call/'+n+'.mp3',{cache:'no-cache'}).then(r
 for f in os.listdir(D+'call'):
     if f.endswith('.json'):open(D+'call/'+f[:-4]+'mp3','wb').write(base64.b64decode(json.load(open(D+'call/'+f))));os.remove(D+'call/'+f)
 print('MiB',round(sum(os.path.getsize(os.path.join(d,x)) for d,_,F in os.walk(D) for x in F)/2**20,1),'of 256, files',sum(len(F) for _,_,F in os.walk(D)))
+
+# the free books do not fit beside the rest (this page holds 512 files and 256 MiB): a rider's own .txt still works, and a line says where the others are
+b=D+'book.js'
+if os.path.isdir(D+'books'):
+    import re,shutil
+    t=open(b).read();t,n=re.subn(r'const BOOKS=\[.*?\n\];','const BOOKS=[];',t,count=1,flags=re.S);assert n==1
+    a="if(BOOKS.length)e.append(";assert t.count(a)==1
+    t=t.replace(a,"if(!BOOKS.length)e.append(el('p',{textContent:'The twelve free books are on 1923rail.org.'}));"+a);open(b,'w').write(t);shutil.rmtree(D+'books')
