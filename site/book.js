@@ -169,8 +169,8 @@ class Book{
   here(){return this.doc?.at?this.doc.at[clamp(this.p+(this.half&&this.foc>0?1:0),0,this.doc.n-1)]:null}
   save(){const h=this.here();if(h&&this.id!=='shelf')this.set.pos[this.id]=h;try{localStorage.setItem('ride-book',JSON.stringify(this.set))}catch(e){}}
   // ---- the newsstand on the platform, for a rider on foot: walk up to it, or be taken there
-  stands(dt){if((this.st_=(this.st_||0)-dt)>0)return;this.st_=.25;const st=this.st,f=st.foot;let b=null,m=st.view==='foot'&&st.run&&!st.cut&&!st.busy?70:0;for(const q of m&&st.world.news||[]){const d=Math.hypot(q.c[0]-f.x,q.c[1]-f.z);if(d<m){m=d;b=q}}this.at_=b;this.atD=m;const c=this.chip,t=b?m<3.2?'Choose a book at the newsstand':'Go to the newsstand':'';if(c.hidden===!!b)c.hidden=!b;if(c.textContent!==t)c.textContent=t}
-  async visit(){const q=this.at_,st=this.st;if(!q)return;if(this.atD>=3.2)await st.fade(()=>{st.foot.x=q.c[0];st.foot.z=q.c[1];st.yaw=q.look;st.pitch=-.12});else st.yaw=q.look;this.stand=q.name;this.picker(true)}
+  stands(dt){if((this.st_=(this.st_||0)-dt)>0)return;this.st_=.25;const st=this.st,f=st.foot;let b=null,m=st.view==='foot'&&st.run&&!st.cut&&!st.busy?70:0;for(const q of m&&st.world.news||[]){const d=Math.hypot(q.c[0]-f.x,q.c[1]-f.z);if(d<m){m=d;b=q}}this.at_=b;this.atD=m;const n=st.offer&&!this.up&&this.box.hidden;if(n)b=st.riders.boy;const c=this.chip,t=n?'Look at the news butcher’s books':b?m<3.2?'Choose a book at the newsstand':'Go to the newsstand':'';if(c.hidden===!!b)c.hidden=!b;if(c.textContent!==t)c.textContent=t}
+  async visit(){const q=this.at_,st=this.st;if(st.offer){this.stand=null;this.from=st.riders.boy;return this.picker(true)}if(!q)return;if(this.atD>=3.2)await st.fade(()=>{st.foot.x=q.c[0];st.foot.z=q.c[1];st.yaw=q.look;st.pitch=-.12});else st.yaw=q.look;this.stand=q.name;this.picker(true)}
   // a real recording, when there is one among the sounds
   sound(){const S=this.snd;if(!S?.B)return;const L=['page0','page1','page2','page3'].filter(n=>S.B[n]);if(L.length)S.play(L[Math.random()*L.length|0],.3,{rate:.94+Math.random()*.12})}
   // ---- held in a hand (a node of a headset's controller), or in front of the camera again
@@ -241,7 +241,7 @@ class Book{
     addEventListener('pagehide',()=>this.up&&this.save())}
   // hold it lower, to look out of the window, and up again
   lower(){this.near=this.near?0:1;this.bar()}
-  picker(o){const w=this.box;if(w.hidden===!o)return;w.hidden=!o;if(o){this.st.shutAll?.();this.list();this.say('');this.$('bksay').textContent=this.stand?`On the newsstand at ${this.stand}. Every book is free.`:'Every book is free.';this.$('bown').focus()}else{this.stand=null;this.st.engine.getRenderingCanvas().focus()}}
+  picker(o){const w=this.box;if(w.hidden===!o)return;w.hidden=!o;if(o){this.st.shutAll?.();this.list();this.say('');this.$('bksay').textContent=this.from?'On the news butcher’s tray. Every book is free.':this.stand?`On the newsstand at ${this.stand}. Every book is free.`:'Every book is free.';this.$('bown').focus()}else{this.stand=this.from=null;this.st.engine.getRenderingCanvas().focus()}}
   say(t){this.$('bsay').textContent=t}
   list(){const e=this.$('blist'),el=this.el;if(!e)return;e.textContent='';const row=b=>{const p=this.set.pos[b.id],q=el('button',{onclick:()=>this.open(b)},el('b',{textContent:b.title}),el('span',{textContent:b.own?'Your own file'+(p?', started':''):`${b.by}, ${b.year}${p?', started':''}`}));const r=el('div',{className:'bk'},q);r.style.setProperty('--cl',b.cloth||'#5a2a24');if(b.own)r.append(el('button',{textContent:'Remove','aria-label':'Remove '+b.title,onclick:()=>this.drop(b)}));return r};
     if(this.own.length)e.append(el('h3',{textContent:'Yours'}),...this.own.map(row));if(BOOKS.length)e.append(el('h3',{textContent:'Free books'}),...BOOKS.map(row))}
