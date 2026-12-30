@@ -5,8 +5,8 @@
 class VR{
   static BIT=0x20000000; // things only a headset sees while the next landscape is being made
   // how much is drawn: a headset asks for two pictures, 72 or more times a second
-  static SETS=[['Light',{near:60,far:400,hills:8000,grass:60,life:260,shadow:0,sharp:4,smoke:40,leaf:0,bump:0,rays:0}],['Medium',{near:160,far:1600,hills:20000,grass:120,life:400,shadow:0,sharp:8,smoke:80,leaf:0,bump:1,rays:0}],
-    ['Fine',{near:320,far:3200,hills:36000,grass:280,life:600,shadow:1,sharp:16,smoke:140,leaf:0,bump:1,rays:0}],['Finest',{near:500,far:4400,hills:44000,grass:400,life:800,shadow:2,sharp:16,smoke:200,leaf:1,bump:1,rays:1}]];
+  static SETS=[['Extra light',{near:60,far:400,hills:6000,grass:60,life:150,shadow:0,sharp:4,smoke:40,leaf:0,bump:0,rays:0,thrift:1}],['Light',{thrift:0,near:60,far:400,hills:8000,grass:60,life:260,shadow:0,sharp:4,smoke:40,leaf:0,bump:0,rays:0}],['Medium',{thrift:0,near:160,far:1600,hills:20000,grass:120,life:400,shadow:0,sharp:8,smoke:80,leaf:0,bump:1,rays:0}],
+    ['Fine',{thrift:0,near:320,far:3200,hills:36000,grass:280,life:600,shadow:1,sharp:16,smoke:140,leaf:0,bump:1,rays:0}],['Finest',{thrift:0,near:500,far:4400,hills:44000,grass:400,life:800,shadow:2,sharp:16,smoke:200,leaf:1,bump:1,rays:1}]];
   // ways to hand the picture to the headset. The first is what everybody else does; the others leave out, one after the other, what a headset might not like.
   // Whoever sees only black can step to the next one from the dialog after leaving (told); the one that worked is remembered
   static WAYS=[{sharp:true,small:.8,inner:1},{sharp:false,small:1},{sharp:false,small:1,simple:1}];
@@ -25,7 +25,7 @@ class VR{
       s.addEventListener('selectstart',e=>this.press(e.inputSource,1));s.addEventListener('selectend',e=>this.press(e.inputSource,0));s.addEventListener('squeezestart',e=>this.squeeze(e.inputSource));
       X.sessionManager.baseReferenceSpace.addEventListener?.('reset',()=>this.need=1);
       if(VR.alone&&how.inner){try{s.renderState.baseLayer.fixedFoveation=1}catch(e){}try{if(s.supportedFrameRates?.includes(72))s.updateTargetFrameRate(72)?.catch?.(()=>{})}catch(e){}}
-      document.body.classList.add('vr');this.$('vr').setAttribute('aria-pressed',true);this.$('vr').textContent='Leave VR';if(how.simple)this.plainly(true);else this.eyes(true);this.level(VR.alone?0:st.graphics().near>=500?2:1);
+      document.body.classList.add('vr');this.$('vr').setAttribute('aria-pressed',true);this.$('vr').textContent='Leave VR';if(how.simple)this.plainly(true);else this.eyes(true);this.level(VR.alone?0:st.graphics().near>=500?3:2);
       this.pace={n:0,t:0,from:performance.now()+5000};if(st.view==='bird')st.setView('seat');else this.view(st.view);this.open(true);this.watch()}
     catch(e){console.warn('VR',e);this.log.bad='start: '+(e?.message||e);if(this.xr?.sessionManager.inXRSession)await this.leave();this.told('The headset did not start. Check that it is on and connected, then try again.')}finally{this.going=0}}
   leave(){return this.xr?.exitXRAsync().catch(()=>{})}
@@ -110,7 +110,7 @@ class VR{
   rows(){const st=this.st,v=st.view,S=(t,f,on)=>({t,f,on}),sit=x=>()=>{st.setView(x);this.paint(1)},cl=id=>()=>{this.$(id).click();this.paint(1)},in_=v!=='foot',R=[];
     R.push(in_?[S('Coach',sit('seat'),v==='seat'),S(st.train.electric?'Front end':'Engine cab',sit('driver'),v==='driver'),S('Front view',sit('front'),v==='front'),S('Get off',()=>{if(st.train.v<.5)sit('foot')();else this.note='Wait until the train stops.'})]:[S('Back on the train',()=>st.foots.aboard())]);
     if(v==='seat')R.push([S('Other window',cl('side')),S('Seat forward',cl('fwd')),S('Seat back',cl('aft')),...st.up?[S('Sit down',cl('sit'))]:[]]);
-    R.push([S('Center my view',()=>this.need=1),S('Whistle',()=>st.train.electric?this.snd.bell():this.snd.whistle(1.3)),S(this.snd.on?'Sound off':'Sound on',cl('mute')),S('Picture: '+VR.SETS[this.lv][0],()=>{this.own=1;this.level((this.lv+1)%4);this.paint(1)})]);
+    R.push([S('Center my view',()=>this.need=1),S('Whistle',()=>st.train.electric?this.snd.bell():this.snd.whistle(1.3)),S(this.snd.on?'Sound off':'Sound on',cl('mute')),S('Picture: '+VR.SETS[this.lv][0],()=>{this.own=1;this.level((this.lv+1)%VR.SETS.length);this.paint(1)})]);
     R.push([...this.book?[S(this.book.isOpen?'Close the book':'Read a book',()=>this.read())]:[],S('Close this board',()=>this.open(false)),S('Leave VR',()=>this.leave())]);return R}
   paint(now){if(!this.shown)return;const $=this.$,W=1024,x=this.paper.getContext(),F='"Zilla Slab",Georgia,serif',c=this.page==='menu'?this.card():null,R=this.page==='menu'?this.rows():[],where=$('where')?.textContent||'',clock=`${$('nowt').textContent}, ${$('nowd').textContent}`,mph=$('mph').textContent;
     const key=[this.page,where,clock,Math.round(mph/5),this.hot,this.note,c?.T.join(),c?.B.map(b=>b.textContent).join(),R.flat().map(b=>b.t+(b.on?1:0)).join(),this.story?.n,$('wtext').textContent].join('|');if(key===this.said)return;this.said=key;
