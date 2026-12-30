@@ -90,11 +90,11 @@ class Leaves extends BABYLON.MaterialPluginBase{
   isCompatible(){return true}
   prepareDefines(d){d.LEAVES=true;d.SFLITE=!!SURF.lite}
   getSamplers(s){s.push('sfD')}
-  getAttributes(a){a.push('gauge','wire')}
+  getAttributes(a){a.push('gauge','wire','post')}
   getUniforms(){return plainToo([{name:'sfQ',size:4,type:'vec4'},{name:'sfSun',size:3,type:'vec3'},{name:'sfBlast',size:4,type:'vec4'},{name:'sfNear',size:4,type:'vec4'},...[0,1,2,3,4].flatMap(i=>['A','B','K'].map(k=>({name:'lf'+k+i,size:4,type:'vec4'})))])}
   bindForSubMesh(u){const s=SURF.sun,b=SURF.blast,d=s?s.direction:{x:.6,y:-.7,z:.4};u.updateFloat4('sfQ',SURF.t,s?Math.min(1,s.intensity/1.25):1,SURF.wind,SURF.flick);u.updateFloat3('sfSun',d.x,d.y,d.z);u.updateFloat4('sfBlast',b?b.x:0,b?b.y:-999,b?b.z:0,SURF.push);u.updateFloat4('sfNear',SURF.fx||0,SURF.fz||0,SURF.nearR||125,300*SURF.grass);YEAR.leaf.forEach((_,i)=>{const[A,B]=YEAR.ph(i),K=TURN.looks[i];u.updateFloat4('lfA'+i,...A);u.updateFloat4('lfB'+i,...B);u.updateFloat4('lfK'+i,K[0],K[1],i===4&&SURF.apples?TURN.apples:K[2],K[3])});u.setTexture('sfD',this.o.d)}
   getCustomCode(type){
-    if(type==='vertex')return{CUSTOM_VERTEX_DEFINITIONS:'\nattribute vec4 gauge;\nattribute vec4 wire;\nvarying vec4 vGa;\nvarying vec4 vWi;\nvarying vec2 vLv;\nvarying float vBare;\n'+SWAY+LEAFAGE,CUSTOM_VERTEX_MAIN_END:'vGa=gauge;vWi=vec4(wire.xy,finalWorld[3].xz);vLv=wire.zw;',CUSTOM_VERTEX_UPDATE_WORLDPOS:`vBare=0.;{vec2 leafUv=vec2(uvUpdated.x*.5,uvUpdated.y);
+    if(type==='vertex')return{CUSTOM_VERTEX_DEFINITIONS:'\nattribute vec4 gauge;\nattribute vec4 wire;\nattribute vec4 post;\nvarying vec4 vPo;\nvarying vec4 vGa;\nvarying vec4 vWi;\nvarying vec2 vLv;\nvarying float vBare;\n'+SWAY+LEAFAGE,CUSTOM_VERTEX_MAIN_END:'vGa=gauge;vPo=post;vWi=vec4(wire.xy,finalWorld[3].xz);vLv=wire.zw;',CUSTOM_VERTEX_UPDATE_WORLDPOS:`vBare=0.;{vec2 leafUv=vec2(uvUpdated.x*.5,uvUpdated.y);
 #ifdef VERTEXCOLOR
       // sprays go over to the tree's next look one at a time, and a tree that goes bare loses most of them
       {vec2 cq=floor(uvUpdated*4.);float ce=cq.y*4.+cq.x;vec4 A,B,K;float on=1.;if(ce==6.){A=lfA0;B=lfB0;K=lfK0;}else if(ce==7.){A=lfA1;B=lfB1;K=lfK1;}else if(ce==8.){A=lfA2;B=lfB2;K=lfK2;}else if(ce==9.){A=lfA3;B=lfB3;K=lfK3;}else if(ce==15.){A=lfA4;B=lfB4;K=lfK4;}else on=0.;
@@ -107,9 +107,10 @@ class Leaves extends BABYLON.MaterialPluginBase{
       if(sfBlast.w>.001&&up>-2.5&&up<17.&&side<8.5){float k=sfBlast.w*smoothstep(8.5,1.2,side)*smoothstep(-2.5,1.,up)*(1.-smoothstep(6.,17.,up))*smoothstep(.5,3.2,reach);
         worldPos.y+=k*(2.6+.45*sin(sfQ.x*17.+worldPos.x*2.)*leaf);worldPos.xz+=bv.xz/max(side,.6)*k*.55+leaf*k*.16*vec2(sin(sfQ.x*23.+q),cos(sfQ.x*19.+q));}uvUpdated=leafUv;}`};
     if(type!=='fragment')return null;
-    return{CUSTOM_FRAGMENT_DEFINITIONS:`varying vec4 vGa;varying vec4 vWi;varying vec2 vLv;varying float vBare;uniform sampler2D sfD;float sfDapple(vec3 p){vec2 g=p.xz-sfSun.xz/min(sfSun.y,-.2)*p.y;vec2 w=vec2(sin(sfQ.x*.7),cos(sfQ.x*.55))*.012;return clamp(texture2D(sfD,g/17.+w).b*.75+texture2D(sfD,g.yx/7.3-w*1.7).b*.55,0.,1.);}`,
+    return{CUSTOM_FRAGMENT_DEFINITIONS:`varying vec4 vPo;varying vec4 vGa;varying vec4 vWi;varying vec2 vLv;varying float vBare;uniform sampler2D sfD;float sfDapple(vec3 p){vec2 g=p.xz-sfSun.xz/min(sfSun.y,-.2)*p.y;vec2 w=vec2(sin(sfQ.x*.7),cos(sfQ.x*.55))*.012;return clamp(texture2D(sfD,g/17.+w).b*.75+texture2D(sfD,g.yx/7.3-w*1.7).b*.55,0.,1.);}`,
       CUSTOM_FRAGMENT_UPDATE_DIFFUSE:`if(baseColor.a<.4)discard;{float o4=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(vGa.w!=0.){float dn=distance(vWi.zw,sfNear.xy),bw=sfNear.z*.07;if(o4<clamp((dn-sfNear.z+26.)/22.,0.,1.)||(vLv.y>0.&&o4<clamp((dn-vLv.y+bw)/bw,0.,1.))||(vLv.x>0.&&o4>=clamp((dn-vLv.x+bw)/bw,0.,1.)))discard;}else if(o4<clamp((distance(vWi.zw,vEyePosition.xz)-sfNear.w+70.)/62.,0.,1.))discard;
        vec2 gd=vPositionW.xz-vGa.xy;float gs=gd.x*cos(vGa.z)-gd.y*sin(vGa.z),gl=abs(gs),gy=vPositionW.y-vGa.w,rag=texture2D(sfD,vPositionW.xz*.23+vPositionW.y*.31).a;
+       if(vPo.w>0.&&vPositionW.y>vPo.z-1.){float pd=distance(vPositionW.xz,vPo.xy),ph=vPositionW.y-vPo.z-vPo.w-rag*.6;if((ph<0.&&pd<1.55+rag*.7)||(ph<2.4&&pd<7.&&dot(vPositionW.xz-vPo.xy,vWi.zw-vPo.xy)<0.))discard;} // trimmed clear of a street lamp
        vec2 rd=vWi.zw-vGa.xy;float rs=rd.x*cos(vGa.z)-rd.y*sin(vGa.z);
        // whatever a cut would leave hanging on the far side of it, away from the trunk, goes too
        if(vGa.w>-999.&&gy<5.3+rag*.6&&gy>-3.&&(gl<2.45+rag*.7||(gl<12.&&gs*rs<0.)))discard;

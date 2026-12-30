@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),acorn=require(path.join(__dirname,'acorn.js'));
 const NAMES=new Set((process.env.SLICE||`onSteam side creek circuits park names fill parts terrain horizon mountains towns landmarks landmarks2 landmarks3 street track steamTrack westernWorks bridges beach ocean coreRows stops1923 cityMarks
 grade build ribbons flushRibbons houses yards crossings flume blocks cityRows plant crops undergrowth rowMeshes stands_ beasts fences crews flock start parts lanes homeParts stations
-streets trade porches kids hands creeks strollers kennel roosts hens choose fill_ rocks shafts overhead work_ vessels flowers`).split(/\s+/));
+streets trade porches kids hands creeks strollers kennel roosts hens choose fill_ rocks shafts overhead lampSites work_ vessels flowers`).split(/\s+/));
 const walk=(n,f)=>{if(!n||typeof n!=='object')return;if(Array.isArray(n)){for(const q of n)walk(q,f);return}if(typeof n.type==='string'&&f(n)===false)return;for(const k in n)if(k!=='type'&&k!=='start'&&k!=='end')walk(n[k],f)};
 const isF=n=>/^(FunctionExpression|FunctionDeclaration|ArrowFunctionExpression)$/.test(n.type);
 const ORIG=new Set();

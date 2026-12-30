@@ -304,15 +304,15 @@ class Flora{
     for(const[d,key]of S){const F=this.packed(key);F.used=SURF.t;for(const lv of lvs){const lo=lv?E[lv]-bw-pad:-1,hi=lv<2?E[lv+1]+pad:R;if(d+36<lo||d-36>hi)continue;const all=d-36>=lo&&d+36<=hi;for(const b of F){const k=b.v*3+lv;let q=out.get(k);if(!q)out.set(k,q=[]);if(all)q.push(b,0,b.n);else{ // a square on the edge of a level: tree by tree
           let a=-1;for(let n=0;n<=b.n;n++){const r=n<b.n?Math.hypot(b.M[n*16+12]-p.x,b.M[n*16+14]-p.z):0,ok=n<b.n&&r>=lo&&r<hi;if(ok&&a<0)a=n;if(!ok&&a>=0){q.push(b,a,n);a=-1}}}}}}
     this.kinds.forEach((K,v)=>{for(const lv of lvs){const m=K.l[lv],q=out.get(v*3+lv);let n=0;if(q)for(let i=0;i<q.length;i+=3)n+=q[i+2]-q[i+1];m.setEnabled(n>0);if(!n)continue;let g=m.pack;const fresh=!g||g.cap<n;
-        if(fresh){const cap=Math.ceil(n*1.4)+32;g=m.pack={cap,M:new Float32Array(cap*16),C:new Float32Array(cap*4),G:new Float32Array(cap*4),W:new Float32Array(cap*4)}}
-        let u=0;for(let i=0;i<q.length;i+=3){const b=q[i],a=q[i+1],e=q[i+2],w=a===0&&e===b.n,W=b.W[lv];g.M.set(w?b.M:b.M.subarray(a*16,e*16),u*16);g.C.set(w?b.C:b.C.subarray(a*4,e*4),u*4);g.G.set(w?b.G:b.G.subarray(a*4,e*4),u*4);g.W.set(w?W:W.subarray(a*4,e*4),u*4);u+=e-a}
-        if(fresh){m.doNotSyncBoundingInfo=true;m.thinInstanceSetBuffer('matrix',g.M,16,false);m.thinInstanceSetBuffer('color',g.C,4,false);m.thinInstanceSetBuffer('gauge',g.G,4,false);m.thinInstanceSetBuffer('wire',g.W,4,false);m.thinInstanceCount=n}
-        else{m.thinInstanceCount=n;for(const k of['matrix','color','gauge','wire'])m.thinInstancePartialBufferUpdate(k,n,0)}}});
+        if(fresh){const cap=Math.ceil(n*1.4)+32;g=m.pack={cap,M:new Float32Array(cap*16),C:new Float32Array(cap*4),G:new Float32Array(cap*4),W:new Float32Array(cap*4),P:new Float32Array(cap*4)}}
+        let u=0;for(let i=0;i<q.length;i+=3){const b=q[i],a=q[i+1],e=q[i+2],w=a===0&&e===b.n,W=b.W[lv];g.M.set(w?b.M:b.M.subarray(a*16,e*16),u*16);g.C.set(w?b.C:b.C.subarray(a*4,e*4),u*4);g.G.set(w?b.G:b.G.subarray(a*4,e*4),u*4);g.W.set(w?W:W.subarray(a*4,e*4),u*4);g.P.set(w?b.P:b.P.subarray(a*4,e*4),u*4);u+=e-a}
+        if(fresh){m.doNotSyncBoundingInfo=true;m.thinInstanceSetBuffer('matrix',g.M,16,false);m.thinInstanceSetBuffer('color',g.C,4,false);m.thinInstanceSetBuffer('gauge',g.G,4,false);m.thinInstanceSetBuffer('wire',g.W,4,false);m.thinInstanceSetBuffer('post',g.P,4,false);m.thinInstanceCount=n}
+        else{m.thinInstanceCount=n;for(const k of['matrix','color','gauge','wire','post'])m.thinInstancePartialBufferUpdate(k,n,0)}}});
     if(Q.size>9000)for(const[k,F]of Q)if(F.used<SURF.t-20)Q.delete(k);return o}
   packed(key){ // the trees of one square, laid out ready to copy to the graphics card
     if(this.setsR!==this.nearR){this.sets.clear();this.setsR=this.nearR}let F=this.sets.get(key);if(F)return F;F=[];const E=this.levels(),by=new Map();for(const r of this.near.get(key)){let L=by.get(r[4]);if(!L)by.set(r[4],L=[]);L.push(r)}
-    for(const[v,L]of by){const n=L.length,b={v,n,M:new Float32Array(n*16),C:new Float32Array(n*4),G:new Float32Array(n*4),W:[0,1,2].map(()=>new Float32Array(n*4))};L.forEach((r,i)=>{const s=r[3],co=Math.cos(r[8])*s,si=Math.sin(r[8])*s,G=r[10]??=this.gauge(r[0],r[2]),w=r[11]??=(G[3]>-999&&this.wireAt(G[4]))||[0,0];
-        b.M.set([co,0,-si,0,0,s*r[6],0,0,si,0,co,0,r[0],r[1],r[2],1],i*16);b.C.set([r[5],r[5],r[5]*.96,1],i*4);b.G.set([G[0],G[1],G[2],G[3]],i*4);for(let l=0;l<3;l++)b.W[l].set([w[0],w[1],E[l],E[l+1]],i*4)});F.push(b)}
+    for(const[v,L]of by){const n=L.length,b={v,n,M:new Float32Array(n*16),C:new Float32Array(n*4),G:new Float32Array(n*4),P:new Float32Array(n*4),W:[0,1,2].map(()=>new Float32Array(n*4))};L.forEach((r,i)=>{const s=r[3],co=Math.cos(r[8])*s,si=Math.sin(r[8])*s,G=r[10]??=this.gauge(r[0],r[2]),w=r[11]??=(G[3]>-999&&this.wireAt(G[4]))||[0,0];
+        b.M.set([co,0,-si,0,0,s*r[6],0,0,si,0,co,0,r[0],r[1],r[2],1],i*16);b.C.set([r[5],r[5],r[5]*.96,1],i*4);b.G.set([G[0],G[1],G[2],G[3]],i*4);b.P.set(this.lampBy(r),i*4);for(let l=0;l<3;l++)b.W[l].set([w[0],w[1],E[l],E[l+1]],i*4)});F.push(b)}
     this.sets.set(key,F);return F}
   // open ground out to 300 m from the rails, sown a piece at a time ahead of the train when the grass is turned up
   meadow(s){const W=this.w,g=SURF.grass,L=W.line,S=this.meads??=Array.from({length:Math.ceil(L.len/120)},(_,i)=>({s:i*120+60,on:false}));let made=0;
