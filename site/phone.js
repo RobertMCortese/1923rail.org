@@ -4,7 +4,7 @@
 class SmallScreen{
   constructor(st){const $=i=>document.getElementById(i);this.st=st;this.$=$;this.on=null;this.cv=$('ahead');this.x=this.cv.getContext('2d');this.k=0;
     const more=(id,t)=>{const b=document.createElement('button');b.id=id;b.textContent=t;return b};this.tools=document.createElement('div');this.tools.className='g x';this.tools.id='tools';this.tools.hidden=true;$('panel').append(this.tools);this.bare=more('phide','Hide everything');this.bare.onclick=()=>{this.roll();document.body.classList.add('bare');this.tip('Tap the view to bring the controls back.')};
-    this.home=[];for(const e of[document.querySelector('#tl .gbtn'),document.querySelector('#tl .sbtn'),$('pbtn'),$('mbtn'),$('mshow')])this.home.push([e,e.parentElement,document.createComment('')]);for(const[e,p,c]of this.home)p.insertBefore(c,e);
+    this.home=[];for(const e of[document.querySelector('#tl .gbtn'),document.querySelector('#tl .sbtn'),$('pbtn'),$('mbtn'),$('shot'),$('mshow')])this.home.push([e,e.parentElement,document.createComment('')]);for(const[e,p,c]of this.home)p.insertBefore(c,e);
     $('vbtn').onclick=()=>this.roll($('panel').classList.contains('views')?'':'views');this.shut=localStorage.getItem('ride-shade')==='1';$('shade').onclick=()=>{this.roll();this.shut=!this.shut;try{localStorage.setItem('ride-shade',+this.shut)}catch(e){}this.show()};
     // a swipe down on the bar rolls it away as well
     let y=null;$('panel').addEventListener('pointerdown',e=>{y=this.on&&!/INPUT|SELECT/.test(e.target.tagName)?e.clientY:null});addEventListener('pointerup',e=>{if(y!=null&&e.clientY-y>45){if($('panel').matches('.all,.views'))this.roll();else if(!this.shut)$('shade').click()}y=null});

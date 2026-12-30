@@ -133,6 +133,12 @@ class Trip{
   skip(){if(this.st.busy||this.state!=='ride'&&this.state!=='board')return;if(this.state==='board'||this.st.train.v<.1&&Math.abs(this.st.gap(this.stop))<6)this.leave();const q=this.stop;this.st.fade(()=>new Promise(r=>this.st.jump(this.goal(q.q,this.leg.dir),()=>{this.now=Math.max(this.now,q.arr);this.st.wait=this.arrive();r()},this.leg.dir)))}
   // slower when ahead of time, never faster than the railroad allowed
   pace(v,to){if(!SKY.flow||this.st.own||this.state!=='ride')return v;const left=(this.stop.t-this.now)*60-25;return left>5?Math.min(v,Math.max(v*.6,to/left*1.12)):v}
+  // where the trip next takes the rider without riding there: [metres, direction, metres where the present train is left]; null while the train still
+  // has a boundary to cross on the way, or when nothing far off is left
+  onward(){const s=this.state,st=this.st;if(!s||s==='done'||s==='sleep')return null;const L=this.plan.legs,k=(g,d)=>st.partFor(g,d);let end=null;
+    for(let j=this.i;j<L.length;j++){const l=L[j];if(l.walk)continue;const on=j===this.i&&(s==='ride'||s==='board'||s==='come');if(!on){const q=this.place(l.from,l.dir,true,l);if(!q)return null;const g=this.goal(q,l.dir);if(k(g,l.dir)!==st.part)return[g,l.dir,end]}
+      const q=this.place(l.to,l.dir,false,l);if(!q)return null;const g=this.goal(q,l.dir);if(k(g,l.dir)!==st.part)return null;if(on)end=g}
+    const e=L[L.length-1];if(e?.walk){const q=this.place(e.to,1),g=q&&this.goal(q,1);if(q&&k(g,1)!==st.part)return[g,1,end]}return null}
   finish(){const l=this.plan.legs[this.plan.legs.length-1];this.state='done';this.to=l.to;this.ui.card()}
 }
 const carOf=(t,short)=>t.car?/^(california|hyde|powell|m5[1-4])$/.test(t.line)?short?'Cable car':`Cable car, ${t.name}`:(/^(santacruz|geary|ingleside|taraval|jchurch|union|stockton|potrero|geary2|geary3|geary4|alumrock)$/.test(t.line)||LINES.find(l=>l.id===t.line)?.town)?short?'Streetcar':`Streetcar, ${t.name}`:short?'Trolley':`Trolley, ${t.name}`:`Train ${t.no}`+(short?'':`, ${t.name}`),clockOf=(m,day)=>{const d=Math.floor(m/1440),k=Math.round(m-d*1440);return SKY.clock(k/60)+(d&&day!==false?d===1?' next day':' two days on':'')},spanOf=m=>{m=Math.round(m);const h=m/60|0,r=m%60;return[h?h+' h':'',r||!h?r+' min':''].filter(Boolean).join(' ')};
