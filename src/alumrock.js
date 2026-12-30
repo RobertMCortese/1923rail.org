@@ -9,7 +9,7 @@ window.YellowCar=class YellowCar extends MuniCar{setup(){super.setup();const o=t
   marks(m,co,no,bg){const L=(...a)=>Train.prototype.letter.call(this,m,...a,bg,'#4a2410');L(co,4.2,.24,1.285,3.13,0);L(no,.62,.34,1.285,1.52,0)}};
 {const sc=Sprite.car;Sprite.car=function(c){const l_=window.ride?.line;if(l_?.id!=='alumrock'&&!(l_?.town&&l_.by==='San Jose Railroads'))return sc.call(this,c);c.save();const f=c.fillStyle;sc.call(this,c);c.restore();c.fillStyle=f}}
 {const S='http://www.nnvesj.org/Archives/ARPHistory.htm',B=17e5,h='place and length read from the canyon floor; steel on concrete piers is a guess';RAILS.list.push(
-  [B+2032,'c',[['through',[66,66],6]],{river:1,walk:2},'street bridge over Coyote Creek; type and length estimated','https://en.wikipedia.org/wiki/Coyote_Creek_(Santa_Clara_County)'],
+  ...[B,1780000].map(B=>[B+2032,'c',[['through',[66,66],6]],{river:1,walk:2},'street bridge over Coyote Creek; type and length estimated','https://en.wikipedia.org/wiki/Coyote_Creek_(Santa_Clara_County)']),
   [B+6365,'c',[['trestle',130]],{},'creek crossing; type estimated',S],[B+11822,'c',[['trestle',50],['deck',[72,72]],['trestle',49]],{},h,S],[B+12039,'c',[['trestle',37],['deck',[62,62]],['trestle',36]],{},h,S],
   [B+12302,'c',[['trestle',125]],{},'gully; type estimated',S],[B+12446,'c',[['trestle',30],['deck',[65,65]],['trestle',30]],{},h,S],[B+12530,'c',[['trestle',36],['deck',[72,72]],['trestle',36]],{},h,S],[B+13190,'c',[['trestle',42],['deck',[60,60,60]],['trestle',40]],{},'the longest, over the creek and the road; its concrete arch still stands. '+h,S])}
 Object.assign(CORES,{T1:[['First and Santa Clara',-60,0,60],['@',11890,27110,95]],T2:[],T3:[]});
