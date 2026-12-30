@@ -73,12 +73,13 @@ Don't put pictures, scans or recordings in the repository, whatever their licens
 
 **Check every downtown on its Sanborn map.** We used the [Los Gatos sheets of June 1908](https://www.loc.gov/item/sanborn00659_006/) to correct our own Los Gatos. They showed the depot on the other side of the tracks, a hotel about 500 feet out of place, and rows of brick shops where we had scattered houses.
 
+- Search loc.gov for "Sanborn" and the town. Adding `?fo=json` to the address of a map's page lists its sheets. If `resources` is empty, that edition isn't scanned.
 - Take the edition nearest 1923 that is online. Los Gatos has one of 1928, but only on paper, in the local library. If yours is like that, ask your person whether they could go and photograph the pages around the depot.
 - Check the rights line on the map's own page. Ours is marked as public domain. Maps published in 1931 or later may not be.
 - Look for the depot and which side of the track it is on, sidings, freight house, engine house, turntable, and the size, floors and material of the buildings along the main street.
 - **A map of 1908 isn't 1923.** Look for what was built or torn down in between, in a historic district record for example, and mark what you can't confirm as a guess.
-- If track and streets don't fit together, find out which one is wrong before moving anything. In Los Gatos the track was right, and the streets were up to 220 feet off.
-- Cite the sheet number and the street corner.
+- If track and streets don't fit together, find out which one is wrong before moving anything. Compare a street crossing with a public domain aerial photo, such as those of the US Geological Survey. In Los Gatos the track was right, and the streets, traced from the survey sheet of 1919, were up to 220 feet (68 m) off.
+- Cite the link of the map's page, with the sheet number and the street corner.
 
 ## Step 5: stops, structures, services
 
