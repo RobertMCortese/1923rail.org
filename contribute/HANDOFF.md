@@ -38,7 +38,7 @@ Show your person this list before you go on. They may know more, and it decides 
 | Looking for | Try |
 |---|---|
 | Where the track lay | USGS topographic maps of the time on [topoView](https://ngmdb.usgs.gov/topoview/), as GeoTIFF with coordinates built in |
-| Track in towns, depots, building sizes | [Sanborn fire insurance maps](https://www.loc.gov/collections/sanborn-maps/about-this-collection/) at the Library of Congress |
+| Track in towns, depots, building sizes | [Sanborn fire insurance maps](https://www.loc.gov/collections/sanborn-maps/about-this-collection/) at the Library of Congress. The ride uses them too, see step 4 |
 | Track that still exists | [North American Rail Network Lines](https://catalog.data.gov/dataset/north-american-rail-network-lines), the federal rail file |
 | Track that is gone | [OpenHistoricalMap](https://openhistoricalmap.org/copyright). Check it against an old map: it has been up to 180 m off |
 | Trains, stations, mileposts | Employee timetables of 1922 to 1924 on archive.org. They list every siding |
@@ -70,6 +70,15 @@ Don't put pictures, scans or recordings in the repository, whatever their licens
 - Draw every line on top of the old map as a picture, and look at it, stretch by stretch. Mistakes that numbers don't show are plain to see there.
 - A streetcar turns a corner in a curve of 10 to 20 m, and a steam train needs far more. A sharp corner in your line is a tracing mistake.
 - Double track, passing loops, wyes, and the exact end of the line matter: the cars really drive them.
+
+**Check every downtown on its Sanborn map.** We used the [Los Gatos sheets of June 1908](https://www.loc.gov/item/sanborn00659_006/) to correct our own Los Gatos. They showed the depot on the other side of the tracks, a hotel about 500 feet out of place, and rows of brick shops where we had scattered houses.
+
+- Take the edition nearest 1923 that is online. Los Gatos has one of 1928, but only on paper, in the local library. If yours is like that, ask your person whether they could go and photograph the pages around the depot.
+- Check the rights line on the map's own page. Ours is marked as public domain. Maps published in 1931 or later may not be.
+- Look for the depot and which side of the track it is on, sidings, freight house, engine house, turntable, and the size, floors and material of the buildings along the main street.
+- **A map of 1908 isn't 1923.** Look for what was built or torn down in between, in a historic district record for example, and mark what you can't confirm as a guess.
+- If track and streets don't fit together, find out which one is wrong before moving anything. In Los Gatos the track was right, and the streets were up to 220 feet off.
+- Cite the sheet number and the street corner.
 
 ## Step 5: stops, structures, services
 
