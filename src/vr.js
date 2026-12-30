@@ -13,20 +13,28 @@ class VR{
     const ask=()=>x.isSessionSupported('immersive-vr').catch(()=>false).then(y=>{this.can=y;this.$('vr').hidden=this.$('vrgo').hidden=!y});this.asked=ask();x.addEventListener?.('devicechange',ask)}
   tip(t){const e=this.$('tip'),st=this.st;e.textContent=t;e.classList.remove('off');clearTimeout(st.tt);st.tt=setTimeout(()=>e.classList.add('off'),7000)}
   // ---- going in and coming out
-  async enter(){if(this.on)return this.leave();if(this.going||!this.can||!this.st.run)return;this.going=1;const B=BABYLON,sc=this.sc,st=this.st;
+  async enter(){if(this.on)return this.leave();if(this.going||!this.can||!this.st.run)return;this.going=1;this.log={from:performance.now(),n:0};const B=BABYLON,sc=this.sc,st=this.st;
     try{if(!this.xr){const X=this.xr=await B.WebXRExperienceHelper.CreateAsync(sc),c=X.camera;c.compensateOnFirstFrame=false;c.setTransformationFromNonVRCamera=()=>{};c.minZ=.1;c.maxZ=this.cam.maxZ;this.make(c);this.input=new B.WebXRInput(X.sessionManager,c,{doNotLoadControllerMeshes:true,disableOnlineControllerRepository:true});X.sessionManager.onXRSessionEnded.add(()=>this.ended())}
       const X=this.xr,c=X.camera;c.position.set(0,0,0);c.rotationQuaternion.set(0,0,0,1);const target=X.sessionManager.getWebXRRenderTarget({canvasOptions:{antialias:true,depth:true,stencil:false,alpha:false,framebufferScaleFactor:VR.alone?.8:1}});
       this.fov=this.cam.fov;this.need=1;this.last=null;this.turn=0;this.black=1;await X.enterXRAsync('immersive-vr','local-floor',target);
-      const s=this.session=X.sessionManager.session;
+      // from here on every picture is the headset's: some headsets call the page hidden now, or never answer when asked for a frame rate, and the ride must run on
+      const s=this.session=X.sessionManager.session;this.on=true;if(st.away)st.wake();this.snd.hush(false);
       s.addEventListener('selectstart',e=>this.press(e.inputSource,1));s.addEventListener('selectend',e=>this.press(e.inputSource,0));s.addEventListener('squeezestart',e=>this.squeeze(e.inputSource));
       X.sessionManager.baseReferenceSpace.addEventListener?.('reset',()=>this.need=1);
-      if(VR.alone){try{s.renderState.baseLayer.fixedFoveation=1}catch(e){}try{if(s.supportedFrameRates?.includes(72))await s.updateTargetFrameRate(72)}catch(e){}}
-      this.on=true;document.body.classList.add('vr');this.$('vr').setAttribute('aria-pressed',true);this.$('vr').textContent='Leave VR';this.eyes(true);this.level(VR.alone?0:st.graphics().near>=500?2:1);
-      this.pace={n:0,t:0,from:performance.now()+5000};if(st.view==='bird')st.setView('seat');else this.view(st.view);this.open(true)}
-    catch(e){console.warn('VR',e);if(this.xr?.sessionManager.inXRSession)await this.leave();this.tip('The headset did not start. Check that it is on and connected, then try again.')}finally{this.going=0}}
+      if(VR.alone){try{s.renderState.baseLayer.fixedFoveation=1}catch(e){}try{if(s.supportedFrameRates?.includes(72))s.updateTargetFrameRate(72)?.catch?.(()=>{})}catch(e){}}
+      document.body.classList.add('vr');this.$('vr').setAttribute('aria-pressed',true);this.$('vr').textContent='Leave VR';this.eyes(true);this.level(VR.alone?0:st.graphics().near>=500?2:1);
+      this.pace={n:0,t:0,from:performance.now()+5000};if(st.view==='bird')st.setView('seat');else this.view(st.view);this.open(true);this.watch()}
+    catch(e){console.warn('VR',e);this.log.bad='start: '+(e?.message||e);if(this.xr?.sessionManager.inXRSession)await this.leave();this.told('The headset did not start. Check that it is on and connected, then try again.')}finally{this.going=0}}
   leave(){return this.xr?.exitXRAsync().catch(()=>{})}
-  ended(){const st=this.st;if(!this.on)return;this.on=false;document.body.classList.remove('vr');this.$('vr').setAttribute('aria-pressed',false);this.$('vr').textContent='Ride in VR';this.eyes(false);this.book?.hold?.(null);for(const h of this.hands)h.root.setEnabled(false);
+  ended(){const st=this.st;if(!this.on)return;this.on=false;clearInterval(this.dog);{const l=this.log,t=l.t=(performance.now()-l.from)/1000;setTimeout(()=>{if(l.bad)this.told({memory:'The headset ran out of graphics memory. Reload the page to carry on.',stuck:'The headset stopped asking for pictures.'}[l.bad]||'Something went wrong in VR.');else if(t<60)this.told('Did the picture stay black, or was something else wrong?')},300)}document.body.classList.remove('vr');this.$('vr').setAttribute('aria-pressed',false);this.$('vr').textContent='Ride in VR';this.eyes(false);this.book?.hold?.(null);for(const h of this.hands)h.root.setEnabled(false);
     this.zone=[];for(const m of this.mine)m.setEnabled(false);this.keys.jx=this.keys.jy=0;this.cam.fov=this.fov;this.sc.activeCamera=this.cam;this.dark(false);st.vrDials(null);st.setView(st.view);if(document.hidden)st.doze()}
+  // ---- when it goes wrong: never a black picture without a word. The line at the end is what a rider can send us
+  watch(){clearInterval(this.dog);let n=-1,same=0;this.dog=setInterval(()=>{if(!this.on)return;const v=this.session.visibilityState;if(v==='hidden'){same=0;return}same=this.log.n===n?same+1:0;n=this.log.n;if(same>=5){this.log.bad='stuck';this.leave()}},3000)}
+  lost(){if(!this.on&&!this.going)return false;this.log.bad='memory';this.leave();return true}
+  report(){const l=this.log,e=this.st.engine,g=e.getGlInfo?.()||{},b=this.session?.renderState?.baseLayer,t=l.t||(performance.now()-l.from)/1000;return['VR1',/Quest \w+|Pico \w+/.exec(navigator.userAgent)?.[0]||navigator.platform,/OculusBrowser\/[\d.]+|Chrome\/\d+/.exec(navigator.userAgent)?.[0],t.toFixed(0)+' s',l.n+' pictures',(this.lv!=null?VR.SETS[this.lv][0]:'-'),b?b.framebufferWidth+'x'+b.framebufferHeight:'-','hidden '+(l.hid||0),'track '+(l.track??'-'),g.renderer||'',l.bad||'no error'].join(', ')}
+  told(t){let b=document.getElementById('vrsay');if(!b){b=document.createElement('div');b.id='vrsay';b.setAttribute('role','dialog');b.style.cssText='position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);background:#17332af7;border:1.5px solid var(--line);border-radius:8px;padding:18px 20px';document.body.append(b)}b.textContent='';
+    const el=(n,x)=>{const e=document.createElement(n);if(x)e.textContent=x;b.append(e);return e};el('p',t);el('p','If you tell us about it, please send this line too:');const i=el('textarea');i.readOnly=true;i.rows=4;i.value=this.report();i.setAttribute('aria-label','VR report');i.style.cssText='width:100%;font:500 14px/1.35 ui-monospace,Consolas,monospace;color:var(--ink);background:#0f251e;border:1.5px solid var(--line);border-radius:6px;padding:8px;margin-bottom:12px';
+    const c=el('button','Copy');c.onclick=()=>{i.select();try{document.execCommand('copy');c.textContent='Copied'}catch(e){}navigator.clipboard?.writeText(i.value).then(()=>c.textContent='Copied',()=>{})};const x=el('button','Close');x.style.marginLeft='8px';x.onclick=()=>{b.hidden=true};b.hidden=false}
   get book(){return this.st.book}
   // the pieces that belong to the headset: the rig, a black veil, the board, two hands
   make(c){const B=BABYLON,sc=this.sc,T=n=>new B.TransformNode(n,sc);this.rig=T('vr-rig');this.rig.rotationQuaternion=null;this.zero=T('vr-zero');this.zero.parent=this.rig;this.zero.rotationQuaternion=new B.Quaternion();c.parent=this.zero;this.mine=[];
@@ -48,17 +56,18 @@ class VR{
   // where the head is now becomes the middle: straight ahead, eyes at the height of the seat
   center(){const c=this.xr.camera,y=this.yawOf(c.rotationQuaternion)[0],q=BABYLON.Quaternion.RotationAxis(BABYLON.Axis.Y,-y);this.zero.rotationQuaternion.copyFrom(q);this.zero.position.copyFrom(c.position.scale(-1).applyRotationQuaternionInPlace(q));this.need=0}
   head(){const q=this.zero.rotationQuaternion.multiply(this.xr.camera.rotationQuaternion);return this.yawOf(q)}
-  frame(dt){const st=this.st,cam=this.cam,sc=this.sc,xc=this.xr.camera;if(this.need&&xc.trackingState)this.center();
+  frame(dt){const l=this.log;l.n++;if(document.hidden)l.hid=(l.hid||0)+1;l.track=this.xr.camera.trackingState;try{this.frame1(dt);l.row=0}catch(e){if(!l.bad)console.error(e);l.bad??='picture '+l.n+': '+(e?.message||e);this.sc.activeCamera=this.xr.camera;l.row=(l.row||0)+1;if(l.row===60)this.leave()}}
+  frame1(dt){const st=this.st,cam=this.cam,sc=this.sc,xc=this.xr.camera;if(this.need&&xc.trackingState)this.center();
     if(st.cut){this.black=1;st.cut.skip?.();for(let i=0;st.cut&&i<60;i++)if(st.cut.step(.2).end)st.cut=null} // no moving pictures with somebody's head in them
     const[hy,hp]=this.need?[0,0]:this.head();if(this.moved){this.moved=0;this.turn=this.fresh==='foot'?st.yaw-hy:0}
     this.sticks(dt);st.yaw=this.turn+hy;st.pitch=clamp(hp,-1.1,1.1);const w=st.yaw;cam.fov=1.5;sc.activeCamera=cam;st.frame(dt);sc.activeCamera=xc;if(st.busy)return this.wait(dt);
     if(this.moved){this.moved=0;this.turn=this.fresh==='foot'?st.yaw-hy:0}else this.turn+=st.yaw-w;
     const g=v=>Math.round(v*1024)/1024;this.rig.position.set(g(cam.position.x),g(cam.position.y),g(cam.position.z));this.rig.rotation.set(0,cam.rotation.y-st.yaw+this.turn,0);this.dark(false);if(this.flash){this.flash=0;this.black=1}this.after(dt);this.speed(dt)}
   // the next landscape is being laid: a dark, quiet room with one line of text, never a frozen picture of the world
-  wait(dt=.016){this.dark(true);this.black=1;this.veil.setEnabled(false);if(!this.shown||this.page!=='wait'){this.back=this.shown?this.page:null;this.show('wait')}this.track();for(const h of this.hands){h.ray.setEnabled(false);h.dot.setEnabled(false)}}
+  wait(dt=.016){this.log.n++;this.dark(true);this.black=1;this.veil.setEnabled(false);if(!this.shown||this.page!=='wait'){this.back=this.shown?this.page:null;this.show('wait')}this.track();for(const h of this.hands){h.ray.setEnabled(false);h.dot.setEnabled(false)}}
   dark(on){if(this.isDark===on)return;this.isDark=on;const c=this.xr.camera,sc=this.sc;c.layerMask=on?VR.BIT:0x0FFFFFFF;if(on){this.sky=sc.clearColor.clone();sc.clearColor.set(.03,.05,.045,1);this.all=sc.getActiveMeshCandidates;sc.getActiveMeshCandidates=()=>({data:this.mine,length:this.mine.length});this.smoke=sc.particlesEnabled;sc.particlesEnabled=false}
     else{if(this.sky)sc.clearColor.copyFrom(this.sky);if(this.all)sc.getActiveMeshCandidates=this.all;this.all=null;sc.particlesEnabled=this.smoke??true;if(this.page==='wait'){if(this.back)this.show(this.back);else this.open(false)}this.need=0}}
-  after(dt){const f=this.$('fade'),to=!f.hidden&&f.classList.contains('on')?1:0;this.black=to>this.black?Math.min(1,this.black+dt*5):this.black>to?Math.max(to,this.black-dt*4):to;this.veil.setEnabled(this.black>.01);this.veil.material.alpha=Math.min(.999,this.black);
+  after(dt){const f=this.$('fade'),to=!f.hidden&&f.classList.contains('on')?1:0;this.black=to>this.black?Math.min(1,this.black+dt*5):this.black>to?Math.max(to,this.black-Math.max(.2,dt*4)):to;this.veil.setEnabled(this.black>.01);this.veil.material.alpha=Math.min(.999,this.black);
     this.track();this.clock=(this.clock||0)+dt;if(this.shown&&this.clock>.5){this.clock=0;this.paint()}this.aim()}
   // hands and what they point at
   track(){const C=this.input?.controllers||[];for(const h of this.hands){const c=C.find(c=>c.inputSource.handedness===h.side)||(h.side==='right'?C.find(c=>c.inputSource.handedness==='none'):null);h.c=c||null;h.root.setEnabled(!!c);if(!c){h.ray.setEnabled(false);h.dot.setEnabled(false);continue}

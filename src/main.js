@@ -14,7 +14,7 @@ async function boot(){
   const cv=$('view');let engine;try{engine=new BABYLON.Engine(cv,true,{stencil:false,doNotHandleContextLost:true,preserveDrawingBuffer:TEST,powerPreference:'high-performance'},false)}catch(e){return fail('This browser can’t show 3D graphics. Try a recent Chrome, Edge, Firefox or Safari.')}
   await VR.steady(engine);
   let q=Math.max(1/Math.min(devicePixelRatio||1,1.5),.66);engine.setHardwareScalingLevel(q);
-  cv.addEventListener('webglcontextlost',()=>{$('wtext').textContent='The graphics stopped. Reload the page to carry on.';$('wait').hidden=false});
+  cv.addEventListener('webglcontextlost',()=>{window.ride?.vr?.lost();$('wtext').textContent='The graphics stopped. Reload the page to carry on.';$('wait').hidden=false});
   const bar=v=>$('fill').style.width=Math.round(v*100)+'%';
   say('Loading the landscape');
   // most ground is kept at every second cell: the cells between are the mean of their neighbours, plus the difference where pack.py found that it matters
@@ -327,9 +327,9 @@ async function boot(){
   let beat=null,then=0,turn=0;const name=document.title,every=f=>{try{const u=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),250)'],{type:'text/javascript'})),w=new Worker(u);w.onmessage=f;w.onerror=()=>{if(beat){beat();const i=setInterval(f,1000);beat=()=>clearInterval(i)}};return()=>{w.terminate();URL.revokeObjectURL(u)}}catch(e){const i=setInterval(f,1000);return()=>clearInterval(i)}};
   const step=async()=>{if(turn||!st.run)return;if(!away){if(st.busy)return;if(!st.bg||!(st.auto||st.trip&&st.still)){then=Date.now();return}part_()}turn=1;try{const n=Date.now(),s=Math.max(0,n-then)/1000;then=n;await pass(s);const q=cur();if(document.hidden)document.title=(train.v<.1&&(st.still||Math.abs(gap(q))<6)?'At ':'Next stop: ')+plainStop(q.name)}finally{turn=0}};
   st.wake=async()=>{beat?.();beat=null;if(away){while(turn)await new Promise(r=>setTimeout(r,5));await step();await back()}if(document.hidden)return;document.title=name;snd.hush(false)};st.doze=()=>{if(beat||!st.run)return;then=Date.now();snd.hush(true);beat=every(step)};
-  if(!TEST)document.addEventListener('visibilitychange',()=>{if(!st.vr?.on)document.hidden?st.doze():st.wake()});
+  if(!TEST)document.addEventListener('visibilitychange',()=>{if(!st.vr?.on&&!st.vr?.going)document.hidden?st.doze():st.wake()});
   let last=0,n=0;st.graphics=()=>G;applyG();
-  const loop=()=>{const t=performance.now(),dt=Math.min(.1,(t-last)/1000||.016);last=t;const vr=st.vr?.on;if(document.hidden&&!vr||away)return;if(st.busy){if(vr){st.vr.wait();sc.render()}return}if(vr){st.vr.frame(dt);if(++n%30===0&&!st.busy)hud();sc.render();if(!st.busy)st.slice(2);return}if(!st.run)st.yaw+=dt*.02;st.frame(dt);sprite();if(++n%8===0)hud();st.you?.S?st.you.show(dt):sc.render();st.slice();
+  const loop=()=>{const t=performance.now(),dt=Math.min(.1,(t-last)/1000||.016);last=t;const vr=st.vr?.on;if(vr&&away){if(!turn)st.wake();return}if(document.hidden&&!vr||away)return;if(st.busy){if(vr){st.vr.wait();sc.render()}return}if(vr){st.vr.frame(dt);if(++n%30===0&&!st.busy)hud();sc.render();if(!st.busy)st.slice(2);return}if(!st.run)st.yaw+=dt*.02;st.frame(dt);sprite();if(++n%8===0)hud();st.you?.S?st.you.show(dt):sc.render();st.slice();
     slow=slow?slow*.96+dt*.04:dt;if(n%30===0&&!$('gfx').hidden)$('gfps').textContent=Math.round(1/slow)+' frames a second';
     if(G.mode==='auto'&&!next&&!past&&st.run&&n>200&&n%150===0&&slow>.03){ // too slow: step everything down a little
       G.res=Math.max(55,Math.round(G.res*.85/5)*5);G.near=Math.max(60,Math.round(G.near*.075)*10);G.far=Math.max(600,Math.round(G.far*.0085)*100);G.grass=Math.max(60,Math.round(G.grass*.0375)*20);G.life=Math.max(260,Math.round(G.life*.0425)*20);if(G.res<=75){G.leaf=0;G.shadow=Math.min(G.shadow,1)}applyG()}};
