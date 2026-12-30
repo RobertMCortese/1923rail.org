@@ -4,7 +4,7 @@
 // Distances are metres measured from a station along its track: [along, side, height above the rails]. Forward is the order in which a line's stations are listed.
 'use strict';
 const SCENE={
-  MAX:{text:60000,length:120,points:60,captions:40,whistles:20,wishes:20,words:240,title:80},
+  MAX:{text:60000,length:120,points:60,captions:40,whistles:20,wishes:20,spots:26,words:240,title:80},
   SHAPES:{wide:[16,9],tall:[9,16],square:[1,1]},
   // plain letters, for comparing the names of stations
   key:t=>String(t).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ \([^)]* car\)$/,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),
@@ -15,8 +15,20 @@ const SCENE={
       if(z<0){bad??='The scene is cut off. Copy all of it, up to the last }.';a=text.indexOf('{',a+1);continue}
       try{const o=JSON.parse(text.slice(a,z+1));if(o&&(o.camera||o.place))return o}catch(e){bad??='The scene is not written correctly: '+this.line1(e.message,160)}a=text.indexOf('{',z+1)}
     throw Error(bad||'There is no scene in this text. A scene has a place and camera points.')},
+  // the same name, whatever the capitals and spaces
+  same:(a,b)=>SCENE.line1(a,60).toLowerCase()===SCENE.line1(b,60).toLowerCase(),
+  // when the front of the train comes past a point of the track during the scene, in seconds; null if it does not
+  cross(path,a,length){const D=path.D,H=60;if((path.at(0).s-a)*D>.5)return null;for(let i=0;i<=length*H;i++)if((path.at(i/H).s-a)*D>=-.01)return Math.round(i/H*100)/100;return null},
+  // whatever is tied to the train coming past a spot moves along when the train is changed. Something that was given a time by hand since then is no longer tied
+  retime(S,path){if(!S.cues?.length)return;const r=v=>Math.round(Math.min(S.length,Math.max(0,v))*100)/100,near=(a,b)=>Math.abs(a-b)<.006;
+    S.cues=S.cues.filter(c=>{const p=S.spots.find(p=>this.same(p.name,c.spot)),A=c.k==='camera'?S.camera:S.captions,o=c.k==='whistle'?S.whistle.findIndex(w=>near(w,c.t)):A.find(q=>near(c.k==='camera'?q.t:q[c.k],c.t));if(!p||o===undefined||o===-1)return false;
+      const x=path?this.cross(path,p.at[0],S.length):null;c.off=x==null;if(c.off)return true;const t=r(x+c.plus);if(near(t,c.t))return true;
+      if(c.k==='whistle')S.whistle[o]=t;else if(c.k==='camera'){if(S.camera.some(q=>q!==o&&Math.abs(q.t-t)<.05))return true;o.t=t}
+      else if(c.k==='from'){const l=o.to-o.from,tied=S.cues.some(q=>q.k==='to'&&near(q.t,o.to));if(tied&&t>o.to-.1)return true;o.from=t;if(!tied)o.to=r(t+l)}else{if(t<o.from+.1)return true;o.to=t}
+      c.t=t;return true});S.camera.sort((a,b)=>a.t-b.t);S.whistle.sort((a,b)=>a-b)},
   // text or object in, {scene, notes} out. places: the ride's stations. Throws an Error that says in words what has to be put right
-  read(o,places){if(typeof o==='string')o=this.dig(o);const bad=[],notes=[],M=this.MAX,own=(q,k)=>q&&typeof q==='object'&&Object.prototype.hasOwnProperty.call(q,k)?q[k]:undefined,
+  // more.motion(scene, station): the train's way through the scene. more.known: {line, s, spots}, the spots marked in the scene the rider has open
+  read(o,places,more={}){if(typeof o==='string')o=this.dig(o);const bad=[],notes=[],M=this.MAX,own=(q,k)=>q&&typeof q==='object'&&Object.prototype.hasOwnProperty.call(q,k)?q[k]:undefined,
       num=(v,lo,hi,what,def)=>{if(v===undefined||v===null){if(def!==undefined)return def;bad.push(what+' is missing');return lo}if(typeof v==='string'&&v.trim()&&v.length<20)v=+v;if(typeof v!=='number'||!Number.isFinite(v)){bad.push(what+' must be a number');return lo}if(v<lo||v>hi){notes.push(`${what} was ${+v.toFixed(2)} and is now ${v<lo?lo:hi}`);v=v<lo?lo:hi}return Math.round(v*100)/100},
       list=(v,n,what)=>{if(v==null)return[];if(!Array.isArray(v)){bad.push(what+' must be a list');return[]}if(v.length>n)notes.push(`Only the first ${n} of ${what} were kept`);return v.slice(0,n)},
       spot=(v,what)=>{if(!Array.isArray(v)||v.length!==3){bad.push(what+' must be three numbers: [along, side, height]');return[0,10,3]}return[num(v[0],-3000,3000,what+', along'),num(v[1],-1500,1500,what+', side'),num(v[2],-60,900,what+', height')]};
@@ -24,19 +36,32 @@ const SCENE={
     const S={kind:'1923rail scene',v:1};if(own(o,'v')!==undefined&&own(o,'v')!==1)notes.push('This scene was made for another version of director mode');S.title=this.line1(own(o,'title')??'',M.title);
     // the place: a station, and the line it is on
     const pl=own(o,'place'),sn=typeof pl==='string'?pl:own(pl,'station'),ln=own(pl,'line');if(typeof sn!=='string'||!sn.trim())bad.push('place needs a station');else{const k=this.key(sn.slice(0,90)),L=typeof ln==='string'?ln.slice(0,60):'';
-      let A=places.filter(q=>this.key(q.name)===k);if(!A.length&&k.length>3)A=places.filter(q=>this.key(q.name).startsWith(k));if(!A.length)bad.push(`there is no station called "${this.line1(sn,60)}"`);else{const q=A.find(q=>q.line.id===L)||A.find(q=>this.key(q.line.name)===this.key(L))||A[0];if(L&&q.line.id!==L&&this.key(q.line.name)!==this.key(L))notes.push(`${q.name} is not on the line "${this.line1(L,40)}", so the scene is on ${q.line.name}`);S.place={line:q.line.id,station:q.name}}}
+      let A=places.filter(q=>this.key(q.name)===k);if(!A.length&&k.length>3)A=places.filter(q=>this.key(q.name).startsWith(k));if(!A.length)bad.push(`there is no station called "${this.line1(sn,60)}"`);else{const q=A.find(q=>q.line.id===L)||A.find(q=>this.key(q.line.name)===this.key(L))||A[0];if(L&&q.line.id!==L&&this.key(q.line.name)!==this.key(L))notes.push(`${q.name} is not on the line "${this.line1(L,40)}", so the scene is on ${q.line.name}`);S.place={line:q.line.id,station:q.name};this.q_=q}}
+    // marked spots: a name, where the camera was, and what it looked at
+    S.spots=[];const named=n=>typeof n==='string'?S.spots.find(p=>this.same(p.name,n)):undefined;
+    list(own(o,'spots'),M.spots,'spots').forEach((p,i)=>{const n=this.line1(typeof own(p,'name')==='string'?own(p,'name'):'',60)||`Spot ${i+1}`,l=own(p,'look');if(named(n)||n.toLowerCase()==='train')return notes.push(`Two spots were called ${n}, one was left out`);S.spots.push({name:n,at:spot(own(p,'at'),n+', at'),...(l==null?{}:{look:spot(l,n+', look')})})});
+    const K=more.known;if(K&&S.place&&K.line===S.place.line)for(const p of K.spots)if(!named(p.name)&&S.spots.length<M.spots){const d=K.s-this.q_.s,m=v=>[Math.round((v[0]+d)*100)/100,v[1],v[2]];if(Math.abs(p.at[0]+d)<3000)S.spots.push({name:p.name,at:m(p.at),...(p.look?{look:m(p.look)}:{})})}
+    const place=(v,what,i)=>{if(typeof v!=='string')return spot(v,what);const p=named(v);if(!p){bad.push(`${what}: there is no spot called "${this.line1(v,60)}"`);return[0,10,3]}return[...p.at]};
     const dm=/^(\d{4})-(\d\d?)-(\d\d?)$/.exec(String(own(o,'date')??'1923-07-14').trim());if(!dm||+dm[2]<1||+dm[2]>12||+dm[3]<1||+dm[3]>new Date(Date.UTC(1923,+dm[2],0)).getUTCDate())bad.push('date must look like 1923-07-14');else{if(dm[1]!=='1923')notes.push('The year is always 1923');S.date=`1923-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}`}
     const tm=/^(\d\d?):(\d\d)(?::\d\d)?$/.exec(String(own(o,'time')??'15:00').trim());if(!tm||+tm[1]>23||+tm[2]>59)bad.push('time must look like 18:30');else S.time=tm[1].padStart(2,'0')+':'+tm[2];
     S.length=num(own(o,'length'),1,M.length,'length',10);const sh=own(o,'shape');S.shape=typeof sh==='string'&&Object.prototype.hasOwnProperty.call(this.SHAPES,sh)?sh:'wide';
-    const tr=own(o,'train');if(tr===null||tr===false)S.train=null;else if(tr!==undefined&&typeof tr!=='object')bad.push('train must be a group of values, or null for no train');else{const T=S.train={start:num(own(tr,'start'),-6000,6000,'train start',-150),mph:num(own(tr,'mph'),0,60,'train mph',20),direction:own(tr,'direction')==='back'?'back':'forward'};const st=own(tr,'stop'),w=own(tr,'wait');if(st!==undefined&&st!==null&&st!==false)T.stop=st===true||st==='station'?'station':num(st,-6000,6000,'train stop');if(w)T.wait=num(w,0,M.length,'train wait')}
-    S.camera=list(own(o,'camera'),M.points,'camera points').map((c,i)=>{const n=`camera point ${i+1}`;if(!c||typeof c!=='object'){bad.push(n+' is not a group of values');return null}const q={t:num(own(c,'t'),0,S.length,n+', t',i?undefined:0),at:spot(own(c,'at'),n+', at')},l=own(c,'look');q.look=l===undefined||l==='train'?'train':spot(l,n+', look');q.fov=num(own(c,'fov'),15,75,n+', fov',50);if(own(c,'from')==='train')q.from='train';if(q.look==='train'&&!S.train)bad.push(n+' looks at the train, but there is no train');if(q.from&&!S.train)bad.push(n+' rides with the train, but there is no train');return q}).filter(Boolean).sort((a,b)=>a.t-b.t);
+    const along=v=>named(v)?named(v).at[0]:v,tr=own(o,'train');if(tr===null||tr===false)S.train=null;else if(tr!==undefined&&typeof tr!=='object')bad.push('train must be a group of values, or null for no train');else{const T=S.train={start:num(along(own(tr,'start')),-6000,6000,'train start',-150),mph:num(own(tr,'mph'),0,60,'train mph',20),direction:own(tr,'direction')==='back'?'back':'forward'};const st=own(tr,'stop'),w=own(tr,'wait');if(st!==undefined&&st!==null&&st!==false)T.stop=st===true||st==='station'?'station':num(along(st),-6000,6000,'train stop');if(w)T.wait=num(w,0,M.length,'train wait')}
+    // a time is a number of seconds, or the moment the train comes past a spot: {"train": "Spot 1", "plus": 2}
+    S.cues=[];let path;const time=(v,k,what,def)=>{if(!v||typeof v!=='object')return num(v,0,S.length,what,def);const n=own(v,'train'),p=named(n),plus=num(own(v,'plus'),-M.length,M.length,what+', plus',0);if(!p){bad.push(`${what}: there is no spot called "${this.line1(n??'',60)}"`);return 0}if(!S.train){bad.push(`${what} waits for the train, but there is no train`);return 0}
+      if(bad.length||!more.motion)return 0;path??=more.motion(S,this.q_);const x=this.cross(path,p.at[0],S.length);if(x==null){const a=path.at(0).s,b=path.at(S.length).s;bad.push(`${what}: the train does not come past "${p.name}" (along ${Math.round(p.at[0])}) in this scene, it runs from along ${Math.round(a)} to ${Math.round(b)}`);return 0}
+      const t=Math.round(Math.min(S.length,Math.max(0,x+plus))*100)/100;S.cues.push({k,t,spot:p.name,plus});return t};
+    S.camera=list(own(o,'camera'),M.points,'camera points').map((c,i)=>{const n=`camera point ${i+1}`;if(!c||typeof c!=='object'){bad.push(n+' is not a group of values');return null}const a=own(c,'at'),l=own(c,'look'),A=named(a),q={t:time(own(c,'t'),'camera',n+', t',i?undefined:0),at:place(a,n+', at')};q.look=l==='train'?'train':A&&(l===undefined||named(l)===A)?A.look?[...A.look]:'train':l===undefined?'train':place(l,n+', look');if(own(c,'from')==='train'&&(A||named(l)))bad.push(n+' rides with the train, so it cannot use a spot');q.fov=num(own(c,'fov'),15,75,n+', fov',50);if(own(c,'from')==='train')q.from='train';if(q.look==='train'&&!S.train)bad.push(n+' looks at the train, but there is no train');if(q.from&&!S.train)bad.push(n+' rides with the train, but there is no train');return q}).filter(Boolean).sort((a,b)=>a.t-b.t);
     S.camera=S.camera.filter((c,i,A)=>{if(i&&c.t-A[i-1].t<.05){notes.push(`Two camera points stood at ${c.t} seconds, one was left out`);return false}return true});
-    S.captions=list(own(o,'captions'),M.captions,'captions').map((c,i)=>{const n=`caption ${i+1}`,x=own(c,'text');if(typeof x!=='string'){bad.push(n+' needs a text');return null}const a=num(own(c,'from'),0,S.length,n+', from'),b=num(own(c,'to'),0,S.length,n+', to',Math.min(S.length,a+4));return{from:Math.min(a,b),to:Math.max(a,b),text:this.line1(x,M.words)}}).filter(c=>c&&c.text&&c.to-c.from>.05).sort((a,b)=>a.from-b.from);
-    S.whistle=list(own(o,'whistle'),M.whistles,'whistles').map((w,i)=>num(w,0,S.length,`whistle ${i+1}`)).sort((a,b)=>a-b);
+    S.captions=list(own(o,'captions'),M.captions,'captions').map((c,i)=>{const n=`caption ${i+1}`,x=own(c,'text');if(typeof x!=='string'){bad.push(n+' needs a text');return null}const a=time(own(c,'from'),'from',n+', from'),b=time(own(c,'to'),'to',n+', to',Math.min(S.length,a+4));return{from:Math.min(a,b),to:Math.max(a,b),text:this.line1(x,M.words)}}).filter(c=>c&&c.text&&c.to-c.from>.05).sort((a,b)=>a.from-b.from);
+    S.whistle=list(own(o,'whistle'),M.whistles,'whistles').map((w,i)=>time(w,'whistle',`whistle ${i+1}`)).sort((a,b)=>a-b);
     // things that should happen in the scene and that the ride cannot play yet: kept as plain words, for later
     const wi=list(own(o,'wishes'),M.wishes,'wishes').filter(w=>typeof w==='string').map(w=>this.line1(w,M.words)).filter(Boolean);if(wi.length)S.wishes=wi;
-    if(bad.length)throw Error('Please put this right: '+bad.slice(0,8).join('; ')+'.');return{scene:S,notes}},
-  write(S){const f=v=>JSON.stringify(v);return'{\n'+Object.entries(S).map(([k,v])=>Array.isArray(v)&&v.length&&typeof v[0]==='object'?`  ${f(k)}: [\n${v.map(c=>'    '+f(c)).join(',\n')}\n  ]`:`  ${f(k)}: ${f(v)}`).join(',\n')+'\n}'},
+    // a scene kept in this browser has its times worked out already, and beside them what they are tied to
+    if(more.kept)for(const c of list(own(o,'cues'),100,'cues')){const k=own(c,'k'),p=named(own(c,'spot'));if(p&&['camera','from','to','whistle'].includes(k))S.cues.push({k,t:num(own(c,'t'),0,S.length,'cue'),spot:p.name,plus:num(own(c,'plus'),-M.length,M.length,'cue',0)})}
+    delete this.q_;if(bad.length)throw Error('Please put this right: '+bad.slice(0,8).join('; ')+'.');return{scene:S,notes}},
+  write(S){const f=v=>JSON.stringify(v),near=(a,b)=>Math.abs(a-b)<.006,tm=(k,t)=>{const c=S.cues?.find(c=>c.k===k&&!c.off&&near(c.t,t));return c?{train:c.spot,...(c.plus?{plus:c.plus}:{})}:t},
+      O={...S,camera:S.camera.map(c=>({...c,t:tm('camera',c.t)})),captions:S.captions.map(c=>({...c,from:tm('from',c.from),to:tm('to',c.to)})),whistle:S.whistle.map(w=>tm('whistle',w))};delete O.cues;if(!S.spots?.length)delete O.spots;
+    return'{\n'+Object.entries(O).map(([k,v])=>Array.isArray(v)&&v.length&&typeof v[0]==='object'?`  ${f(k)}: [\n${v.map(c=>'    '+f(c)).join(',\n')}\n  ]`:`  ${f(k)}: ${f(v)}`).join(',\n')+'\n}'},
   // ---- movement. Where the front of the train is at every thirtieth of a second, from `pre` seconds before the scene to its end
   run(T,length,o={}){const pre=o.pre??6,H=30,n=Math.ceil((length+pre)*H)+2,s=new Float32Array(n),v=new Float32Array(n),D=T.direction==='back'?-1:1,top=T.mph/2.23694,up=o.electric?.8:.4,wait=T.wait||0,end=T.stop==null?null:T.stop==='station'?(o.halt||0)*D:T.stop,z=Math.round(pre*H);
     const slow=x=>end==null?1e9:Math.sqrt(Math.max(0,2*.45*(end-x)*D));let V=wait?0:Math.min(top,slow(T.start));
@@ -62,6 +87,10 @@ HOW A SCENE IS WRITTEN
 - camera: points in time order, each with t in seconds, at (where the camera is), look ("train", or a position to look at) and fov (vertical angle in degrees: 20 is a long lens, 50 is normal, 70 is wide). The camera moves smoothly from point to point, and stays still between two points with the same values. One point is enough for a fixed camera. There are no cuts inside a scene. "from": "train" makes at and look count from the front of the moving train instead of the station, so the camera rides along; then along is still forward along the track.
 - captions: from and to in seconds, and a text of at most ${this.MAX.words} characters. Leave the list empty unless I ask for words.
 - whistle: a list of times in seconds.
+- spots: places I marked and named, each with name, at (where the camera was) and look (what it was looking at). I may use the names when I tell you what I want. Always keep the whole list in your answer.
+  - A spot's name can stand in place of a position. "at": "Spot 1" puts the camera there. "look": "Spot 1" looks at that place; when at and look name the same spot, or look is left out, the camera sees what I saw there.
+  - A time (t, from, to, or an entry of whistle) can be the moment the front of the train comes past a spot: {"train": "Spot 1"}, or {"train": "Spot 1", "plus": 2} for 2 seconds after it, minus numbers for before. The train must really come past it: a train going forward has to start at a smaller along than the spot, and get there within the length.
+  - The train's start and stop can be a spot's name too. Only the along of the spot counts for the train.
 - wishes: optional, a list of short plain sentences. When I ask for something the ride cannot play yet, such as people doing something particular, write it here, one action per line, and tell me that it will not be seen for now.
 
 GOOD SCENES
@@ -72,7 +101,7 @@ GOOD SCENES
 
 EXAMPLE
 ${this.write({kind:'1923rail scene',v:1,title:'Evening train at Pacific Grove',place:{line:'monterey',station:'Pacific Grove'},date:'1923-07-14',time:'18:30',length:16,shape:'wide',train:{start:-150,mph:20,direction:'forward'},camera:[{t:0,at:[-20,12,3],look:'train',fov:45},{t:16,at:[-8,9,2],look:'train',fov:50}],captions:[{from:1,to:5,text:'Pacific Grove, July 1923'}],whistle:[2]})}
-${o.here?'\nTHE PLACE I AM AT NOW\n'+o.here+'\n':''}${now?'\nMY SCENE SO FAR (keep what I do not ask you to change)\n'+this.write(now)+'\n':''}
+${o.spots?'\nMY MARKED SPOTS\n'+o.spots+'\n':''}${o.here?'\nTHE PLACE I AM AT NOW\n'+o.here+'\n':''}${now?'\nMY SCENE SO FAR (keep what I do not ask you to change)\n'+this.write(now)+'\n':''}
 LINES AND STATIONS (line id: name: stations in forward order)
 ${[...by].filter(([l])=>!l.town||l===o.line).map(([l,A])=>`${l.id}: ${l.name}: ${A.join(', ')}`).join('\n')}
 ${town.length?`
