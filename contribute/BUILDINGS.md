@@ -6,13 +6,13 @@ For a famous building, somebody may already have made a 3D model. It can save ho
 
 ## Example: the San Francisco Ferry Building
 
-We tried this on the Ferry Building with [a model by mishukutti on Thingiverse](https://www.thingiverse.com/thing:513576) (CC BY). The rebuilt version works on a test copy and isn't in the ride yet.
+We tried this on the Ferry Building with [a model by mishukutti on Thingiverse](https://www.thingiverse.com/thing:513576) (CC BY). The rebuilt version has been in the ride since version 68, and the maker is credited in [CREDITS.md](../CREDITS.md).
 
 - **Triangles:** the model has 444,937. Our building had 11,536 before and has 14,244 now.
 - **Proportions:** a short script read the model file, scaled it to the building's known length of 201 m (660 feet), and listed the heights of the ledges and the widths of the tower and entrance.
 - **What the model showed:** our clock sat too high, and our entrance had three arches instead of five. The clock belongs about a third of the way up the tower, measured from the entrance roof. A photo of about 1926 agreed.
 - **What the photos overruled:** the belfry is open, with columns, but solid in the model. The clock's open iron ring, the paired columns and the small windows also came from photos. How far the entrance sticks out was judged by eye, so that is a guess.
-- **What only the ride showed:** our building stood 4 m too deep, because its height had been taken from the bed of the bay.
+- **What only the ride showed:** our building stood 4 m too deep, because its height had been taken from the bed of the bay. It now stands level with the plaza.
 
 ## The steps
 
@@ -35,6 +35,8 @@ Triangles: 444,937. Shows the building as of: today.
 Photos compared: [link], about 1926, from the land side; [link], 1897 to 1924, from the street.
 Differs from 1923: the belfry is open with columns in the photos, solid in the model.
 ```
+
+If the building had a public clock, note where its dials were, and whether it struck, chimed or had a siren in 1923, with the source. Clocks in the ride show the right time, but are heard only where a source says so (`src/clocks.js`).
 
 Don't put the model file in the repository. A link is enough.
 
