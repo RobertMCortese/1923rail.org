@@ -23,6 +23,7 @@ Both are copyrighted. Only facts were taken from them, retold in our own words. 
 | Trees, Santa Clara and Santa Cruz Counties | California Department of Fish and Wildlife, VegCAMP, [ds3116](https://filelib.wildlife.ca.gov/Public/BDB/GIS/BIOS/metadata/DS3116.html); map by Tukman Geospatial and Aerial Information Systems. Simplified and changed for this ride | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Trees, San Mateo County | California Department of Fish and Wildlife, VegCAMP, [ds3021](https://filelib.wildlife.ca.gov/Public/BDB/GIS/BIOS/metadata/DS3021.html); Golden Gate National Parks Conservancy, Tukman Geospatial and Aerial Information Systems. Simplified and changed for this ride | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Trees elsewhere | US Forest Service tree canopy cover; LANDFIRE 2025 vegetation type and height | US government work, public domain |
+| Shape of the San Francisco Ferry Building | [San Francisco Ferry Building](https://www.thingiverse.com/thing:513576) by mishukutti, on Thingiverse. Changed: built again from scratch as a much simpler model with its proportions, with details from period photographs | CC BY (Creative Commons Attribution) |
 
 OpenHistoricalMap marks a few objects with other licenses, such as old marsh outlines. Only its tracks and streets are used here. A search on the day of the license check found no track or street around the ride with a license other than public domain or CC0. OpenStreetMap data is not used.
 
@@ -58,7 +59,7 @@ Only facts were taken from these, retold in our own words. No text or pictures w
 
 | What | Source | License |
 | --- | --- | --- |
-| Trains, streetcars, farm animals, street life, some birds | [USC Optical Sound Effects Library](https://archive.org/details/sound-effect-libraries-red-gold-sunset-editorial): Gold Tapes, Red Library, Sunset Editorial | CC0 |
+| Trains, streetcars, farm animals, street life, some birds, the Ferry Building's siren and the tower clock bell, shortened | [USC Optical Sound Effects Library](https://archive.org/details/sound-effect-libraries-red-gold-sunset-editorial): Gold Tapes, Red Library, Sunset Editorial | CC0 |
 | Jays, ravens, thrush, killdeer, flicker, flycatcher, western gull, white-crowned sparrow | US National Park Service, [sound gallery](https://www.nps.gov/subjects/sound/gallery.htm) | Public domain |
 | Western meadowlark, dipper, robin, yellowthroat, savannah sparrow, vireo, coot, coyote, Canada geese, sandhill cranes | US National Park Service, [Yellowstone sound library](https://www.nps.gov/yell/photosmultimedia/soundlibrary.htm) | Public domain |
 | Red-winged blackbirds, Point Reyes Station | [radio aporee, archive.org](https://archive.org/details/aporee_22352_25938) | Public domain mark |
@@ -240,8 +241,10 @@ By Derek R. Whaley, published by Zayante Publishing.
 - **UCSF Library**: [Building Hospitals](https://history.library.ucsf.edu/building_hospitals.html)
 - **University of the Pacific**: [Mineral baths, Stockton](https://scholarlycommons.pacific.edu/postcards/1341)
 
-### Local history, churches and companies (64)
+### Local history, churches and companies (67)
 
+- **Bay Crossings**: [The Ferry Building clock mechanism](http://baycrossings.org/Archives/2000/07_August/the_ferry_building_clock_mechanism.htm)
+- **Bob Shomler**: [The San Jose post office clock tower](https://shomler.com/other/clocktower/clocktower1.htm)
 - **Burrito Justice**: [Dolores St Bridge](https://burritojustice.com/2014/01/22/dolores-st-bridge)
 - **Chevron Richmond**: [History of the Richmond refinery](https://richmond.chevron.com/about/history)
 - **City guide to Palo Alto, paloalto.org**: [Streetcars of Palo Alto](https://paloalto.org/history/streetcars/)
@@ -276,6 +279,7 @@ By Derek R. Whaley, published by Zayante Publishing.
 - **St. Francis of Assisi Parish, Sacramento**: [Parish history, chapter 4](https://stfrancisparish.com/history/chapter4)
 - **St. Paul's Church, San Francisco**: [St. Paul's history](https://stpaulsf.org/st-pauls-history)
 - **Star of the Sea parish**: [History of Star of the Sea Church](https://starparish.com/our-parish/history-of-star-of-the-sea-church/)
+- **Thingiverse**: [San Francisco Ferry Building, by mishukutti](https://www.thingiverse.com/thing:513576)
 - **Tormey family**: [Rodeo](https://www.tormeyclan.com/rodeo.htm)
 - **Walking Piedmont**: [Trolley Tracks and Turnarounds Piedmont S Key System Stroll](https://www.walkingpiedmont.com/post/trolley-tracks-and-turnarounds-piedmont-s-key-system-stroll)
 - **Waterfront Action, Oakland**: [Seventh Street sign](https://waterfrontaction.org/waterfrontaction/history/history_signs/c_seventh_street.pdf)

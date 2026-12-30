@@ -33,7 +33,7 @@ Object.assign(W0,{
   // Agnews State Hospital as rebuilt after 1906: two-storey wards in pale plaster under tile, laid out like a college, with a clock tower in the middle
   b_agnews(P){const{r,g}=P,hip=(w,d,x,y,z,h)=>this.ridge(r,w,h,d,x,y,z,tile,d*.45);const block=(x,z,w,d)=>{this.tower2(g,x,z,w,d,8.2,stucco,2);hip(w+2.4,d+2.4,x,8.6,z,3)};
     block(0,6,40,15);for(const e of[-1,1]){block(e*41,8,26,12);block(e*41,-18,26,12);block(e*14,-20,18,13)}g.box(7.4,19,7.4,0,9.5,13,stucco).box(8.4,.8,8.4,0,14,13,stucco.map(v=>v*.93)).box(8.4,.7,8.4,0,19,13,stucco.map(v=>v*.93));r.cone(6,4,0,19.3,13,tile,tile.map(v=>v*.85),4,.785);
-    for(const[a,b,s]of[[0,3.74,0],[0,-3.74,0],[3.74,0,1],[-3.74,0,1]]){g.cyl(1.35,1.35,.1,a,16.7,13+b,s?'x':'z',[.94,.92,.85],20);g.box(s?.14:.1,1,s?.1:.14,a*1.02,17.1,13+b*1.02,dark).box(s?.14:.7,.1,s?.7:.14,a*1.02,16.7,13+b*1.02,dark)}
+    for(const[a,b,s]of[[0,3.74,0],[0,-3.74,0],[3.74,0,1],[-3.74,0,1]]){g.cyl(1.35,1.35,.1,a,16.7,13+b,s?'x':'z',[.94,.92,.85],20).dial(1.35,a*1.014,16.7,13+b*1.014,Math.sign(a),Math.sign(b))}
     for(let i=0;i<9;i++)g.box(.8,3.4,.8,-16+i*4,1.7,17.6,stucco);g.box(34,.9,1,0,3.8,17.6,stucco);r.quad([[-18,5.4,13.6],[18,5.4,13.6],[18,4.2,18.6],[-18,4.2,18.6]],[[0,0],[8,0],[8,2],[0,2]],[0,1,.4],tile)},
   // Essanay's western studio, built in 1913 and pulled down in 1933: a long low building, a glass-roofed stage and a fence. Shut since 1916
   b_essanay(P){const{r,g,sign}=P,c=hex('#cfc6b0'),w=hex('#e6dfcd');this.tower2(g,0,9,70,10,5.2,c,2);for(let i=0;i<8;i++)g.box(.3,6,.3,-34+i*9.7,3,14.2,w);g.box(70.6,.9,.4,0,5.9,14.1,w);r.quad([[-35,5.5,14],[35,5.5,14],[35,6.2,4],[-35,6.2,4]],[[0,0],[14,0],[14,2],[0,2]],[0,1,0],[.42,.4,.37]);

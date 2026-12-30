@@ -48,12 +48,33 @@ W0.cityMarks=function(){cm.call(this);if(this.part.key==='Q1'||this.part.key==='
 Object.assign(W0,{
   // the Ferry Building of 1898: 660 feet of arches along the water, a clock tower of 245 feet, a footbridge over the roadway and three loops of track before it
   ferryHouse(){for(let a=-95;a<15;a+=9)for(let b=-110;b<=110;b+=9){const q=pm(a,b);this.noTree.push([q[0]-this.d.dx,q[1]-this.d.dz,8])}const c=hex('#cfcabc'),lo=hex('#b5b0a2'),[x,z]=pm(-122,0),d=this.d,y=3.35;this.fix(x,z,MA,24,101,12000,(g,h)=>{ // +z along the building, toward the northwest; -x... the front looks up Market Street
-    const f=-1;g.box(40,14,201,0,6.6,0,c).box(41,1,202,0,13.9,0,lo).box(12,4,190,0,16,0,lo).box(9,.8,192,0,18.2,0,lead);g.box(41.2,.8,202.2,0,7.4,0,lo);
-    for(let i=0;i<33;i++){const v=-97+i*6.06;if(Math.abs(v)<13)continue;for(const e of[-1,1]){g.box(.4,4.4,4.2,e*20.02,3,v,dark).cyl(2.1,2.1,.4,e*20.02,5.2,v,'x',dark,16).box(.4,3.6,3.4,e*20.02,10.4,v,dark).cyl(1.7,1.7,.4,e*20.02,12.0,v,'x',dark,14);g.box(.9,12,.9,e*20.3,7,v+3.03,c)}}
-    g.box(8,17,28,f*19,8.4,0,c).box(9,1.4,29,f*19,17.4,0,lo);for(const v of[-8,0,8]){g.box(.4,6,4.6,f*23.1,3.6,v,dark).cyl(2.3,2.3,.4,f*23.1,6.6,v,'x',dark,18).box(.4,4,3,f*23.1,12.6,v,dark)}for(const v of[-12,-4,4,12])g.cyl(.8,.7,8,f*23.6,12,v,'y',c,12);
-    g.box(9.8,30,9.8,f*9,30,0,c);for(const e of[-1,1])for(let i=0;i<4;i++)g.box(1.2,3,.3,f*9+e*2.4,22+i*5.4,4.95,dark).box(1.2,3,.3,f*9+e*2.4,22+i*5.4,-4.95,dark).box(.3,3,1.2,f*9+4.95,22+i*5.4,e*2.4,dark).box(.3,3,1.2,f*9-4.95,22+i*5.4,e*2.4,dark);
-    g.box(11,.8,11,f*9,45.2,0,lo).box(9.6,8,9.6,f*9,49.4,0,c);for(const[a,b]of[[0,1],[0,-1],[1,0],[-1,0]]){g.cyl(3.35,3.35,.3,f*9+a*4.85,49.5,b*4.85,a?'x':'z',[.95,.94,.88],24).cyl(3.6,3.6,.16,f*9+a*4.8,49.5,b*4.8,a?'x':'z',dark,24);g.box(a?.1:.24,2.1,a?.24:.1,f*9+a*5.05,50.4,b*5.05,dark).box(a?.1:1.6,.24,a?1.6:.1,f*9+a*5.05+(a?0:.6),49.5,b*5.05+(a?.6:0),dark)}
-    g.box(11,.8,11,f*9,53.8,0,lo);for(const a of[-1,1])for(const b of[-1,1])g.box(1.5,6.4,1.5,f*9+a*3.1,57.4,b*3.1,c).box(1.2,5,1.2,f*9+a*2.1,64.6,b*2.1,c);g.box(5,6.4,5,f*9,57.4,0,lo).box(8.6,.7,8.6,f*9,61,0,c).box(6.4,.6,6.4,f*9,67.4,0,c).cyl(1.9,1.9,4,f*9,69.6,0,'y',c,12);dome(g,f*9,71.6,0,2.1,2,lead,4);g.cyl(.08,.05,9,f*9,77.6,0,'y',hex('#ddd8cc'),6);
+    const f=-1;g.at(x-d.dx,2.6,z-d.dz,0,MA,0);g.box(40,6,201,0,-3.3,0,lo).box(11,4,43.6,-20.5,-2,0,lo);g.box(40,14,201,0,6.6,0,c).box(41,1,202,0,13.9,0,lo).box(12,4,190,0,16,0,lo).box(9,.8,192,0,18.2,0,lead);g.box(41.2,.8,202.2,0,7.4,0,lo);
+    for(let i=0;i<33;i++){const v=-97+i*6.06;for(const e of[-1,1]){if(e<0&&Math.abs(v)<24)continue;g.box(.4,4.4,4.2,e*20.02,3,v,dark).cyl(2.1,2.1,.4,e*20.02,5.2,v,'x',dark,16).box(.4,3.6,3.4,e*20.02,10.4,v,dark).cyl(1.7,1.7,.4,e*20.02,12.0,v,'x',dark,14);g.box(.9,12,.9,e*20.3,7,v+3.03,c)}}
+    // entrance and tower: proportions after the "San Francisco Ferry Building" model by mishukutti (thingiverse.com/thing:513576, CC BY), checked and detailed from photographs of 1897-1926
+    const F1=26,pz=21.8,gold=hex('#c9a24a'),pale=[.95,.94,.88];
+    g.box(F1-15,17,pz*2,-(15+F1)/2,8.5,0,c).box(F1-14.4,.7,pz*2+1.2,-(14.8+F1)/2,13.6,0,lo).box(F1-14.7,.5,pz*2+.6,-(14.9+F1)/2,17.2,0,lo);
+    const bay=(v,w,top)=>{const r=w/2;g.box(.3,top-r,w,-F1-.02,(top-r)/2,v,dark).cyl(r,r,.3,-F1-.02,top-r,v,'x',dark,18)};
+    for(const v of[-9.6,0,9.6]){bay(v,6.2,11.3);g.box(.5,.55,6.2,-F1-.05,5.3,v,lo)}
+    for(const v of[-17.6,17.6]){bay(v,3.9,6.8);for(const u of[-1.35,0,1.35])g.box(.3,2.3,.85,-F1-.02,10.2,v+u,dark);g.box(.5,.35,4.6,-F1-.05,8.6,v,lo)}
+    for(const e of[-1,1]){g.box(3.2,4.9,.3,-23,2.45,e*(pz+.02),dark).cyl(1.6,1.6,.3,-23,4.9,e*(pz+.02),'z',dark,14);for(const u of[-1.2,0,1.2])g.box(.75,2.3,.3,-23+u,10.2,e*(pz+.02),dark)}
+    for(const v of[-20.9,-14.4,-4.8,4.8,14.4,20.9]){g.box(1.1,2.6,2.1,-F1-.5,1.3,v,c).box(1.1,.7,2.1,-F1-.5,12.9,v,lo);for(const u of[-.5,.5])g.cyl(.42,.36,9.9,-F1-.55,7.6,v+u,'y',c,8)}
+    g.ring('siren',-13,48,0);const X=-13,four=fn=>{for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1]])fn((w,h,th,u,y,o,k)=>g.box(p?th:w,h,p?w:th,X+(p?p*o:u),y,p?u:q*o,k),p,q)};
+    g.box(9.8,31,9.8,X,32.5,0,c).box(10.3,.45,10.3,X,43.6,0,lo).box(11.6,.8,11.6,X,47.9,0,lo).box(10.5,.4,10.5,X,47.2,0,lo).box(10,1.3,10,X,48.9,0,c);
+    four((B,p,q)=>{for(const u of[-4.35,-1.5,1.5,4.35])B(1.05,24.5,.24,u,30.2,4.98,c);B(9.6,.9,.24,0,42.9,4.98,c); // the long sunk panels
+      for(const[u,y]of[[0,30.6],[-2.9,25.6],[2.9,25.6],[0,19.2]])B(.6,2.2,.16,u,y,4.95,dark);for(let i=0;i<6;i++)B(.85,1.5,.16,-3.6+i*1.44,45.5,4.95,dark);
+      // the dial: a white disc inside an open iron ring of hours, 22 feet across
+      const y0=38,P=(r,t,o)=>p?[X+p*o,y0+Math.cos(t)*r,Math.sin(t)*r]:[X+Math.sin(t)*r,y0+Math.cos(t)*r,q*o],N=[p,0,q],ring=(r0,r1,n,o,k)=>{for(let i=0;i<n;i++){const s=i/n*6.28319,e=(i+1)/n*6.28319;g.face([P(r0,s,o),P(r1,s,o),P(r1,e,o),P(r0,e,o)],k,N)}};
+      g.cyl(2.05,2.05,.3,X+p*5.2,y0,q*5.2,p?'x':'z',pale,20);ring(2.05,2.35,20,5.4,dark);ring(3.1,3.38,24,5.4,dark);
+      const bar=(s,r0,r1,w,o,k)=>{const c0=Math.cos(s),s0=Math.sin(s),Q=(r,d)=>{const h=c0*r-s0*d,l=s0*r+c0*d;return p?[X+p*o,y0+h,l]:[X+l,y0+h,q*o]};g.face([Q(r0,-w),Q(r1,-w),Q(r1,w),Q(r0,w)],k,N)};
+      for(let i=0;i<12;i++)bar(i/12*6.28319,2.35,3.1,.11,5.4,dark);g.dial(3.25,X+p*5.4,y0,q*5.4,p,q,{c:gold,bare:1});
+      // the belfry and the square stage above it, open between their columns
+      for(const u of[-2.4,-.8,.8,2.4])g.cyl(.3,.26,4.4,X+(p?p*4.2:u),51.7,p?u:q*4.2,'y',c,6);
+      for(const u of[-.75,.75])g.cyl(.22,.19,3.9,X+(p?p*2.55:u),62,p?u:q*2.55,'y',c,6)});
+    for(const p of[-1,1])for(const q of[-1,1]){g.box(1.5,4.6,1.5,X+p*4.05,51.8,q*4.05,c).box(1.1,4.1,1.1,X+p*2.4,62,q*2.4,c);for(const[e,y]of[[4.7,55.4],[3.9,58],[2.9,65.3]])g.blob(.38,1.1,X+p*e,y+.3,q*e,c,c)}
+    g.box(3.4,4.6,3.4,X,51.8,0,dark).box(9.6,.5,9.6,X,54.1,0,c).box(10.9,.6,10.9,X,54.7,0,lo).box(9.4,1.8,9.4,X,55.9,0,c).box(9.8,.3,9.8,X,56.8,0,lo).box(7.7,1.8,7.7,X,57.8,0,c).box(8.1,.3,8.1,X,58.7,0,lo).box(6.4,1.2,6.4,X,59.4,0,c);
+    g.box(1.9,4.1,1.9,X,62,0,dark).box(5.9,.4,5.9,X,64.2,0,c).box(7,.45,7,X,64.6,0,lo).box(5,.8,5,X,65.2,0,c);
+    for(let i=0;i<8;i++){const s=(i+.5)/8*6.28319;g.cyl(.2,.18,3.4,X+Math.cos(s)*1.75,67.2,Math.sin(s)*1.75,'y',c,5);if(i%2)g.cyl(.13,.12,1.7,X+Math.cos(s)*1,70.9,Math.sin(s)*1,'y',c,5)}
+    g.cyl(.95,.95,3.4,X,67.2,0,'y',dark,8).cyl(2.05,2.5,.6,X,69.2,0,'y',lo,14).cyl(1.5,1.5,.6,X,69.8,0,'y',c,12).cyl(.55,.55,1.7,X,70.9,0,'y',dark,6).cyl(1.25,1.6,.4,X,71.9,0,'y',lo,12);dome(g,X,72.1,0,1.25,1.7,lead,4);g.blob(.34,1.1,X,74.2,0,lead,lead).cyl(.09,.05,9,X,78.8,0,'y',hex('#ddd8cc'),6);
     // the footbridge, from the second floor to the foot of Market Street
     const ir=hex('#4a544e');g.box(38,.35,4.2,f*41,6.6,0,ir);for(const v of[-2,2]){g.box(38,.1,.1,f*41,7.9,v,ir).box(38,.6,.12,f*41,6.4,v,ir);for(let i=0;i<=19;i++)g.box(.08,1.2,.08,f*(22+i*2),7.3,v,ir)}for(const u of[27,40,53])for(const v of[-1.9,1.9])g.box(.4,6.6,.4,f*u,3.2,v,ir);for(const e of[-1,1])for(let i=0;i<20;i++)g.box(1.8,.14,.34,f*59.4,6.4-i*.33,e*(2.3+i*.34),ir)},{far:1});
     // three loops of track in the plaza
