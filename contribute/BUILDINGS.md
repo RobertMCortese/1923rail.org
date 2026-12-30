@@ -4,25 +4,33 @@ For a famous building, somebody may already have made a 3D model. It can save ho
 
 **Use this for a few buildings only**, the ones riders will recognize, such as a big depot, a ferry terminal or a courthouse. It takes a lot of Claude usage. Ordinary houses and shops need only the size, floors and looks in `landmarks.geojson`. If fifteen minutes of searching finds nothing that fits, stop and write that down.
 
-**First trial:** the San Francisco Ferry Building, compared with [this model on Thingiverse](https://www.thingiverse.com/thing:513576). The model has 444,937 triangles and no colors; the ride's own building had 11,536. The model and period photos showed that our clock sat too high and that our entrance had three arches where there should be five. The corrected building is still being worked on, so this page may change.
+## Example: the San Francisco Ferry Building
+
+We tried this on the Ferry Building with [a model by mishukutti on Thingiverse](https://www.thingiverse.com/thing:513576) (CC BY). The rebuilt version works on a test copy and isn't in the ride yet.
+
+- **Triangles:** the model has 444,937. Our building had 11,536 before and has 14,244 now.
+- **Proportions:** a short script read the model file, scaled it to the building's known length of 201 m (660 feet), and listed the heights of the ledges and the widths of the tower and entrance.
+- **What the model showed:** our clock sat too high, and our entrance had three arches instead of five. The clock belongs about a third of the way up the tower, measured from the entrance roof. A photo of about 1926 agreed.
+- **What the photos overruled:** the belfry is open, with columns, but solid in the model. The clock's open iron ring, the paired columns and the small windows also came from photos. How far the entrance sticks out was judged by eye, so that is a guess.
+- **What only the ride showed:** our building stood 4 m too deep, because its height had been taken from the bed of the bay.
 
 ## The steps
 
 1. **Search** the sites below for the building's name, its older names, and the city.
-2. **Check the license** on the model's own page, before downloading. Only **CC0, public domain and CC BY** fit. Then ask where the shape came from: a model captured from Google Earth, Apple Maps or a game isn't the uploader's to give away, whatever license they put on it. Signs of that are melted-looking walls and trees, with the whole neighborhood around the building. If in doubt, leave it.
-3. **Find photos from about 1923**, with a date and a link. Two from different sides are best. Library of Congress, Calisphere, Wikimedia Commons and local libraries are good places. A photo needn't be open to be looked at and linked, but don't copy it into the repository.
+2. **Check the license** on the model's own page, before downloading. A search listing can be wrong. Only **CC0, public domain and CC BY** fit. Then ask where the shape came from: a model captured from Google Earth, Apple Maps or a game isn't the uploader's to give away, whatever license they put on it. Signs of that are melted-looking walls and trees, with the whole neighborhood around the building. If in doubt, leave it.
+3. **Find photos from about 1923**, with a date and a link. One modern photo isn't enough. Two old ones from different sides are best. Library of Congress, Calisphere, Wikimedia Commons and local libraries are good places. A photo needn't be open to be looked at and linked, but don't copy it into the repository.
 4. **Compare.** Most models show the building as it is today. Check the height of towers and clocks, the number of windows and arches, the roof, the wings, the signs, and what was added or torn down since. **Where the model and the photos differ, the photos win.**
 5. **Write it down** in `notes.md`, as below. For most contributors the work ends here.
-6. **Build a low-poly version.** Take the proportions from the model, the changes from the photos, and the true length or width from a map. Make it from simple shapes, with colors instead of picture textures. Aim for about ten thousand triangles or fewer, even for a big landmark. This is code, so it isn't part of an area: ask in your claim issue first, and send it as a separate pull request.
+6. **Build a low-poly version.** Take the proportions from the model, the changes from the photos, and the true length or width from a map. Make it from simple shapes, with colors instead of picture textures. Don't copy the model's mesh: it is far too heavy, and often has a base plate or lettering. Stay under about 15,000 triangles, even for a big landmark. This is code, so it isn't part of an area: ask in your claim issue first, and send it as a separate pull request.
 7. **Look at it beside the photos**, from the same angle, and then in the ride: does it stand on the ground, neither sunk nor floating, and clear of the tracks?
-8. **Credit the maker** in `CREDITS.md` if the shape came from a CC BY model, also when you rebuilt it: title, maker, link, license, and what you changed.
+8. **Credit the maker** in `CREDITS.md` if the shape came from a CC BY model, also when you rebuilt it: title, maker, link, license, and what you changed. For example: "San Francisco Ferry Building" by mishukutti, thingiverse.com/thing:513576, CC BY. Rebuilt from scratch as a low-poly model using its proportions, with details from period photographs.
 
 ## What to write in notes.md
 
 Under "On record", for each building:
 
 ```
-Model for the Ferry Building: [title] by [maker], [link to the model's page], CC BY 4.0, seen 2026-12-30.
+Model for the Ferry Building: "San Francisco Ferry Building" by mishukutti, [link to its page], CC BY, seen 2026-12-30.
 Triangles: 444,937. Shows the building as of: today.
 Photos compared: [link], about 1926, from the land side; [link], 1897 to 1924, from the street.
 Differs from 1923: the belfry is open with columns in the photos, solid in the model.
@@ -32,7 +40,7 @@ Don't put the model file in the repository. A link is enough.
 
 ## Where to look
 
-Every model has its own license, except where the table says otherwise. Read it on the model's page each time.
+Every model has its own license, except where the table says otherwise. Read it on the model's page each time. Thingiverse and Printables block automatic downloads, so your person downloads the file in their own browser.
 
 | Site | Good for | License |
 |---|---|---|
