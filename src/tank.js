@@ -1,7 +1,7 @@
 // Railway water tank: a wooden tub on trestle legs, with a hinged spout that comes down to fill the tender.
 'use strict';
 class WaterTank{
-  constructor(w,q){this.w=w;this.q=q;const L=w.line,k=q.side;this.s=(q.name==='Los Gatos'&&!w.part.base?112:q.s+34)-18.6;this.t=0;this.full=0; // beside the tender hatch when the train stands at the platform
+  constructor(w,q){this.w=w;this.q=q;const L=w.line,k=q.side;this.s=q.s+(q.name==='Los Gatos'&&w.part===PARTS[0]?50:34)-18.6;this.t=0;this.full=0; // beside the tender hatch when the train stands at the platform
     const p=L.at(this.s),lat=6.7,b=L.off(this.s,k*lat),ry=Math.atan2(p.tx,p.tz)+(k>0?0:Math.PI),n=this.n=new BABYLON.TransformNode('tank',w.sc);n.position.set(b[0],p.y,b[2]);n.rotation.y=ry; // +x points away from the track
     const g=new Geo(),dk=hex('#5b3f29'),wd=hex('#83603f'),w2=hex('#765538'),iron=hex('#34393b'),con=hex('#a39c8c'),roof=hex('#5d5248'),r2=hex('#4d443c'),B=8,gy=Math.min(...[[-2,-2],[2,-2],[-2,2],[2,2]].map(o=>w.h(b[0]+o[0],b[2]+o[1])))-p.y;
     for(const x of[-1.5,0,1.5])for(const z of[-1.5,0,1.5]){g.box(.75,.55,.75,x,gy+.1,z,con);g.box(.3,B-.55-gy-.2,.3,x,(B-.55+gy+.2)/2,z,dk)}

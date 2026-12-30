@@ -18,6 +18,8 @@ Both are copyrighted. Only facts were taken from them, retold in our own words. 
 | --- | --- | --- |
 | Ground heights | US Geological Survey, 3D Elevation Program, with the 2020 laser survey of Santa Clara County | Public domain |
 | Old maps, and the streets, houses and shorelines traced from them | US Geological Survey topographic sheets, 1897 to 1953 | Public domain |
+| Depot, hotel and stores of Los Gatos | [Sanborn Fire Insurance Map of Los Gatos, June 1908](https://www.loc.gov/item/sanborn00659_006/), Sanborn Map Company; Library of Congress, Geography and Map Division | Public domain |
+| Forbes Mill in Los Gatos | [Measured drawings of the Forbes Mill Addition, 1979 (HABS CA-2062)](https://www.loc.gov/item/ca0932/), Historic American Buildings Survey, National Park Service; Library of Congress | No known restrictions |
 | Today's roads, rails, creeks, borders and place names, where the old ones follow them | US Geological Survey, The National Map; US Census Bureau | Public domain |
 | Track positions and some old streets | [OpenHistoricalMap](https://www.openhistoricalmap.org/copyright). Map data courtesy of the OpenHistoricalMap project, in the public domain unless otherwise noted | CC0 |
 | Trees, Santa Clara and Santa Cruz Counties | California Department of Fish and Wildlife, VegCAMP, [ds3116](https://filelib.wildlife.ca.gov/Public/BDB/GIS/BIOS/metadata/DS3116.html); map by Tukman Geospatial and Aerial Information Systems. Simplified and changed for this ride | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -102,7 +104,7 @@ Every source used for the ride, from the federal map data to the music records. 
 
 <!-- sources: written by landing/tools/sources.py, do not edit by hand -->
 
-### Government maps and land data (11)
+### Maps and land data (14)
 
 - **US Geological Survey (USGS), 3D Elevation Program**: ground heights every 1 meter (Santa Clara County, 2020), about every 10 meters (1/3 arc-second) and about every 30 meters (1 arc-second)
 - **US Geological Survey, National Hydrography Dataset**: creeks, rivers and lakes
@@ -114,6 +116,9 @@ Every source used for the ride, from the federal map data to the music records. 
 - **LANDFIRE**, a program of the US Forest Service and the US Department of the Interior: vegetation type and height, 2025
 - **California Department of Fish and Wildlife (CDFW), VegCAMP**: vegetation maps [ds3116](https://filelib.wildlife.ca.gov/Public/BDB/GIS/BIOS/metadata/DS3116.html) (Santa Clara and Santa Cruz Counties) and [ds3021](https://filelib.wildlife.ca.gov/Public/BDB/GIS/BIOS/metadata/DS3021.html) (San Mateo County), made with Tukman Geospatial, Aerial Information Systems and the Golden Gate National Parks Conservancy
 - **[OpenHistoricalMap](https://www.openhistoricalmap.org/)**: old tracks and some streets
+- **Library of Congress, Geography and Map Division, Sanborn fire insurance maps** (Sanborn Map Company): [Los Gatos, June 1908](https://www.loc.gov/item/sanborn00659_006/), for the places of the depot, Hotel Lyndon and the rows of stores
+- **US Department of Agriculture, National Agriculture Imagery Program (NAIP)**: aerial photo of Los Gatos, 2022, to check track and streets. It is not shown in the ride
+- **National Park Service, Historic American Buildings Survey (HABS)**, at the Library of Congress: [Forbes Mill Addition, CA-2062, 1979](https://www.loc.gov/item/ca0932/), for the shape of the mill's stone annex
 - **National Oceanic and Atmospheric Administration (NOAA), Monterey Bay National Marine Sanctuary**: [table of sea birds](https://montereybay.noaa.gov/sitechar/birtab1.html). NOAA maps and water depths are not used
 
 ### Old survey sheets, US Geological Survey (92)
@@ -202,7 +207,7 @@ By Derek R. Whaley, published by Zayante Publishing.
 - **Stanford Historical Society**: [Sandstone and Tile, volume 11](https://swap.stanford.edu/was/20140911222256mp_/http://histsoc.stanford.edu/pdfST/ST11no2_3.pdf)
 - **Washington Township Museum of Local History, Fremont**: [Irvington walk](https://museumoflocalhistory.org/wordpress2/wp-content/uploads/2022/09/Irvington-Urban-Hike-v2.pdf)
 
-### Cities, parks and public agencies (51)
+### Cities, parks and public agencies (52)
 
 - **Bridge Condition**: [Road bridge at Wrights](https://bridgecondition.com/bridge/california/ca-37c0584)
 - **California Office of Historic Preservation**: [Governor's Mansion, Sacramento](https://ohp.parks.ca.gov/ListedResources/Detail/823); [Shattuck Avenue context, Berkeley](https://ohp.parks.ca.gov/pages/1054/files/berkeley%20shattuck%20context%2005-28-2015.pdf); [Sutter's Fort](https://ohp.parks.ca.gov/ListedResources/Detail/525)
@@ -221,6 +226,7 @@ By Derek R. Whaley, published by Zayante Publishing.
 - **City of Sunnyvale**: [History of Sunnyvale](https://www.sunnyvale.ca.gov/home/showpublisheddocument/1564/637820850929330000)
 - **City of Watsonville**: [Historic context, 2007](https://www.watsonville.gov/DocumentCenter/View/3955/City-of-Watsonville-Historic-Context-Statement-2007)
 - **County of Santa Clara**: [South County history](https://stgenpln.blob.core.windows.net/document/HHP_South_County_Historic_Context.pdf)
+- **Library of Congress**: [Forbes Mill Addition, HABS CA-2062, 1979](https://www.loc.gov/item/ca0932/)
 - **National Park Service**: [Central Embarcadero Piers Historic District](https://www.nps.gov/places/central-embarcadero-piers-historic-district.htm); [Cliff House](https://home.nps.gov/goga/learn/historyculture/cliff-house.htm); [Hyde Street Pier](https://www.nps.gov/safr/learn/historyculture/hyde-street-pier.htm); [Legacy of the 1915 exposition](https://home.nps.gov/goga/learn/historyculture/ppie-legacy.htm); [Mountain Lake](https://www.nps.gov/prsf/planyourvisit/mountain-lake.htm); [Port of Embarkation](https://www.nps.gov/goga/historyculture/port-of-embarkation.htm); [Presidio Birds](https://www.nps.gov/prsf/learn/nature/presidio-birds.htm); [Public Health Service District](https://www.nps.gov/places/000/public-health-service-district.htm); [San Jose S Downtown Historic District](https://www.nps.gov/places/san-jose-s-downtown-historic-district.htm); [Santa Clara Depot](https://www.nps.gov/places/santa-clara-depot.htm); [Southside Park](https://www.nps.gov/places/southside-park.htm); [Vestiges of Ocean Beach](https://home.nps.gov/goga/learn/historyculture/vestiges-ocean-beach.htm)
 - **National Register of Historic Places, National Park Service**: [Bank of Italy and Hotel Wisnom, San Mateo](https://npgallery.nps.gov/GetAsset/9b62db00-58b9-40bd-8cfc-316c6a23d80c); [Grand Canyon Park, Richmond](https://npgallery.nps.gov/GetAsset/6a6df1e3-797b-486c-8dcc-10cd4df63771); [Hay warehouses, Hollister](https://npgallery.nps.gov/GetAsset/787c9d01-79f0-46fc-a1e3-405075803bc8); [Market Street theatre district, San Francisco](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/86000729_text); [Music Concourse, Golden Gate Park](https://npgallery.nps.gov/pdfhost/docs/NRHP/Text/04001137.pdf); [South San Francisco Hillside Sign](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/96000761_text); [Woodhills, Cupertino](https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78000773_text)
 - **San Francisco Planning**: [Chinese American history](https://sfplanning.org/sites/default/files/documents/preserv/ChineseAmericanHCS/ChineseAmericanHCS-draft.pdf); [Mission Dolores history](https://archives.sfplanning.org/documents/5290-Mission%20Dolores%20Neighborhood%20Context.pdf); [Parkside history](https://archives.sfplanning.org/documents/4976-parkside-statement%20march%202008.pdf); [Van Ness Auto Row](https://sfplanning.org/sites/default/files/documents/preserv/DPRforms/Van%20Ness%20Auto%20Row%20Context%20revised%20June%202010.pdf)

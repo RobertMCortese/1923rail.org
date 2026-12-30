@@ -6,7 +6,7 @@
 const STEP=v=>Math.round(v*512)/1024; // half of v, on a whole step of the graphics card's numbers
 const DIALS=[[-.33,3.2,.135,240,40,'STEAM'],[.33,3.2,.135,160,20,'AIR'],[0,3.12,.105,160,40,'BRAKE']],DIAL=(v,m)=>-2.3+4.6*clamp(v/m,0,1);
 class Train{
-  constructor(world){this.w=world;this.sc=world.sc;this.v=0;this.throttle=0;this.brake=0;this.s=112;this.wheel=0;
+  constructor(world){this.w=world;this.sc=world.sc;this.v=0;this.throttle=0;this.brake=0;this.s=world.part===PARTS[0]?world.depots[0].s+50:112;this.wheel=0;
     const blk=hex('#26292b'),mat=world.mat('train',{specularColor:new BABYLON.Color3(.25,.25,.25),specularPower:50});this.mat=mat;
     this.cars=[];
     const add=(g,len,d)=>{const m=g.mesh('car',this.sc,mat);m.alwaysSelectAsActiveMesh=true;const c={m,len,d};this.cars.push(c);return c};

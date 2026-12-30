@@ -3,25 +3,25 @@
 'use strict';
 const PARTS=[
 { // Los Gatos to Laurel
-  base:0,swap:15600,line:'line.json',height:'height.png',plants:'plants.png',far:'far.png',size:[3266934,270629,261751],
+  base:-300,swap:15600,line:'line.json',height:'height.png',plants:'plants.png',far:'far.png',size:[3266934,270629,261751],
   veg:[500,1150],farGrid:[340,440],tunnels:['the summit tunnel','the Laurel tunnel'],
   clear:{'Los Gatos':560,Eva:60,Aldercroft:90,'Call of the Wild':50},small:['Aldercroft','Eva','Call of the Wild'],pass:['Aldercroft','Eva','Call of the Wild'],tanks:['Los Gatos','Wrights'],
   // s0-s1 along the track, side (+1 west), near and far edge, use, animals
   fields:[
-    {s:[2590,3060],k:1,l:[13,84],use:'pasture',beasts:[['cow',9],['calf',3]]},     // Lexington flat
-    {s:[3700,4050],k:1,l:[14,78],use:'orchard'},                                   // below the farm on the 1919 map
-    {s:[4140,4345],k:1,l:[14,74],use:'pasture',beasts:[['horse',6]]},               // Alma, Tevis horses
-    {s:[5120,5350],k:1,l:[13,72],use:'pasture',beasts:[['sheep',17]]},
-    {s:[6090,6310],k:1,l:[9,62],use:'glade',beasts:[['deer',4],['buck',1]]},
-    {s:[6430,6510],k:1,l:[9,58],use:'glade',beasts:[['deer',2]]},
-    {s:[7530,7610],k:1,l:[9,58],use:'glade',beasts:[['deer',3]]},
-    {s:[8720,8840],k:1,l:[13,70],use:'orchard'},
-    {s:[9320,9440],k:1,l:[12,60],use:'pasture',beasts:[['cow',4]]},                // Eva
-    {s:[9530,9620],k:-1,l:[10,58],use:'glade',beasts:[['deer',3],['buck',1]]},
-    {s:[10820,11090],k:-1,l:[42,125],use:'vines'},                                 // Wrights, north side cleared for vines
-    {s:[10880,11080],k:1,l:[38,120],use:'orchard'},
+    {s:[2890,3360],k:1,l:[13,84],use:'pasture',beasts:[['cow',9],['calf',3]]},     // Lexington flat
+    {s:[4000,4350],k:1,l:[14,78],use:'orchard'},                                   // below the farm on the 1919 map
+    {s:[4440,4645],k:1,l:[14,74],use:'pasture',beasts:[['horse',6]]},               // Alma, Tevis horses
+    {s:[5420,5650],k:1,l:[13,72],use:'pasture',beasts:[['sheep',17]]},
+    {s:[6390,6610],k:1,l:[9,62],use:'glade',beasts:[['deer',4],['buck',1]]},
+    {s:[6730,6810],k:1,l:[9,58],use:'glade',beasts:[['deer',2]]},
+    {s:[7830,7910],k:1,l:[9,58],use:'glade',beasts:[['deer',3]]},
+    {s:[9020,9140],k:1,l:[13,70],use:'orchard'},
+    {s:[9620,9740],k:1,l:[12,60],use:'pasture',beasts:[['cow',4]]},                // Eva
+    {s:[9830,9920],k:-1,l:[10,58],use:'glade',beasts:[['deer',3],['buck',1]]},
+    {s:[11120,11390],k:-1,l:[42,125],use:'vines'},                                 // Wrights, north side cleared for vines
+    {s:[11180,11380],k:1,l:[38,120],use:'orchard'},
     {box:[1395,1760,11690,11985],use:'vines'},{box:[1430,1550,12040,12190],use:'citrus'}], // the Novitiate's hillside
-  crews:[[5700,7300],[10150,10760],[13480,13800],[13950,14260]],
+  crews:[[6000,7600],[10450,11060],[13780,14100],[14250,14560]],
   // how much of today's height a tree had about 1920, and the share felled: Lexington was cut over by about 1870, Alma by the 1880s,
   // Laurel from 1900 to 1914; the hillside over Wrights still had tall timber
   age(x,z){const n=noise(x/170+3,z/170+9),lau=clamp((2850+n*260-z)/240,0,1)*clamp((x-1200)/500,0,1);if(lau>.5)return n>.86?[.9,.1]:[.36+n*.2,.7];const wri=clamp((5600-z)/900,0,1);if(wri>.5)return[1.12,0];return z>8800?[.66,.03]:[.74+n*.14,.08]},
