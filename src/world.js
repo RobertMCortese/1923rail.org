@@ -54,7 +54,7 @@ class Geo{
     this.face([[x-a,y,z-b],[x-a,y,z+b],r[1],r[0]],c,[-1,1,0]);this.face([[x+a,y,z-b],[x+a,y,z+b],r[1],r[0]],c,[1,1,0]);
     this.face([[x-a,y,z-b],[x+a,y,z-b],r[0]],c,[0,.5,-1]);this.face([[x-a,y,z+b],[x+a,y,z+b],r[1]],c,[0,.5,1]);return this}
   mesh(name,scene,mat){if(this.one?._gen===SL.now()&&this.one.geometry?.getVertexBuffer('position')?.getData()&&this.oneN===this.i.length)return twin(this.one,name,scene,mat);const m=new BABYLON.Mesh(name,scene),d=new BABYLON.VertexData();
-    const P=this.p.slice();unstick(P,this.n,this.c,this.i,this.t);d.positions=new Float32Array(P);d.normals=new Float32Array(this.n);d.colors=new Float32Array(this.c);d.indices=new Uint32Array(this.i);if(this.t)d.uvs=new Float32Array(this.t);d.applyToMesh(m);
+    const P=this.p.slice(),T=this.t?.slice();unstick(P,this.n,this.c,this.i,T);d.positions=new Float32Array(P);d.normals=new Float32Array(this.n);d.colors=new Float32Array(this.c);d.indices=new Uint32Array(this.i);if(T)d.uvs=new Float32Array(T);d.applyToMesh(m);
     m.material=mat;m.isPickable=false;m.hasVertexAlpha=false;this.one=m;this.oneN=this.i.length;return m}
 }
 

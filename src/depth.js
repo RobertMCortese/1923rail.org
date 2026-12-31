@@ -42,6 +42,14 @@ function unstick(P,N,C,I,T){
     const X=Math.abs(x),Y=Math.abs(y),Z=Math.abs(z),ax=X>=Y&&X>=Z?0:Y>=Z?1:2,g=ax?0:1,h=ax===2?1:2;let u0=1e9,u1=-1e9,w0=1e9,w1=-1e9,A=0;
     for(let i=0;i<v.length;i++){const p=v[i],r=v[(i+1)%v.length],u=P[p+g],w=P[p+h];if(u<u0)u0=u;if(u>u1)u1=u;if(w<w0)w0=w;if(w>w1)w1=w;A+=u*P[r+h]-P[r+g]*w}
     F.push({v,x,y,z,ax:ax*2+((ax?ax===1?y:z:x)<0?1:0),g,h,u0,u1,w0,w1,A:Math.round(Math.log(Math.abs(A)+1e-6)*500),up:0,o:F.length})}
+  // floors of one house set one above the other, each wall taller than its floor: the upper one is cut off where the lower one ends, so that nothing overlaps (a centimetre is not enough far away)
+  if(T){const K=new Map();for(const f of F)if(f.v.length===4&&f.ax!==2&&f.ax!==3&&Math.abs(f.y)<.01){const p=f.v[0],d=P[p]*f.x+P[p+2]*f.z,k=f.ax+'|'+Math.round((f.ax<2?f.w0:f.u0)*20)+'|'+Math.round(d*20);let q=K.get(k);if(!q)K.set(k,q=[]);q.push(f)}
+    const Y=f=>f.ax<2?[f.u0,f.u1]:[f.w0,f.w1],X=f=>f.ax<2?[f.w0,f.w1]:[f.u0,f.u1];
+    for(const q of K.values()){if(q.length<2)continue;q.sort((a,b)=>Y(a)[0]-Y(b)[0]);for(let i=1;i<q.length;i++){const lo=q[i-1],f=q[i],[a0,a1]=X(lo),[b0,b1]=X(f),top=Y(lo)[1],[y0,y1]=Y(f),r=lo.v[0],s=f.v[0];
+      if(Math.abs(a0-b0)>.03||Math.abs(a1-b1)>.03||top<=y0+.005||top>=y1-.3||y0<Y(lo)[0]+.3||lo.x*f.x+lo.z*f.z<.9999||Math.abs((P[r]-P[s])*f.x+(P[r+2]-P[s+2])*f.z)>.02)continue;
+      const B=f.v.filter(p=>P[p+1]<y0+.01),U=f.v.filter(p=>P[p+1]>y1-.01);if(B.length!==2||U.length!==2)continue;const t=(top-y0)/(y1-y0);
+      for(const p of B){const u=U.find(e=>Math.hypot(P[e]-P[p],P[e+2]-P[p+2])<.03);if(!u)continue;const m=p/3*2,n=u/3*2;T[m]+=(T[n]-T[m])*t;T[m+1]+=(T[n+1]-T[m+1])*t;P[p+1]=top}
+      if(f.ax<2)f.u0=top;else f.w0=top;UNSTICK.cut=(UNSTICK.cut||0)+1}}}
   // walls painted alike and set one above the other: the lower one goes in front, or the footing of the upper one shows halfway up the house
   const low=f=>f.ax<2?f.u0:f.ax>3?f.w0:0;F.sort((a,b)=>b.A-a.A||(T?a.ax-b.ax||Math.round((low(b)-low(a))*100):0)||a.o-b.o);
   // apart along one of a's or b's edges, seen flat

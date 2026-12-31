@@ -5,7 +5,7 @@ class Skin extends Geo{ // a Geo whose faces also carry picture coordinates
   constructor(){super();this.t=[]}
   quad(P,uv,n,c=[1,1,1]){const k=P.map((p,i)=>{this.t.push(...uv[i]);return this.vert(p,n,c)});for(let i=2;i<k.length;i++)this.i.push(k[0],k[i-1],k[i]);return this}
   // one wall showing a painted cell; (x,z) is the wall's middle, a its facing (0 = +z); gable adds a point on top
-  wall(q,x,z,a,w=q.w,gable=0,c,top){const n=[Math.sin(a),0,Math.cos(a)],r=[-n[2],0,n[0]],y0=q.y0,y1=top??(gable?q.eave:q.y0+q.h),P=(u,y)=>[x+r[0]*u,y,z+r[2]*u],T=(u,y)=>[(q.x+q.w/2+u)*q.S/q.W,(q.top+(q.y0+q.h-y))*q.S/q.H],f=[[-w/2,y0],[w/2,y0],[w/2,y1],...(gable?[[0,y1+gable]]:[]),[-w/2,y1]];
+  wall(q,x,z,a,w=q.w,gable=0,c,top){const n=[Math.sin(a),0,Math.cos(a)],r=[-n[2],0,n[0]],y0=q.y0,y1=top??(gable?q.eave:q.y0+q.h),k=Math.min(1,q.w/w),P=(u,y)=>[x+r[0]*u,y,z+r[2]*u],T=(u,y)=>[(q.x+q.w/2+u*k)*q.S/q.W,(q.top+(q.y0+q.h-y))*q.S/q.H],f=[[-w/2,y0],[w/2,y0],[w/2,y1],...(gable?[[0,y1+gable]]:[]),[-w/2,y1]];
     return this.quad(f.map(e=>P(...e)),f.map(e=>T(...e)),n,c)}
   // a pitched roof with thickness; ridge along z
   pitch(w,h,d,x,y,z,c,hip=0,m=2.4){const a=w/2,b=d/2,sl=Math.hypot(a,h);
