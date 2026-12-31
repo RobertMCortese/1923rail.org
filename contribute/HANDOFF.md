@@ -93,6 +93,8 @@ Look for points of interest from around 1923 along the whole line, roughly one e
 
 Give the size and floors when a map or nomination shows them. **No building may stand on a track**, unless trains really pass under or through it, such as an underground entrance or Grand Central Terminal in New York. Usually a building on the rails means that the building or the track is in the wrong place.
 
+**Buildings may touch, but not overlap.** Two surfaces in the same place flicker in the ride. Check each footprint against its neighbors and the streets on the old map. If two overlap, one of them is misplaced or too big: measure again, or say in `notes.md` why they really shared a wall.
+
 For a few buildings that riders will recognize, a ready-made 3D model or measured drawings can show the shape. [BUILDINGS.md](BUILDINGS.md) says where to look, which licenses fit, and what to write down.
 
 What grew and lived there helps too: crops, orchards, woods that had been logged, birds. Put it in `notes.md` under "On record", with the source.
