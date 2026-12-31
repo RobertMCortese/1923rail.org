@@ -226,7 +226,7 @@ class Book{
     const chap=el('select',{id:'bchap','aria-label':'Go to a chapter'});chap.onchange=()=>{const v=chap.value;chap.value='';chap.blur();if(v)this.go(this.doc.find([+v,0]))};
     this.tools=el('div',{id:'bbar',role:'group','aria-label':'Book',hidden:true},B('bprev','‹',()=>this.step(-1),'Page back'),el('span',{id:'bpage'}),B('bnext','›',()=>this.step(1),'Next page'),slide,chap,B('bless','A−',()=>this.letters(-1),'Smaller letters'),B('bmore','A+',()=>this.letters(1),'Larger letters'),B('blow_','Look up',()=>this.lower()),B('bother','Books',()=>this.picker(true),'Choose another book'),B('bclose','Put away',()=>this.hide()));
     this.chip=el('button',{id:'bstand',className:'gold',hidden:true,onclick:()=>this.visit()});document.body.append(this.chip,this.box,this.tools,el('div',{id:'btext','aria-live':'polite'}));this.list();
-    const b=this.btn=B('rbook','Read a book',()=>{st.small?.roll();this.toggle();st.engine.getRenderingCanvas().focus()});$('tunes').after(b);
+    const b=this.btn=B('rbook','Read a book',()=>{st.small?.roll();this.toggle();st.engine.getRenderingCanvas().focus()});$('mextra').prepend(b);
     this.box.addEventListener('keydown',e=>{if(e.key==='Escape')this.picker(false);e.stopPropagation()});
     // keys while a book is open: they turn pages before they do anything else
     addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)||!st.run)return;const k=e.key;if(k.toLowerCase()==='i'&&!e.repeat){this.toggle();return}if(!this.up||!this.fits()||!this.near||!this.box.hidden)return;
