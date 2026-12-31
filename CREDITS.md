@@ -1,6 +1,6 @@
 # Credits and sources
 
-1923 Rail is made by Robert Cortese with the help of Claude, Anthropic's AI. It stands on the work of the people, archives and agencies on this page. Being named here does not mean that they made, checked or endorse the ride.
+1923 Rail is made by 1923rail.org with the help of Claude, Anthropic's AI. It stands on the work of the people, archives and agencies on this page. Being named here does not mean that they made, checked or endorse the ride.
 
 Licenses checked on December 29, 2026. Everything taken from elsewhere may be used on a site that accepts donations or shows ads, as long as the credits below stay.
 
@@ -11,6 +11,12 @@ Licenses checked on December 29, 2026. Everything taken from elsewhere may be us
 **[Society for the Preservation of Carter Railroad Resources (SPCRR)](https://www.spcrr.org), Fremont.** Its newsletters are a source for the history in this ride.
 
 Both are copyrighted. Only facts were taken from them, retold in our own words. None of their pictures, maps or drawings are in the ride.
+
+## People who set us right
+
+These people told us that something in the ride did not match the old railroad. We checked it against old maps and photographs, and fixed it. Names appear only with their owner's permission.
+
+**A reader on Facebook, December 2026.** Wrights: the station stood on the other side of the tracks, by the creek.
 
 ## Land, track and trees
 
@@ -68,7 +74,7 @@ Only facts were taken from these, retold in our own words. No text or pictures w
 | Spotted towhee | [Thomas Evdokimoff, radio aporee](https://archive.org/details/aporee_68339_79129) | Public domain mark |
 | House sparrows | [TonyW, radio aporee](https://archive.org/details/aporee_27778_32011) | Public domain mark |
 | Mourning dove, `site/snd/dove.mp3`, shortened | [davidells](https://archive.org/details/20110428195929MourningDoveHalfSong) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| "All aboard!" | Robert Cortese | All rights reserved |
+| "All aboard!" | 1923rail.org | All rights reserved |
 | Station calls | Made with [Qwen3-TTS CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) and its built-in speaker "Ryan". No real person's voice was copied for this ride | Calls: all rights reserved. Model: Apache 2.0 |
 
 ## Music
@@ -95,7 +101,7 @@ Book texts: [Project Gutenberg](https://www.gutenberg.org/). The 12 books are ol
 
 ## Using the ride's own work
 
-The code is under [AGPL-3.0](LICENSE). The landscapes, maps and texts made for the ride are under [CC BY 4.0](LICENSE-CONTENT.md): please credit "Robert Cortese / 1923rail.org". The voices are not under either license.
+The code is under [AGPL-3.0](LICENSE). The landscapes, maps and texts made for the ride are under [CC BY 4.0](LICENSE-CONTENT.md): please credit "1923rail.org". The voices are not under either license.
 
 Did we miss you, or get something wrong? Please [open an issue on GitHub](https://github.com/RobertMCortese/1923rail.org/issues/new/choose).
 
@@ -349,7 +355,7 @@ Many of these open from the green ? markers in the ride.
 - **US National Park Service, [Yellowstone sound library](https://www.nps.gov/yell/photosmultimedia/soundlibrary.htm)**: western meadowlark, dipper, American robin, common yellowthroat, savannah sparrow, warbling vireo, American coot, coyote, [Canada geese](https://archive.org/details/nps-yell-sounds-canadagoose), [sandhill cranes](https://archive.org/details/nps-yell-sounds-sandhillcrane)
 - **radio aporee**, on the Internet Archive: [red-winged blackbirds, Point Reyes Station](https://archive.org/details/aporee_22352_25938); [spotted towhee, Thomas Evdokimoff](https://archive.org/details/aporee_68339_79129); [house sparrows, TonyW](https://archive.org/details/aporee_27778_32011)
 - **davidells**, on the Internet Archive: [mourning dove](https://archive.org/details/20110428195929MourningDoveHalfSong)
-- **Robert Cortese**: "All aboard!"
+- **1923rail.org**: "All aboard!"
 - **[Qwen3-TTS CustomVoice](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice)**: the computer voice of the station calls
 
 ### Music records (15)

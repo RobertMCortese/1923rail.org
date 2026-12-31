@@ -362,7 +362,8 @@ class World{
       if(o.porch){const c2=hex('#8f8579');r.quad([[-w/2,3.5,d/2+.05],[w/2,3.5,d/2+.05],[w/2,2.9,d/2+2.6],[-w/2,2.9,d/2+2.6]],[[0,0],[w/2.4,0],[w/2.4,1.1],[0,1.1]],[0,.97,.24],c2);for(let i=0;i<5;i++)g.box(.14,2.9,.14,-w/2+.1+i*(w-.2)/4,1.45,d/2+2.45,W);g.box(w,.16,2.7,0,.05,d/2+1.35,hex('#9b8a70'))}
       if(o.balcony){g.box(4.4,.14,1.5,0,3.7,d/2+.75,W);for(const x of[-2.1,0,2.1])g.box(.12,.95,.12,x,4.2,d/2+1.42,W).box(.14,3.7,.14,x===0?9e3:x,1.85,d/2+1.42,W);g.box(4.4,.08,.08,0,4.7,d/2+1.42,W);for(let x=-2;x<2.1;x+=.2)g.box(.05,.8,.05,x,4.2,d/2+1.42,W)}return 1};
     beside('Alma',34,-1,17,'al',11,14,5.2,{porch:1})||beside('Alma',52,1,20,'al',11,14,5.2,{porch:1});
-    beside('Wrights',36,1,19,'wh',13,7.5,7.6,{balcony:1});beside('Wrights',56,1,20,'ws',11,13,4.6,{porch:1});
+    // Wrights: hotel and store across the creek by the tunnel, with an open yard to the track (photographs of 1905 and about 1910)
+    beside('Wrights',148,-1,21,'wh',13,7.5,7.6,{balcony:1});beside('Wrights',129,-1,20,'ws',11,13,4.6,{porch:1});{const q=this.depots.find(e=>e.name==='Wrights');if(q)for(const u of[120,134,148])for(const v of[8,17]){const o=L.off(q.s+u,-v);this.noTree.push([o[0],o[2],9])}}
     beside('Laurel',-30,1,17,'ls',9,12,6.2,{gable:3.2,t:[.62,.48,.36]})||beside('Laurel',-30,-1,17,'ls',9,12,6.2,{gable:3.2,t:[.62,.48,.36]});
     const B=[];for(const c of S)this.blot(B,c[0],c[1],c[2]*.8);this.shadeInst(B);
     const m1=f.home().mesh('landwalls',this.sc,this.front),m2=r.home().mesh('landroofs',this.sc,this.shingle),m3=g.home().mesh('landtrim',this.sc,this.wood);for(const m of[m1,m2,m3])m.freezeWorldMatrix()}
@@ -526,7 +527,8 @@ SL.fn(World.prototype.landmarks,function*(used,ox=0,oz=0){ // named buildings, p
       if(o.porch){const c2=hex('#8f8579');r.quad([[-w/2,3.5,d/2+.05],[w/2,3.5,d/2+.05],[w/2,2.9,d/2+2.6],[-w/2,2.9,d/2+2.6]],[[0,0],[w/2.4,0],[w/2.4,1.1],[0,1.1]],[0,.97,.24],c2);for(let i=0;i<5;i++)g.box(.14,2.9,.14,-w/2+.1+i*(w-.2)/4,1.45,d/2+2.45,W);g.box(w,.16,2.7,0,.05,d/2+1.35,hex('#9b8a70'))}
       if(o.balcony){g.box(4.4,.14,1.5,0,3.7,d/2+.75,W);for(const x of[-2.1,0,2.1])g.box(.12,.95,.12,x,4.2,d/2+1.42,W).box(.14,3.7,.14,x===0?9e3:x,1.85,d/2+1.42,W);g.box(4.4,.08,.08,0,4.7,d/2+1.42,W);for(let x=-2;x<2.1;x+=.2)g.box(.05,.8,.05,x,4.2,d/2+1.42,W)}return 1};
     beside('Alma',34,-1,17,'al',11,14,5.2,{porch:1})||beside('Alma',52,1,20,'al',11,14,5.2,{porch:1});
-    beside('Wrights',36,1,19,'wh',13,7.5,7.6,{balcony:1});beside('Wrights',56,1,20,'ws',11,13,4.6,{porch:1});
+    // Wrights: hotel and store across the creek by the tunnel, with an open yard to the track (photographs of 1905 and about 1910)
+    beside('Wrights',148,-1,21,'wh',13,7.5,7.6,{balcony:1});beside('Wrights',129,-1,20,'ws',11,13,4.6,{porch:1});{const q=this.depots.find(e=>e.name==='Wrights');if(q)for(const u of[120,134,148]){if(SL.due())yield;for(const v of[8,17]){if(SL.due())yield;{const o=L.off(q.s+u,-v);this.noTree.push([o[0],o[2],9])}}}}
     beside('Laurel',-30,1,17,'ls',9,12,6.2,{gable:3.2,t:[.62,.48,.36]})||beside('Laurel',-30,-1,17,'ls',9,12,6.2,{gable:3.2,t:[.62,.48,.36]});
     const B=[];for(const c of S){if(SL.due())yield;this.blot(B,c[0],c[1],c[2]*.8);}if(SL.due())yield;this.shadeInst(B);
     const m1=f.home().mesh('landwalls',this.sc,this.front),m2=r.home().mesh('landroofs',this.sc,this.shingle),m3=g.home().mesh('landtrim',this.sc,this.wood);for(const m of[m1,m2,m3]){if(SL.due())yield;m.freezeWorldMatrix()}});
