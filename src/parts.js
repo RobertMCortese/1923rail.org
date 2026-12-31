@@ -64,8 +64,8 @@ PARTS.push(
 // counted from 200000, so that every place on every railway still has one number.
 // streets: where the car runs down the middle of one
 PARTS.push(
- inland({key:'C1',electric:1,wet:0,double:[25,1875],streets:[[0,5520],[9700,10190]],crops:{prune:.5,apricot:.22,cherry:.12,pear:.06,hay:.08,row:.02},beast:['horse','cow']}),
- inland({key:'C2',electric:1,wet:.1,streets:[[1400,1890],[10600,12315]],crops:{prune:.5,apricot:.24,cherry:.08,pear:.04,hay:.1,vines:.04},beast:['horse','cow']}),
+ inland({key:'C1',electric:1,wet:0,double:[25,1875],streets:[[0,5520],[9700,10330]],crops:{prune:.5,apricot:.22,cherry:.12,pear:.06,hay:.08,row:.02},beast:['horse','cow']}),
+ inland({key:'C2',electric:1,wet:.1,streets:[[1400,2030],[10600,12315]],crops:{prune:.5,apricot:.24,cherry:.08,pear:.04,hay:.1,vines:.04},beast:['horse','cow']}),
  // the line to Saratoga and Los Gatos, metres from 300000: down San Carlos Street and Stevens Creek Road on two tracks, then one track beside the road
  inland({key:'S1',electric:1,wet:0,streets:[[0,5250]],double:[0,8560],crops:{prune:.46,apricot:.24,cherry:.16,pear:.06,hay:.06,row:.02},beast:['horse','cow']}),
  inland({key:'S2',electric:1,wet:.1,streets:[[9700,10240]],double:[0,560],crops:{prune:.6,apricot:.22,cherry:.08,hay:.06,vines:.04},beast:['horse','cow']}),

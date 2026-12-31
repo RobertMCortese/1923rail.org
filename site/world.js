@@ -259,7 +259,7 @@ class World{
   // does a road run along here, close beside the car line?
   byRoad(s){const k=s/40|0,M=this.byR??=[];if(M[k]===undefined){let n=0;for(let i=-2;i<=2;i++)for(const l of[-11,-7,7,11]){const o=this.line.off(k*40+20+i*18,l);if(this.s2(this.rd,o[0],o[2])<4){n++;break}}M[k]=n>2}return M[k]}
   inStreet(s,p=0){const Q=this.part.streets;if(Q){for(const q of Q)if(s>q[0]-p&&s<q[1]+p)return true;return false}const q=this.part.street;return !!q&&s>q[0]-p&&s<q[1]+p}
-  wlat(s){if(this.part.electric)return this.inStreet(s,20)?-12.6:this.twin(s)?-6.7:-3.1;if(this.inStreet(s,20))return-13;return this.depots.some(q=>Math.abs(q.s-s)<62&&q.side<0)?this.twin(s)?9.4:5.6:-5.6} // which side the poles stand on
+  wlat(s){if(this.part.electric)return this.inStreet(s,20)?-12.6:this.twin(s)?-6.7:-3.1;if(this.inStreet(s,20))return-13;if(this.depots.some(q=>q.name==='San Jose'&&Math.abs(q.s-s)<64))return 11*(this.depots.find(q=>q.name==='San Jose').side<0?1:-1);return this.depots.some(q=>Math.abs(q.s-s)<62&&q.side<0)?this.twin(s)?9.4:5.6:-5.6} // which side the poles stand on
   inst(m,M,C){m.thinInstanceSetBuffer('matrix',new Float32Array(M),16,true);if(C)m.thinInstanceSetBuffer('color',new Float32Array(C),4,true);m.thinInstanceRefreshBoundingInfo(false);m.hasVertexAlpha=false}
   tunnel(){this.tubes=this.tuns.map(t=>this.bore(Math.max(0,t[0]),Math.min(this.line.len-.1,t[1])))}
   bore(a,b){const L=this.line,g=new Geo(),wood=hex('#5a4633'),rock=hex('#4b443c');
@@ -292,7 +292,7 @@ class World{
       if(!small)for(const e of[-1,1]){const u=q.s+e*34,t=L.at(u),A=[[2.05,-.8],[2.05,.12],[5.4,.12],[5.4,-.8]].map(([a,b])=>{const v=L.off(u,k*a);return[v[0],t.y+b,v[2]]});g.face(A,brn,[t.tx*e,0,t.tz*e])}
       g.at(p.x,p.y,p.z,0,ry,0);const X=k*9;
       const f=new Skin(),r=new Skin(),Q=this.skin.cells;f.m=r.m=g.m;const sd=k*Math.PI/2,rc=hex('#7a6552');
-      if(small&&BARE.has(q.name)){}else if(q.name==='Call of the Wild'){const lg=hex('#7a573a'),l2=hex('#8d6a49');for(let i=0;i<9;i++){g.cyl(.125,.125,l,X-k*3.5,.12+i*.235,0,'z',i%2?lg:l2,8);if(i<4)g.cyl(.12,.12,l,X-k*.5,.12+i*.235,0,'z',i%2?lg:l2,8);for(const e of[-1,1])g.cyl(.12,.12,3.3,X-k*2,.24+i*.235,e*(l/2-.15),'x',i%2?l2:lg,8)}for(const e of[-1,1])g.cyl(.13,.13,2.1,X-k*.5,1.05,e*(l/2-.15),'y',lg,8);r.pitch(4.4,1.2,l+1.4,X-k*2,1.88,0,rc)}
+      if(small&&BARE.has(q.name)||q.name==='San Jose'){}else if(q.name==='Call of the Wild'){const lg=hex('#7a573a'),l2=hex('#8d6a49');for(let i=0;i<9;i++){g.cyl(.125,.125,l,X-k*3.5,.12+i*.235,0,'z',i%2?lg:l2,8);if(i<4)g.cyl(.12,.12,l,X-k*.5,.12+i*.235,0,'z',i%2?lg:l2,8);for(const e of[-1,1])g.cyl(.12,.12,3.3,X-k*2,.24+i*.235,e*(l/2-.15),'x',i%2?l2:lg,8)}for(const e of[-1,1])g.cyl(.13,.13,2.1,X-k*.5,1.05,e*(l/2-.15),'y',lg,8);r.pitch(4.4,1.2,l+1.4,X-k*2,1.88,0,rc)}
       else if(small){f.wall(Q.ev,X-k*3.5,0,-sd).wall(Q.ev,X-k*.5,0,sd);for(const e of[-1,1])f.wall(Q.ev,X-k*2,e*l/2,e>0?0:Math.PI,3);r.pitch(4.4,1.2,l+1.4,X-k*2,1.88,0,rc)}
       else{const F=Q['dl'+l];f.wall(F,X-k*3,0,-sd).wall(F,X+k*3,0,sd);for(const e of[-1,1])f.wall(Q.de,X,e*l/2,e>0?0:Math.PI,6,2.34);
         f.wall(Q.db,X-k*3.9,0,-sd,3.2,0,undefined,2.84);for(const e of[-1,1])f.wall(Q.de2,X-k*3.05,e*1.6,e>0?0:Math.PI,1.7,0,undefined,2.84);
@@ -456,7 +456,7 @@ SL.fn(World.prototype.towns,function*(){const L=this.line,R=rng(12),yel=hex('#d8
       if(!small)for(const e of[-1,1]){if(SL.due())yield;{const u=q.s+e*34,t=L.at(u),A=[[2.05,-.8],[2.05,.12],[5.4,.12],[5.4,-.8]].map(([a,b])=>{const v=L.off(u,k*a);return[v[0],t.y+b,v[2]]});g.face(A,brn,[t.tx*e,0,t.tz*e])}}
       g.at(p.x,p.y,p.z,0,ry,0);const X=k*9;
       const f=new Skin(),r=new Skin(),Q=this.skin.cells;f.m=r.m=g.m;const sd=k*Math.PI/2,rc=hex('#7a6552');
-      if(small&&BARE.has(q.name)){}else if(q.name==='Call of the Wild'){const lg=hex('#7a573a'),l2=hex('#8d6a49');for(let i=0;i<9;i++){if(SL.due())yield;{g.cyl(.125,.125,l,X-k*3.5,.12+i*.235,0,'z',i%2?lg:l2,8);if(i<4)g.cyl(.12,.12,l,X-k*.5,.12+i*.235,0,'z',i%2?lg:l2,8);for(const e of[-1,1]){if(SL.due())yield;g.cyl(.12,.12,3.3,X-k*2,.24+i*.235,e*(l/2-.15),'x',i%2?l2:lg,8)}}}for(const e of[-1,1]){if(SL.due())yield;g.cyl(.13,.13,2.1,X-k*.5,1.05,e*(l/2-.15),'y',lg,8);}r.pitch(4.4,1.2,l+1.4,X-k*2,1.88,0,rc)}
+      if(small&&BARE.has(q.name)||q.name==='San Jose'){}else if(q.name==='Call of the Wild'){const lg=hex('#7a573a'),l2=hex('#8d6a49');for(let i=0;i<9;i++){if(SL.due())yield;{g.cyl(.125,.125,l,X-k*3.5,.12+i*.235,0,'z',i%2?lg:l2,8);if(i<4)g.cyl(.12,.12,l,X-k*.5,.12+i*.235,0,'z',i%2?lg:l2,8);for(const e of[-1,1]){if(SL.due())yield;g.cyl(.12,.12,3.3,X-k*2,.24+i*.235,e*(l/2-.15),'x',i%2?l2:lg,8)}}}for(const e of[-1,1]){if(SL.due())yield;g.cyl(.13,.13,2.1,X-k*.5,1.05,e*(l/2-.15),'y',lg,8);}r.pitch(4.4,1.2,l+1.4,X-k*2,1.88,0,rc)}
       else if(small){f.wall(Q.ev,X-k*3.5,0,-sd).wall(Q.ev,X-k*.5,0,sd);for(const e of[-1,1]){if(SL.due())yield;f.wall(Q.ev,X-k*2,e*l/2,e>0?0:Math.PI,3);}r.pitch(4.4,1.2,l+1.4,X-k*2,1.88,0,rc)}
       else{const F=Q['dl'+l];f.wall(F,X-k*3,0,-sd).wall(F,X+k*3,0,sd);for(const e of[-1,1]){if(SL.due())yield;f.wall(Q.de,X,e*l/2,e>0?0:Math.PI,6,2.34);}
         f.wall(Q.db,X-k*3.9,0,-sd,3.2,0,undefined,2.84);for(const e of[-1,1]){if(SL.due())yield;f.wall(Q.de2,X-k*3.05,e*1.6,e>0?0:Math.PI,1.7,0,undefined,2.84);}

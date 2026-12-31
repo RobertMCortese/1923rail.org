@@ -2,14 +2,14 @@
 // What stood at each place comes from the sources in notes_fremont.md. Sizes, colours and exact spots are estimates unless the notes say otherwise.
 'use strict';
 Object.assign(CORES,{
-'F1':[['@',4930,27340,230],['Agnew',40,-60,60],['@',1960,35830,95]],
+'F1':[['@',4930,27340,230],['Agnew',40,-60,60]],
 'F2':[['@',-3930,47040,130],['@',-7560,54300,140]],
 'N1':[['@',-3930,47040,130],['@',-960,50190,150],['@',1330,52170,170]]});
 Object.assign(SIZES,{agnews:()=>[112,64,{reach:160,slope:3}],essanay:()=>[74,34,{reach:200}],sugarmill:()=>[120,58,{reach:160,slope:3.4}],saltworks:()=>[90,40,{reach:220,slope:4}],patterson:()=>[26,24,{reach:200}],inter:()=>[8,8,{reach:110,track:7}],carshop:o=>[o.w,o.d,{reach:o.reach||90,slope:3}]});
 {const NW=[['carshop','@',-3640,46900,{w:74,d:26}],['carshop','@',-3420,46740,{w:88,d:28,n:'STOVE FOUNDRY',st:1}],['hotel','@',-3990,47100,{n:'HOTEL',w:22,f:2}],['church','@',-3960,46760,{n:1}],['freight','Newark',-90,28,{w:30}],['ware','Newark',110,-28,{n:'LUMBER & FEED',w:26}],['school','@',-4180,47010,{n:'NEWARK SCHOOL',f:2}],['saltworks','@',-3060,44540]];
 Object.assign(SITES,{
 'F1':[...SITES['M1'].filter(q=>q[0]!=='hotel'&&(q[1]==='Santa Clara'||q[0]!=='round'&&q[1]==='@')),['agnews','@',3957,31954],['hotel','Agnew',-60,-40,{n:'HOTEL',w:18}],['ware','Agnew',70,28,{n:'GENERAL STORE',w:14}],['ranch','Agnew',1700,90],['ranch','Agnew',-1500,-90],['packing','Agnew',160,30,{n:'PEARS',w:30}],
-  ['cannery','@',2140,35784,{n:'BAYSIDE CANNING CO.',w:54}],['works','@',1765,35830,{n:'WADE WAREHOUSE',w:30,d:16,f:1}],['ware','@',1862,35712,{n:'GENERAL STORE',w:14}],['hotel','@',1720,35690,{n:'HOTEL',w:20,f:2}],['church','@',2080,35560,{small:1}],['school','@',2170,35590,{n:'ALVISO SCHOOL'}]],
+  ['church','@',2080,35560,{small:1}]],
 'F2':[['ranch','Albrae',120,90],['ware','Mowry',70,28,{n:'HAY',w:22}],['ranch','Mowry',900,90],...NW,['patterson','@',-4654,50071],['ware','Arden',70,26,{n:'BEANS & POTATOES',w:26}],['ranch','Arden',900,-100],['ranch','Hall',160,-100],['ranch','Hall',-900,110],['ware','Hall',-60,26,{n:'HAY & GRAIN',w:22}],
   ['sugarmill','@',-6890,54790],['hotel','@',-7590,54330,{n:'HOTEL',w:20}],['church','@',-7640,54230,{small:1}],['school','@',-7380,54280,{n:'ALVARADO SCHOOL',f:2}],['ware','Alvarado',-80,28,{n:'WAREHOUSE',w:34}],['beets','Alvarado',150,30]],
 'N1':[...NW,['ranch','Mattos',200,90],['church','@',-1103,50030,{n:1}],['bank','@',-1010,50230],['school','@',-560,49840,{n:'WASHINGTON UNION HIGH SCHOOL',f:2}],['packing','Centerville',120,30,{n:'APRICOTS',w:36}],['ware','Centerville',-70,28,{n:'HAY & GRAIN',w:26}],['ranch','Centerville',1800,-100],['ranch','Centerville',2700,110],
