@@ -249,11 +249,19 @@ async function boot(){
   let ptr=0,look=0;try{ptr=[0,1,2].indexOf(+localStorage.getItem('ride-pointer'));if(ptr<0)ptr=0;look=localStorage.getItem('ride-scroll')==='look'?1:0}catch(e){}
   {const b=$('rptr'),c=$('rscr'),fine=matchMedia('(any-pointer:fine)').matches,show=()=>{$('vptr').textContent=['Always shown','Hidden while dragging','Hidden over the view'][ptr];c.setAttribute('aria-pressed',!!look)},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};b.hidden=c.hidden=!fine;b.onclick=()=>{ptr=(ptr+1)%3;keep('ride-pointer',ptr);cv.style.cursor=ptr>1?'none':'';show()};c.onclick=()=>{look=look?0:1;keep('ride-scroll',look?'look':'zoom');show()};show()}
   let tap=null;
-  cv.onpointerdown=e=>{tap=P.size?null:[e.clientX,e.clientY];P.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)};
+  // first person mouse: a click on the view takes hold of the mouse, which then turns the view without a button, until Esc
+  let grab=0;try{grab=localStorage.getItem('ride-grab')==='1'?1:0}catch(e){}
+  const held_=()=>document.pointerLockElement===cv,letGo=()=>{if(held_())document.exitPointerLock()},middle=()=>{const r=cv.getBoundingClientRect();return st.marks.hit(r.left+r.width/2,r.top+r.height/2,cam)},
+    take=()=>{if(!grab||held_()||st.book?.up||st.reel?.on||st.vr?.on)return;try{cv.requestPointerLock()?.catch?.(()=>{})}catch(e){}}; // refused for a second after Esc: the next click takes it
+  {const b=$('rgrab'),show=()=>b.setAttribute('aria-pressed',!!grab);b.hidden=!cv.requestPointerLock||!matchMedia('(any-pointer:fine)').matches;b.onclick=()=>{grab=grab?0:1;try{localStorage.setItem('ride-grab',grab)}catch(e){}show();if(grab)st.small.tip('Now click the view. Esc gives the mouse back.')};show();
+    let t=0;document.addEventListener('mousemove',e=>{if(!held_())return;if(st.book?.up||st.reel?.on)return letGo();turnBy(clamp(e.movementX,-200,200),clamp(e.movementY,-200,200),mouse,.0025);const n=performance.now();if(n-t>120){t=n;$('aim').classList.toggle('hit',!!middle())}});
+    document.addEventListener('pointerlockchange',()=>{const o=held_();$('aim').hidden=!o;$('aim').classList.remove('hit');P.clear();tap=null;pinch=0;if(o)st.small.tip('Move the mouse to look around. Esc lets go.')});
+    addEventListener('keydown',e=>{if(/^[iy]$/i.test(e.key))letGo()},true)}
+  cv.onpointerdown=e=>{if(held_()){if(!e.button&&st.run&&!st.busy){const m=middle();if(m){letGo();st.marks.open(m)}}return}tap=P.size?null:[e.clientX,e.clientY];P.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)};
   cv.onpointermove=e=>{const a=P.get(e.pointerId);if(!a)return;const dx=e.clientX-a[0],dy=e.clientY-a[1];P.set(e.pointerId,[e.clientX,e.clientY]);
     if(P.size===2){const[u,v]=[...P.values()],r=Math.hypot(u[0]-v[0],u[1]-v[1]);if(pinch)zoom(pinch/r);pinch=r;return}
     if(e.pointerType==='mouse'&&ptr&&Math.hypot(e.clientX-(tap?.[0]??1e9),e.clientY-(tap?.[1]??1e9))>3)cv.style.cursor='none';turnBy(dx,dy,e.pointerType==='mouse'?mouse:0,.0042)};
-  cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);if(e.pointerType==='mouse'&&ptr)cv.style.cursor=ptr>1?'none':'';pinch=0;if(tap&&e.type==='pointerup'&&st.run&&!st.busy&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])<8){const m=st.marks.hit(e.clientX,e.clientY,cam);if(m)st.marks.open(m)}tap=null};
+  cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);if(e.pointerType==='mouse'&&ptr)cv.style.cursor=ptr>1?'none':'';pinch=0;if(tap&&e.type==='pointerup'&&st.run&&!st.busy&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])<8){const m=st.marks.hit(e.clientX,e.clientY,cam);if(m)st.marks.open(m);else if(e.pointerType==='mouse'&&!e.button)take()}tap=null};
   cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons&&st.run&&!st.busy){const n=performance.now();if(n-(st.mh||0)<90)return;st.mh=n;cv.style.cursor=st.marks.hit(e.clientX,e.clientY,cam)?'pointer':ptr>1?'none':''}});
   const zoom=f=>{if(st.view==='bird')st.dist=clamp(st.dist*f,14,900);else cam.fov=clamp(cam.fov*f,.35,1.25)};
   // a pinch on a trackpad arrives as scrolling with Ctrl held, in small steps; Safari has events of its own for it

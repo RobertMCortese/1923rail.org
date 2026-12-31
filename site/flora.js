@@ -66,8 +66,9 @@ function paintLeaves(scene){ // one sheet of foliage pictures: 4 x 4 of the plan
   const twigs=(l0,l1,s0,n=4)=>{const fork=(X,Y,a,len,w,k)=>{let px=X,py=Y;for(let i=0;i<5;i++){a+=(R()-.5)*.3;const nx=px+Math.cos(a)*len/5,ny=py+Math.sin(a)*len/5;x.strokeStyle=col(26+R()*8,s0+R()*6,l0+(l1-l0)*R());x.lineWidth=w*(1-i*.09);x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();px=nx;py=ny;if(k&&(i===1||i===3))fork(px,py,a+(i===1?-1:1)*(.45+R()*.4),len*(.48+R()*.2),Math.max(4.6,w*.68),k-1)}};x.lineCap='round';const o=R()*6.28;for(let i=0;i<n;i++)fork(256,256,o+i/n*6.283+(R()-.5)*.6,195+R()*40,9.5,2)};
   const flowers=(n,r,pal)=>{for(let i=0;i<n;i++){const a=R()*6.283,q=Math.sqrt(R())*215,X=256+Math.cos(a)*q,Y=256+Math.sin(a)*q,s=r*(.75+R()*.5),o=R()*6.28;x.fillStyle=pal[R()*pal.length|0];for(let k=0;k<5;k++){x.beginPath();x.ellipse(X+Math.cos(o+k*1.257)*s*.62,Y+Math.sin(o+k*1.257)*s*.62,s*.55,s*.45,o+k*1.257,0,7);x.fill()}x.fillStyle=col(345,45,62);x.beginPath();x.arc(X,Y,s*.2,0,7);x.fill()}};
   const fruits=(n,r,f)=>{for(let i=0;i<n;i++){const a=R()*6.283,q=Math.sqrt(R())*195,X=256+Math.cos(a)*q,Y=256+Math.sin(a)*q,s=r*(.85+R()*.3);x.fillStyle=f();x.beginPath();x.arc(X,Y,s,0,7);x.fill();x.fillStyle='rgba(255,240,225,.3)';x.beginPath();x.arc(X-s*.3,Y-s*.35,s*.35,0,7);x.fill()}};
-  at(0,()=>spray(128,34,13,31,false));at(1,()=>spray(98,32,14,33,true));
-  at(2,()=>clump('oval',620,20,30,86,26,13,33));                       // coast live oak
+  const pic=(n,f)=>{const p=paintLeaves.pics?.[n];if(p)x.drawImage(p,0,0,CELL,CELL);else f()}; // oak and redwood: pictures of real leaves; painted ones if a picture didn't come
+  at(0,()=>pic('redwood',()=>spray(128,34,13,31,false)));at(1,()=>spray(98,32,14,33,true));
+  at(2,()=>pic('oak',()=>clump('oval',620,20,30,86,26,13,33)));                       // coast live oak
   at(3,()=>clump('lance',560,19,54,84,30,15,36));                      // bay laurel
   at(4,()=>clump('oval',300,31,58,88,29,19,42));                       // madrone
   at(5,()=>clump('lance',480,27,54,94,18,17,37));                      // tanoak
@@ -90,6 +91,8 @@ function paintLeaves(scene){ // one sheet of foliage pictures: 4 x 4 of the plan
   t.dispose();
   const raw=BABYLON.RawTexture.CreateRGBATexture(new Uint8Array(d.buffer),CW,CH,scene,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);raw.hasAlpha=true;raw.anisotropicFilteringLevel=4;raw.wrapU=raw.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;return raw}
 
+// fetched once, before the sheet is painted; after 8 seconds the ride goes on without them
+paintLeaves.load=()=>paintLeaves.loading??=Promise.all(['oak','redwood'].map(n=>{const i=new Image();i.src=n+'_leaf.webp';return Promise.race([i.decode().then(()=>[n,i]),new Promise(r=>setTimeout(r,8000))]).catch(()=>null)})).then(q=>{paintLeaves.pics=Object.fromEntries(q.filter(Boolean))});
 paintLeaves.make=sc=>World.leaves??=paintLeaves(sc);
 
 class Tree{ // builds one tree: textured trunk pieces and leaf cards
@@ -173,6 +176,7 @@ class Flora{
   wide(x,z){ // the federal vegetation maps, one value to 240 m, in the blue of wide.png (tools/net/veg_fed.py)
     const B=World.wide,o=this.w.at0;if(!B||!o)return null;const i=Math.round((x+o[0]+50000)/240),j=Math.round((z+o[1]+72000)/240);if(i<0||j<0||i>=B.W||j>=B.H)return null;const v=B.d[(j*B.W+i)*4+2],t=(v>>4)-1;return t<0?null:[t,[1,1.5,28,26,14,12,12,12,14,12,14,8][t],(v&15)/15,1]}
   async models(){
+    await SL.wait(paintLeaves.load());
     this.tex=paintLeaves.make(this.sc);const mat=this.mat=this.w.mat('foliage',{diffuseTexture:this.tex});mat.transparencyMode=1;mat.useAlphaFromDiffuseTexture=true;mat.alphaCutOff=.4;const plain=mat.clone('plainLeaves');new Leaves(mat,{d:this.w.tiles.dapple});
     this.kinds=[];for(const n of NAMES)for(const v of n==='shrub'?[0]:[0,1]){const t=TREES[n](NAMES.indexOf(n)*10+v+3),m=t.mesh(n+v,this.sc,mat);m.setEnabled(false);m.alwaysSelectAsActiveMesh=true;const cf=n==='redwood'||n==='fir',l=[m];for(const[k,r]of n==='shrub'?[[.6,0],[.3,0]]:[[.42,cf?.1:.09],[.16,cf?.1:.17]]){const e=t.simpler(k,r,cf).mesh(n+v+'-'+k,this.sc,mat);e.setEnabled(false);e.alwaysSelectAsActiveMesh=true;l.push(e)}this.kinds.push({name:n,m,l,h:t.top,w:t.wide*2})}
     this.first=NAMES.map(n=>this.kinds.findIndex(k=>k.name===n));
