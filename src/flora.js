@@ -225,6 +225,8 @@ class Flora{
         if(thin<1&&hash(x*7|0,z*7|0)>thin)continue;
         const slim=tall2&&old>1?Math.min(old,1.75):1,rec=[x,y,z,s/slim,v,(.84+R()*.32),(.93+R()*.14)*slim,R()<.5?1:0,R()*6.28,SHADY[t]?1:0];tally[nm]=(tally[nm]||0)+1;count++;C.ind.push(rec);if(D>keepOut)continue;
         const nk=(x/50|0)*1000+(z/50|0);let N=near.get(nk);if(!N)near.set(nk,N=[]);N.push(rec)}}
+    // trees with a name, and other giants set where they stood: place, height and width at the foot in metres
+    for(const[x,z,H,w]of W.named||[]){const C=cell(x,z),v=this.first[0],s=w/1.9,y=W.h(x,z)-.25;if(!C.ind)continue;const rec=[x,y,z,s,v,.95,H/this.kinds[v].h/s,0,(x*7+z*3)%6.28,1];count++;C.ind.push(rec);const nk=(x/50|0)*1000+(z/50|0);let N=near.get(nk);if(!N)near.set(nk,N=[]);N.push(rec)}
     // big trees left standing by the line, whose limbs meet over the train
     if(!W.part.loop)for(let u=90;u<L.len-60;u+=6){if(noise(u/85,6)<.47||R()<.3||W.inT(u,25)||W.inBridge(u,8))continue;const sd=W.wlat(u)>0||W.wlat(u-60)>0||W.wlat(u+60)>0?-1:1,la=sd*(5.9+R()*1.7),p=L.off(u,la),x=p[0],z=p[2],g=MIX[this.type(x,z)[0]].filter(q=>/oak|bay|maple|tanoak|madrone|black/.test(q[0]));
       if(!g.length||F.at(x,z)||W.town(x,z)<.9||W.atDepot(x,z)||isHouse(x,z)||W.s2(W.cd,x,z)<5||W.s2(W.rd,x,z)<1.6||Math.abs(W.h(x,z)-p[1])>3.5)continue;{const w=this.wireAt(u);if(w&&Math.abs(w[0]-la)<3.2)continue}let q=R()*g.reduce((a,b)=>a+b[1],0),nm=g[0][0];for(const[a,b]of g){if((q-=b)<=0){nm=a;break}}
