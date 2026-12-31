@@ -1,0 +1,9 @@
+/* the correction form (fix.html) */
+.fixgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(32px,5vw,76px);align-items:start}.ask.fix{margin:0;padding:clamp(20px,2.6vw,34px)}
+.fix .f{margin:0 0 24px;padding:0;border:0;max-width:none}.fix label i{font-weight:500;font-size:16px;color:var(--soft);margin-left:.3em}.fix .h{display:block;font-size:16px;line-height:1.4;color:var(--soft);margin:-2px 0 8px}
+.fix textarea{font:inherit;display:block;width:100%;padding:10px 12px;border:1.5px solid #7d8a6f;border-radius:5px;background:#fff;color:var(--ink);resize:vertical}
+.fix legend{font-weight:700;padding:0;margin-bottom:6px}.fix .r{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;margin:0;cursor:pointer}.fix .r input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--green)}.fix #namebox{margin:8px 0 0}
+.fix .e{display:block;color:#a01912;font-weight:700;font-size:16px;margin:0}.fix .e:not(:empty){margin-top:6px}.fix [aria-invalid=true]{border-color:#a01912;border-width:2px}
+.fix [hidden],.fix[hidden]{display:none}.trap{position:absolute;left:-9999px}.fix h2{margin-bottom:.4em}
+.next{list-style:none;padding:0;margin:22px 0 26px}.next li{padding:16px 0;border-top:1px solid var(--line)}.next p{margin:.3em 0 0}
+@media(max-width:820px){.fixgrid{grid-template-columns:minmax(0,1fr)}}
