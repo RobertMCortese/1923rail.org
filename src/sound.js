@@ -49,11 +49,17 @@ class Sound{
     this.echo=c.createGain();this.echo.gain.value=.5;const cv=c.createConvolver();cv.buffer=e;this.echo.connect(cv);cv.connect(this.out);
     // everything the train makes comes from where the train is
     this.train=c.createGain();this.tpan=c.createStereoPanner?c.createStereoPanner():c.createGain();this.tlow=c.createBiquadFilter();this.tlow.type='lowpass';this.tlow.frequency.value=16000;this.train.connect(this.tlow);this.tlow.connect(this.tpan);this.tpan.connect(this.out);this.tsend=c.createGain();this.tsend.gain.value=.12;this.tlow.connect(this.tsend);this.tsend.connect(this.echo);
-    this.rumble=this.loop(140,'lowpass');this.wind=this.loop(520,'bandpass');this.hiss=this.loop(3800,'highpass');this.phase=0;this.joint=0;this.load()}
+    // a tunnel's own echo: close walls, so it starts at once, is short and loses its high notes first. Joined up at the first tunnel, so it costs nothing before
+    const u=c.createBuffer(2,c.sampleRate*1.5|0,c.sampleRate);for(let h=0;h<2;h++){const q=u.getChannelData(h);let y=0;for(let i=0;i<q.length;i++){const t=i/c.sampleRate;y+=(Math.random()*2-1-y)*(.1+.45*Math.exp(-t*5));q[i]=y*Math.exp(-t*4.9)}for(const[a,g]of[[.007,1],[.0135,-.8],[.021,.62],[.029,-.48],[.041,.36]])q[(a*(1+h*.09))*c.sampleRate|0]+=g*.9}
+    this.bore=c.createConvolver();this.bore.buffer=u;this.bore.connect(this.out);
+    // the wheels and the car round you (body), and everything out in the open air (air), which stays behind at the mouth
+    const road=()=>{const g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=20000;g.connect(f);f.connect(this.out);return[g,f]};[this.body,this.blow]=road();[this.air,this.alow]=road();
+    this.bsend=c.createGain();this.bsend.gain.value=0;this.blow.connect(this.bsend);this.usend=c.createGain();this.usend.gain.value=0;this.tlow.connect(this.usend);this.bored=0;this.deep=this.hid=this.seat_=undefined;
+    this.rumble=this.loop(140,'lowpass',this.body);this.wind=this.loop(520,'bandpass',this.air);this.hiss=this.loop(3800,'highpass',this.body);this.phase=0;this.joint=0;this.load()}
   async load(){try{const T=await(await fetch('snd/clips.json',{cache:'no-cache'})).json(),B={};await Promise.all(Object.keys(T).map(async k=>{const a=await(await fetch('snd/'+k+'.mp3')).arrayBuffer(),b=await new Promise((y,n)=>this.c.decodeAudioData(a,y,n)),d=b.getChannelData(0);
         // the tick near the start shows how much silence this browser's decoder put in front
         let m=0,at=.1;for(let i=0;i<b.sampleRate*.35;i++)if(Math.abs(d[i])>m){m=Math.abs(d[i]);at=i/b.sampleRate}const off=m>.2?at-.1003:0;for(const n in T[k]){const q=T[k][n];B[n]={b,at:q[0]+off,len:q[1],a:q[2],z:q[3]}}}));this.B=B;this.ready=1}catch(e){this.err=String(e)}}
-  loop(f,type){const c=this.c,s=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;s.loop=true;q.type=type;q.frequency.value=f;g.gain.value=0;s.connect(q);q.connect(g);g.connect(this.out);s.start();return g.gain}
+  loop(f,type,to){const c=this.c,s=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;s.loop=true;q.type=type;q.frequency.value=f;g.gain.value=0;s.connect(q);q.connect(g);g.connect(to||this.out);s.start();return g.gain}
   // the page is in the background: everything falls silent but the conductor
   hush(on){this.far=on;const c=this.c;if(!c)return;if(!on){if(c.state!=='running')c.resume?.();return}const t=c.currentTime;for(const k in this.L){const l=this.L[k];l.g.gain.setTargetAtTime(l.v=0,t,.4)}for(const g of[this.rumble,this.wind,this.hiss])g.setTargetAtTime(0,t,.4)}
   mute(m){this.on=!m;if(this.c)this.out.gain.setTargetAtTime(m?0:.8,this.c.currentTime,.05)}
@@ -70,7 +76,7 @@ class Sound{
   heard(q){const[d,pan,dop]=this.from(q.x,q.z,q.y);return[d>q.far?0:q.vol*(12/(12+d))*Math.min(1,(q.far-d)/q.far*2.5)*(this.ear.seat?.6:1),pan,dop,clamp((this.ear.seat?7000:17000)-d*70,2400,17000),d]}
   // sounds in the air follow their spot while you move past
   follow(t){this.V=this.V.filter(q=>q.end>t);for(const q of this.V){if(q.train){q.s.detune.setTargetAtTime(1200*Math.log2(this.td),t,.05);continue}const[v,pan,dop,low]=this.heard(q);q.g.gain.setTargetAtTime(v,t,.05);q.pn?.pan.setTargetAtTime(clamp(pan,-1,1),t,.05);q.lp?.frequency.setTargetAtTime(low,t,.08);q.s.detune?.setTargetAtTime(1200*Math.log2(dop),t,.05)}}
-  at(n,x,z,vol,far,o={}){if(!this.ready)return null;const k={x,z,y:o.y,vol,far},[v,pan,dop,low,d]=this.heard(k);if(!v)return null;const p=this.play(n,v,{pan,dop,low,echo:clamp(d/220,.05,.5),...o});if(p)this.V.push(Object.assign(k,p));return p}
+  at(n,x,z,vol,far,o={}){if(!this.ready)return null;const k={x,z,y:o.y,vol,far},[v,pan,dop,low,d]=this.heard(k);if(!v)return null;const p=this.play(n,v,{pan,dop,low,to:this.air,echo:clamp(d/220,.05,.5)*(1-(this.deep||0)),...o});if(p)this.V.push(Object.assign(k,p));return p}
   // ---- stand-ins
   hit(vol,f,len,q=1){const c=this.c,t=c.currentTime,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b);b.connect(g);g.connect(this.out);s.start(t,Math.random()*1.5,len+.05)}
   whistle(long=1.6){SURF.horn=SURF.t;if(!this.c||this.far)return;const c=this.c,t=c.currentTime;
@@ -88,12 +94,16 @@ class Sound{
     if(env){const e=this.ear,y=env.yaw;const dt=env.dt*(env.k||1);if(dt>0){const c=env.cam,n=[(c.x-e.x)/dt,(c.y-e.y)/dt,(c.z-e.z)/dt],a=1-Math.exp(-env.dt/.12);if(Math.hypot(...n)>75)e.v=[0,0,0];else for(let i=0;i<3;i++)e.v[i]+=(n[i]-e.v[i])*a}e.x=env.cam.x;e.y=env.cam.y;e.z=env.cam.z;e.yaw=y;const W=env.world;e.up=Math.max(0,e.y-W.h(clamp(e.x,0,W.X1),clamp(e.z,0,W.Z1)));
       // riding along, you hear your own engine at its true pitch; from the ground it is higher coming and lower going
       const P=tr.loco.m.position,q=this.px;this.td=1;if(q&&dt>0&&env.view==='foot'){const dx=P.x-e.x,dy=P.y+2-e.y,dz=P.z-e.z,d=Math.hypot(dx,dy,dz)||1,f=Math.min(1,d/8),s=[(P.x-q[0])/dt,(P.y-q[1])/dt,(P.z-q[2])/dt];if(Math.hypot(...s)<60)this.td=clamp((343+(dx*e.v[0]+dy*e.v[1]+dz*e.v[2])/d*f)/(343+(dx*s[0]+dy*s[1]+dz*s[2])/d*f),.8,1.25)}if(dt>0)this.px=[P.x,P.y,P.z];this.follow(t);e.seat=inside;e.in=inside||env.view==='driver'}
-    if(this.ready&&env){this.wind.setTargetAtTime(clamp(v/30,0,1)*.05,t,.3);this.rumble.setTargetAtTime(clamp(v/22,0,1)*(tunnel?.3:.1)*near,t,.2);this.hiss.setTargetAtTime(0,t,.2);this.real(tr,ds,tunnel,near,env,t);this.nature(tr,tunnel,env);return}
+    if(this.ready&&env){this.wind.setTargetAtTime(clamp(v/30,0,1)*.05,t,.3);this.rumble.setTargetAtTime(clamp(v/22,0,1)*(.1+.2*(env.deep??(tunnel?1:0)))*near,t,.2);this.hiss.setTargetAtTime(0,t,.2);this.real(tr,ds,tunnel,near,env,t);this.nature(tr,tunnel,env);return}
     this.rumble.setTargetAtTime(clamp(v/22,0,1)*(tunnel?.75:.4)*near,t,.2);this.wind.setTargetAtTime(clamp(v/30,0,1)*.07,t,.3);this.hiss.setTargetAtTime((v<.3?.012:tr.brake*.05*clamp(v/4,0,1))*near,t,.2);
     this.phase+=ds/(Math.PI*2*.74)*4;if(this.phase>=1){this.phase%=1;this.n++;if(v<20||this.n%2)this.hit((.1+tr.throttle*.42)*near*(tunnel?1.2:1)*(this.n%4?.85:1),clamp(230+v*14,230,560),clamp(.34-v*.012,.09,.34),.8)}
     this.joint+=ds;if(this.joint>10){this.joint%=10;this.hit(.12*near,900,.05,2);setTimeout(()=>this.hit(.09*near,820,.05,2),clamp(2400/Math.max(v,1),50,900))}}
-  real(tr,ds,tunnel,near,env,t){const v=tr.v,B=this.train,th=tr.throttle,seat=env.view==='seat',cab=env.view==='driver',P=tr.loco.m.position,[,pan]=this.from(P.x,P.z),R=Math.random,dt=env.dt;
-    this.tpan.pan?.setTargetAtTime(cab?0:pan*(seat?.4:.8),t,.12);this.tlow.frequency.setTargetAtTime(clamp(17000-(this.dist||0)*38,2600,17000)*(seat?.45:1),t,.2);this.tsend.gain.setTargetAtTime(tunnel?.75:.12,t,.4);
+  bores(deep,hid,t,seat){const far=(k,v)=>{if(Math.abs((this[k]??-1)-v)<.004&&(v>0&&v<1||this[k]===v))return false;this[k]=v;return true};hid*=1-deep;const a=far('deep',deep),b=far('hid',hid),s=far('seat_',seat?1:0);if(!a&&!b&&!s)return;
+    if(!this.bored&&deep+hid>0){this.bored=1;this.bsend.connect(this.bore);this.usend.connect(this.bore)}
+    const to=(p,v)=>p.setTargetAtTime(v,t,.15);to(this.bsend.gain,deep*(seat?1.2:1.4)+hid*.7);to(this.usend.gain,deep*(seat?1.4:1.7)+hid*1.2);to(this.echo.gain,.5-.32*deep);
+    to(this.air.gain,(1-deep)**1.5);to(this.alow.frequency,20000*.04**deep);to(this.body.gain,1-.55*hid);to(this.blow.frequency,20000*.04**hid)}
+  real(tr,ds,tunnel,near,env,t){const deep=env.deep??(tunnel?1:0),hid=(env.hid||0)*(1-deep);this.bores(deep,env.hid||0,t,env.view==='seat');const v=tr.v,B=this.train,th=tr.throttle,seat=env.view==='seat',cab=env.view==='driver',P=tr.loco.m.position,[,pan]=this.from(P.x,P.z),R=Math.random,dt=env.dt;
+    this.tpan.pan?.setTargetAtTime(cab?0:pan*(seat?.4:.8),t,.12);this.tlow.frequency.setTargetAtTime(clamp(17000-(this.dist||0)*38,2600,17000)*(seat?.45:1)*.1**hid,t,.2);this.tsend.gain.setTargetAtTime(.12,t,.4);
     if(tr.electric){this.car(tr,ds,tunnel,near,env,t);return}
     if(this.L.motor)this.hum('motor',0);
     // four exhaust beats to each turn of the drivers. Single beats when slow, then a recording of a running engine takes over
@@ -102,10 +112,10 @@ class Sound{
     this.hum('run',near*mixr*(.16+th*.75),clamp(bps/10.2,.75,1.5)*this.td,0,B);
     this.hum('idle',near*clamp(1-v/2.2,0,1)*.42*(cab?.8:1),this.td,0,B);
     // wheels: a rolling bed, joints under the nearest wheels, and the coach body around you
-    const roll=clamp(v/15,0,1.2);this.hum('roll',(cab?.2:seat?.12:.5*clamp(1.2-(this.dist||0)/190,.04,1))*roll*(tunnel?1.7:1),(.72+v*.022)*this.td,0,this.out);this.hum('coach',seat?roll*.6*(tunnel?1.4:1):cab?roll*.12:0,.72+v*.02,0,this.out);this.hum('inside',seat?roll*.42:cab?roll*.45:0,.78+v*.016,0,this.out);
-    this.joint+=ds;if(this.joint>10){this.joint%=10;const q=(cab||seat?.5:.5*clamp(1.15-(this.dist||0)/110,0,1))*clamp(.35+v/16,0,1),g=2.1/Math.max(v,.7);if(q>.01&&v>.4){const A=(w,m)=>this.play(this.pick('click',6),q*m*(.85+R()*.3),{wait:w,rate:.82+R()*.12,pan:cab?0:(R()-.5)*.3});A(0,1);A(g,.9);const far=9.5/Math.max(v,.7);if(far<2.5){A(far,.45);A(far+g,.4)}}}
+    const roll=clamp(v/15,0,1.2);this.hum('roll',(cab?.2:seat?.12:.5*clamp(1.2-(this.dist||0)/190,.04,1))*roll*(1+.7*deep),(.72+v*.022)*this.td,0,this.body);this.hum('coach',seat?roll*.6*(1+.4*deep):cab?roll*.12:0,.72+v*.02,0,this.body);this.hum('inside',seat?roll*.42:cab?roll*.45:0,.78+v*.016,0,this.body);
+    this.joint+=ds;if(this.joint>10){this.joint%=10;const q=(cab||seat?.5:.5*clamp(1.15-(this.dist||0)/110,0,1))*clamp(.35+v/16,0,1),g=2.1/Math.max(v,.7);if(q>.01&&v>.4){const A=(w,m)=>this.play(this.pick('click',6),q*m*(.85+R()*.3),{wait:w,to:this.body,rate:.82+R()*.12,pan:cab?0:(R()-.5)*.3});A(0,1);A(g,.9);const far=9.5/Math.max(v,.7);if(far<2.5){A(far,.45);A(far+g,.4)}}}
     // the cars sway, creak and knock now and then
-    if(v>4&&(cab||seat||(this.dist||0)<60)){this.tm.sw=(this.tm.sw??5)-dt*clamp(v/11,.4,1.5);if(this.tm.sw<0){this.tm.sw=5+R()*13;const m=seat?.3:cab?.2:.12,x=R();this.play(x<.4?'creak0':x<.7?'creak1':'bump',m*(.6+R()*.5),{rate:.78+R()*.3,pan:(R()-.5)*1.2,low:seat?5200:0})}}
+    if(v>4&&(cab||seat||(this.dist||0)<60)){this.tm.sw=(this.tm.sw??5)-dt*clamp(v/11,.4,1.5);if(this.tm.sw<0){this.tm.sw=5+R()*13;const m=seat?.3:cab?.2:.12,x=R();this.play(x<.4?'creak0':x<.7?'creak1':'bump',m*(.6+R()*.5),{to:this.body,rate:.78+R()*.3,pan:(R()-.5)*1.2,low:seat?5200:0})}}
     // slack running out as it starts, brakes as it stops, steam let go while it waits
     if(v>.12&&this.rest){this.rest=0;this.sq=0;this.play('couple',.4*near*(seat?1.6:1),{to:B});if(!seat)this.play('vent1',.3*near,{to:B,wait:.3})}
     if(v<.02){if(!this.rest&&this.sq)this.play('bump',.35*(cab||seat?1:near),{rate:.85});this.rest=1;this.tm.vent=(this.tm.vent??3)-dt;if(this.tm.vent<0){this.tm.vent=11+R()*16;this.play(this.pick('vent',2),.26*near,{to:B,rate:.9+R()*.15})}}
@@ -113,10 +123,10 @@ class Sound{
   // the electric car: motors and gears that rise in pitch with the speed, wheels, rail joints, the air pump now and then, and brakes
   car(tr,ds,tunnel,near,env,t){const v=tr.v,B=this.train,th=tr.throttle,seat=env.view==='seat',cab=env.view==='driver',in_=seat||cab,R=Math.random,k=clamp(v/13,0,1.4);for(const n of['run','idle'])if(this.L[n])this.hum(n,0);
     this.hum('motor',near*clamp(v/2.5,0,1)*(.3+th*.4)*(in_?.8:1),clamp(.42+v*.052,.42,1.5)*this.td,0,B);
-    this.hum('roll',(in_?.16:.42*clamp(1.2-(this.dist||0)/170,.04,1))*k,(.76+v*.022)*this.td,0,this.out);this.hum('inside',in_?k*.4:0,.82+v*.016,0,this.out);this.hum('coach',seat?k*.3:cab?k*.12:0,.8+v*.02,0,this.out);
-    this.joint+=ds;if(this.joint>10){this.joint%=10;const q=(in_?.42:.5*clamp(1.15-(this.dist||0)/110,0,1))*clamp(.35+v/16,0,1),g=1.9/Math.max(v,.7);if(q>.01&&v>.4){const A=(w,m)=>this.play(this.pick('click',6),q*m*(.85+R()*.3),{wait:w,rate:.9+R()*.12,pan:(R()-.5)*.3});A(0,1);A(g,.9);const far=7.9/Math.max(v,.7);if(far<2.5){A(far,.5);A(far+g,.45)}}}
+    this.hum('roll',(in_?.16:.42*clamp(1.2-(this.dist||0)/170,.04,1))*k,(.76+v*.022)*this.td,0,this.body);this.hum('inside',in_?k*.4:0,.82+v*.016,0,this.body);this.hum('coach',seat?k*.3:cab?k*.12:0,.8+v*.02,0,this.body);
+    this.joint+=ds;if(this.joint>10){this.joint%=10;const q=(in_?.42:.5*clamp(1.15-(this.dist||0)/110,0,1))*clamp(.35+v/16,0,1),g=1.9/Math.max(v,.7);if(q>.01&&v>.4){const A=(w,m)=>this.play(this.pick('click',6),q*m*(.85+R()*.3),{wait:w,to:this.body,rate:.9+R()*.12,pan:(R()-.5)*.3});A(0,1);A(g,.9);const far=7.9/Math.max(v,.7);if(far<2.5){A(far,.5);A(far+g,.45)}}}
     this.hiss.setTargetAtTime(tr.pump?.014*near:0,t,.2);
-    if(v>4&&(in_||(this.dist||0)<60)){this.tm.sw=(this.tm.sw??5)-ds/v*clamp(v/11,.4,1.5);if(this.tm.sw<0){this.tm.sw=6+R()*13;const x=R();this.play(x<.45?'creak0':x<.8?'creak1':'bump',(seat?.26:.16)*(.6+R()*.5),{rate:.85+R()*.3,pan:(R()-.5)*1.2,low:seat?5200:0})}}
+    if(v>4&&(in_||(this.dist||0)<60)){this.tm.sw=(this.tm.sw??5)-ds/v*clamp(v/11,.4,1.5);if(this.tm.sw<0){this.tm.sw=6+R()*13;const x=R();this.play(x<.45?'creak0':x<.8?'creak1':'bump',(seat?.26:.16)*(.6+R()*.5),{to:this.body,rate:.85+R()*.3,pan:(R()-.5)*1.2,low:seat?5200:0})}}
     if(v>.12)this.rest=0;if(v<.02&&!this.rest){this.rest=1;this.sq=0;this.play('vent1',.2*near,{to:B,rate:1.5,cut:.9})}if(!this.sq&&tr.brake>.15&&v<3.2&&v>.8){this.sq=1;this.play('squeal',.14*near,{to:B,rate:1.12+R()*.1})}if(v>6)this.sq=0}
   // ---- birds. Each one sings from a real spot, most often the top of a tree that is standing there, stays for a few songs and is
   // replaced by another. Which kind it is depends on what grows round that spot, how near the sea is, the season and the hour.
@@ -138,7 +148,7 @@ class Sound{
   // ---- town life. The more buildings stand round you, the more of it there is: first a screen door, a laugh or children at play here and there,
   // then footsteps and voices, and among city blocks the hum of the street. It wakes in the morning and quiets down in the evening
   people(w,q,amb,S,e,due){const N=this.near_,R=Math.random,h=SKY.h,up=clamp((h-5.6)/2,0,1)*clamp((22.8-h)/3,0,1),day=clamp((h-7)/1,0,1)*clamp((20-h)/1.5,0,1),b=N.b,busy=clamp((b-14)/50,0,1),ci=N.city;this.town=busy*up;
-    this.hum('street',.2*q*amb*ci*(.25+.75*up),1,0);this.hum('crowd',.1*q*amb*clamp((b-32)/60,0,1)*up,.97,0);this.hum('steps',.09*q*amb*busy*up,1,0);
+    this.hum('street',.2*q*amb*ci*(.25+.75*up),1,0,this.air);this.hum('crowd',.1*q*amb*clamp((b-32)/60,0,1)*up,.97,0,this.air);this.hum('steps',.09*q*amb*busy*up,1,0,this.air);
     if(!N.H.length||e.up>90)return;const at=(c,v,far,y=1.4,rate=1)=>{const o=N.H[R()*N.H.length|0],s=Math.sin(o[2]),k=Math.cos(o[2]),u=(R()-.5)*8,f=o[4]+1.5,x=o[0]+u*k+f*s,z=o[1]-u*s+f*k;return this.at(c,x,z,v*q,far,{y:w.h(x,z)+y,rate})},p=clamp(b/22,0,1);
     // the wait between two sounds shrinks as the buildings close in
     const gap=(k,a,z,on)=>on>0&&due(k,a/(.12+p*on),z/(.12+p*on));
@@ -153,10 +163,10 @@ class Sound{
       S.hens=day?near(w.ranch?.flocks,75):null;S.sheep=near(K.sheep?.list,170);S.cow=near([...(K.cow?.list||[]),...(K.calf?.list||[])],230);S.horse=near(K.horse?.list,190);S.gal=near(K.horse?.list,110,a=>(a.gv||0)>4);S.wag=near(w.life?.folk?.streets_?.V,70,a=>!a.car&&a.v>.4);
       S.car=near(w.life?.folk?.streets_?.V,60,a=>a.car&&a.v>.4);{const a=this.around(w,e.x,e.z);a.city=clamp((a.b-30)/60,0,1);this.near_=a}
       const x=clamp(e.x,0,w.X1),z=clamp(e.z,0,w.Z1),c=w.s2(w.cd,x,z);S.brook=c<46?c:null;S.sea=null;if(this.shore?.length){let m=1e12,b=null;for(const o of this.shore){const d=(o[0]-e.x)**2+(o[1]-e.z)**2;if(d<m){m=d;b=o}}m=Math.sqrt(m);if(m<900)S.sea=[{x:b[0],z:b[1]},m]}}
-    const H=(n,s,vol,far)=>{const[,p,dop]=s?this.from(s[0].x,s[0].z):[0,0,1];this.hum(n,s?vol*q*(14/(14+s[1]))*clamp((far-s[1])/far*2.5,0,1):0,dop,p)},amb=1/(1+(e.up/38)**2);
+    const H=(n,s,vol,far)=>{const[,p,dop]=s?this.from(s[0].x,s[0].z):[0,0,1];this.hum(n,s?vol*q*(14/(14+s[1]))*clamp((far-s[1])/far*2.5,0,1):0,dop,p,this.air)},amb=1/(1+(e.up/38)**2);
     H('hens',S.hens,.5,75);H('sheep',S.sheep,.55,170);H('wagon',S.wag,.6,70);H('gallop',S.gal,1,110);H('ford',S.car,.3,60);H('hoof',this.near_.b>14?S.wag:null,.42,70);
-    this.hum('brook',S.brook!=null?.3*q*amb*clamp(1.1-S.brook/44,0,1):0,1,0);if(this.shore)this.hum('surf',S.sea?.42*q*clamp(1.05-Math.hypot(S.sea[1],e.up)/900,0,1)**2:0,1,S.sea?this.from(S.sea[0].x,S.sea[0].z)[1]*.6:0);
-    const pool=SURF.pool??1e9;this.hum('frogs',!tunnel&&night>.3&&(SKY.season===0||cold)&&pool<220?.34*q*amb*(1-pool/220):0,1,0);this.hum('cricket',!tunnel&&!cold&&night>.35?.13*q*amb*night:0,.96,0);
+    this.hum('brook',S.brook!=null?.3*q*amb*clamp(1.1-S.brook/44,0,1):0,1,0,this.air);if(this.shore)this.hum('surf',S.sea?.42*q*clamp(1.05-Math.hypot(S.sea[1],e.up)/900,0,1)**2:0,1,S.sea?this.from(S.sea[0].x,S.sea[0].z)[1]*.6:0,this.air);
+    const pool=SURF.pool??1e9;this.hum('frogs',!tunnel&&night>.3&&(SKY.season===0||cold)&&pool<220?.34*q*amb*(1-pool/220):0,1,0,this.air);this.hum('cricket',!tunnel&&!cold&&night>.35?.13*q*amb*night:0,.96,0,this.air);
     if(tunnel){this.birds.length=0;return}
     this.singers(dt,w,q,S,pool);this.people(w,q,amb,S,e,due);
     if(S.hens&&SKY.h<13&&due('rooster',SKY.h<8.5?7:25,SKY.h<8.5?20:70))this.at('rooster0',S.hens[0].x,S.hens[0].z,.8*q,140,{rate:.95+R()*.1});
