@@ -4,7 +4,7 @@
 // Distances are metres measured from a station along its track: [along, side, height above the rails]. Forward is the order in which a line's stations are listed.
 'use strict';
 const SCENE={
-  MAX:{text:60000,length:120,points:60,captions:40,whistles:20,wishes:20,spots:26,words:240,title:80},
+  MAX:{text:60000,length:120,points:60,captions:40,whistles:20,wishes:20,spots:26,words:240,title:80,people:12,heads:24,steps:12,props:20,effects:12},
   SHAPES:{wide:[16,9],tall:[9,16],square:[1,1]},
   // plain letters, for comparing the names of stations
   key:t=>String(t).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ \([^)]* car\)$/,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),
@@ -54,6 +54,16 @@ const SCENE={
     S.camera=S.camera.filter((c,i,A)=>{if(i&&c.t-A[i-1].t<.05){notes.push(`Two camera points stood at ${c.t} seconds, one was left out`);return false}return true});
     S.captions=list(own(o,'captions'),M.captions,'captions').map((c,i)=>{const n=`caption ${i+1}`,x=own(c,'text');if(typeof x!=='string'){bad.push(n+' needs a text');return null}const a=time(own(c,'from'),'from',n+', from'),b=time(own(c,'to'),'to',n+', to',Math.min(S.length,a+4));return{from:Math.min(a,b),to:Math.max(a,b),text:this.line1(x,M.words)}}).filter(c=>c&&c.text&&c.to-c.from>.05).sort((a,b)=>a.from-b.from);
     S.whistle=list(own(o,'whistle'),M.whistles,'whistles').map((w,i)=>time(w,'whistle',`whistle ${i+1}`)).sort((a,b)=>a-b);
+    // people, props and effects: only the kinds listed in actors.js, each value checked. A time that waits for the train stays written that way and is worked out when the scene is played
+    if(typeof CAST!=='undefined'){const kind=(v,A,what,def)=>{if(v===undefined&&def)return def;const k=typeof v==='string'?this.line1(v,40).toLowerCase():'';if(Object.prototype.hasOwnProperty.call(A,k))return k;bad.push(`${what} must be one of: ${Object.keys(A).join(', ')}`);return Object.keys(A)[0]},
+        when=(v,what,def)=>{if(!v||typeof v!=='object')return num(v,0,S.length,what,def);const n=S.cues.length;time(v,'x',what);S.cues.length=n;const p=named(own(v,'train')),plus=num(own(v,'plus'),-M.length,M.length,what+', plus',0);return p?{train:p.name,...(plus?{plus}:{})}:0},
+        flat=(v,what)=>{if(typeof v==='string')return place(v,what).slice(0,2);if(!Array.isArray(v)||v.length<2||v.length>3){bad.push(what+' must be [along, side]');return[0,5]}return[num(v[0],-3000,3000,what+', along'),num(v[1],-1500,1500,what+', side')]},
+        sy=own(o,'story_year');if(sy!==undefined&&sy!==null){const y=Math.round(num(sy,1860,1923,'story_year'));if(y<1923)S.story_year=y}
+      let heads=0;const P=list(own(o,'people'),M.people,'people').map((g,i)=>{const n=`people ${i+1}`;if(!g||typeof g!=='object'){bad.push(n+' is not a group of values');return null}let c=Math.round(num(own(g,'count'),1,12,n+', count',1));if(heads+c>M.heads){c=M.heads-heads;notes.push(`A scene holds up to ${M.heads} directed people`)}if(c<1)return null;heads+=c;const q={who:kind(own(g,'who'),CAST.WHO,n+', who','worker'),count:c,at:flat(own(g,'at'),n+', at')};if(own(g,'spread')!=null)q.spread=num(own(g,'spread'),.5,20,n+', spread');if(own(g,'face')!=null)q.face=flat(own(g,'face'),n+', face');
+          q.do=list(own(g,'do'),M.steps,n+', do').map((d,j)=>{const m=`${n}, step ${j+1}`;if(!d||typeof d!=='object'){bad.push(m+' is not a group of values');return null}const r={t:when(own(d,'t'),m+', t',j?undefined:0),act:kind(own(d,'act'),CAST.ACT,m+', act')};if(own(d,'to')!=null)r.to=flat(own(d,'to'),m+', to');if(own(d,'load')!=null)r.load=kind(own(d,'load'),CAST.LOAD,m+', load');if(own(d,'speed')!=null)r.speed=num(own(d,'speed'),.2,7,m+', speed');if(own(d,'face')!=null)r.face=flat(own(d,'face'),m+', face');
+            if(r.to&&!CAST.ACT[r.act][1])bad.push(`${m}: ${r.act} stays in one place, use walk, run, carry or push to go somewhere`);if(CAST.two(r.load)&&c%2)bad.push(`${m}: a ${r.load} takes two people, so count must be even`);return r}).filter(Boolean);if(!q.do.length)q.do=[{t:0,act:'stand'}];return q}).filter(Boolean);if(P.length)S.people=P;
+      const T=list(own(o,'props'),M.props,'props').map((p,i)=>{const n=`prop ${i+1}`,a=own(p,'at'),q={kind:kind(own(p,'kind'),CAST.PROP,n+', kind'),at:flat(a,n+', at')};if(Array.isArray(a)&&a.length===3){const h=num(a[2],0,60,n+', height above the ground');if(h)q.at.push(h)}if(own(p,'turn')!=null)q.turn=num(own(p,'turn'),-360,360,n+', turn');if(own(p,'breaks')!=null)q.breaks=when(own(p,'breaks'),n+', breaks');return q});if(T.length)S.props=T;
+      const X=list(own(o,'effects'),M.effects,'effects').map((e,i)=>{const n=`effect ${i+1}`,q={kind:kind(own(e,'kind'),CAST.FX,n+', kind'),t:when(own(e,'t'),n+', t'),at:place(own(e,'at'),n+', at'),size:num(own(e,'size'),.2,3,n+', size',1)};if(own(e,'toward')!=null)q.toward=place(own(e,'toward'),n+', toward');if(q.kind!=='explosion')q.last=num(own(e,'last'),.2,M.length,n+', last',4);return q});if(X.length)S.effects=X}
     // things that should happen in the scene and that the ride cannot play yet: kept as plain words, for later
     const wi=list(own(o,'wishes'),M.wishes,'wishes').filter(w=>typeof w==='string').map(w=>this.line1(w,M.words)).filter(Boolean);if(wi.length)S.wishes=wi;
     // a scene kept in this browser has its times worked out already, and beside them what they are tied to
@@ -90,14 +100,23 @@ HOW A SCENE IS WRITTEN
 - spots: places I marked and named, each with name, at (where the camera was) and look (what it was looking at). I may use the names when I tell you what I want. Always keep the whole list in your answer.
   - A spot's name can stand in place of a position. "at": "Spot 1" puts the camera there. "look": "Spot 1" looks at that place; when at and look name the same spot, or look is left out, the camera sees what I saw there.
   - A time (t, from, to, or an entry of whistle) can be the moment the front of the train comes past a spot: {"train": "Spot 1"}, or {"train": "Spot 1", "plus": 2} for 2 seconds after it, minus numbers for before. The train must really come past it: a train going forward has to start at a smaller along than the spot, and get there within the length.
+  - A time of a person, prop or effect can wait for the train in the same way.
   - The train's start and stop can be a spot's name too. Only the along of the spot counts for the train.
-- wishes: optional, a list of short plain sentences. When I ask for something the ride cannot play yet, such as people doing something particular, write it here, one action per line, and tell me that it will not be seen for now.
+${typeof CAST==='undefined'?'':`- people: optional groups, each with who (${Object.keys(CAST.WHO).join(', ')}), count (1 to 12, ${this.MAX.heads} in all), at [along, side] (they stand on the ground), spread (metres, how loosely they stand), face (optional [along, side] to look at), and do: steps in time order, each with t in seconds, act, and where needed to [along, side], load, speed in metres a second, face.
+  - act stays in place: ${Object.keys(CAST.ACT).filter(k=>!CAST.ACT[k][1]).join(', ')}. hide takes them out of the picture.
+  - act goes to "to": ${Object.keys(CAST.ACT).filter(k=>CAST.ACT[k][1]).map(k=>`${k} (${CAST.ACT[k][1]} m a second)`).join(', ')}. Somebody walks straight there, so keep the way clear of buildings and trees, and off the rails when a train comes. push moves a loaded dump car along the rails, so its at and to have side 0.
+  - load, for carry: ${Object.keys(CAST.LOAD).join(', ')}. timber and fruit tray take two people each, so count is even.
+- props: optional things, each with kind (${Object.keys(CAST.PROP).join(', ')}), at [along, side], turn in degrees, and breaks: a time in seconds when it falls to a heap of boards.
+- effects: optional, each with kind (${Object.keys(CAST.FX).join(', ')}), t, at [along, side, height], size (0.2 to 3, 1 is a blast 15 metres long), toward (optional position it bursts toward; inside a tunnel it always bursts toward the mouth), and last in seconds for all but the explosion. Light, trembling camera and sound come by themselves.
+- story_year: optional, 1860 to 1923. The land stays as it was in 1923, but the people and vehicles of 1923 stay away, and before 1894 tunnels get timber mouths. Add only what fits that year.
+- Never show anybody being hurt: people are out of sight or well clear (20 metres or more) of an explosion.
+`}- wishes: optional, a list of short plain sentences. When I ask for something the ride cannot play yet, such as an act or a prop that is not on the lists above, write it here, one action per line, and tell me that it will not be seen for now.
 
 GOOD SCENES
 - Slow camera moves look best: 0.5 to 3 metres a second near the ground.
 - Keep the camera at least 4 metres to the side of the track, unless it rides on the train, and between 1.5 and 12 metres above the ground for most shots. Buildings, trees and hills can hide the train, so stay close to the track unless the notes below show open ground.
 - Work out when the train reaches the camera: (camera along - start) / speed.
-- You can only use what is on this page. People, animals, cars and weather cannot be placed; they come with the ride.
+- You can only use what is on this page. Animals, cars and weather cannot be placed; they come with the ride, and so do the people who are not in your list.
 
 EXAMPLE
 ${this.write({kind:'1923rail scene',v:1,title:'Evening train at Pacific Grove',place:{line:'monterey',station:'Pacific Grove'},date:'1923-07-14',time:'18:30',length:16,shape:'wide',train:{start:-150,mph:20,direction:'forward'},camera:[{t:0,at:[-20,12,3],look:'train',fov:45},{t:16,at:[-8,9,2],look:'train',fov:50}],captions:[{from:1,to:5,text:'Pacific Grove, July 1923'}],whistle:[2]})}
