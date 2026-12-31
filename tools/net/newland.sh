@@ -1,6 +1,6 @@
 #!/bin/bash
 # newland.sh PACKED NEWPUB : adds the packs of new landscapes (pack.py with ONLY=...) and the data files every landscape shares to NEWPUB, before mkpub.sh
-set -e; cd /work; cp $1/pack/*.json $2/pack/ ; for f in loop.json signs.json; do cp ride53/$f $2/$f; done
+set -e; cd /work; cp $1/pack/*.json $2/pack/ ; for f in loop.json signs.json town.json; do cp ride53/$f $2/$f; done
 python3 - $1 $2 <<'P'
 import re,sys,json
 a,b=[open(f'/work/{k}/index.html').read() for k in sys.argv[1:3]];R=re.compile(r'window\.PACKED=(\{.*?\})')

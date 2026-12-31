@@ -3,7 +3,7 @@
 'use strict';
 const PACE=(()=>{let R=null;const build=places=>{const at=(n,d=0)=>places.find(q=>q.name===n).s+d;return[
   [0,20],[at('Eva'),25],                                   // Los Gatos to Eva, Eva to Eblis
-  [at('Santa Cruz',-1770),20],[at('Seabright',300),30],    // Santa Cruz city ordinance, then the branch to Watsonville Junction
+  [at('Santa Cruz',-2290),20],[at('Seabright',300),30],    // Santa Cruz city ordinance, then the branch to Watsonville Junction
   [at('Watsonville',-1300),20],[at('Watsonville Junction',250),35], // Watsonville city ordinance, then the main line
   [at('Aromas'),30],[at('Chittenden',400),45],[at('Carnadero'),40],
   [at('Gilroy',-1300),20],[at('Gilroy',1300),40],[at('San Martin'),45],[at('Perrys'),50],[at('Coyote'),45],[at('Hillsdale'),40],

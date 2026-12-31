@@ -33,7 +33,7 @@ const PARTS=[
 { // Glenwood to Santa Cruz
   base:14805.96,line:'line2.json',height:'height2.png',plants:'plants2.png',far:'far2.png',size:[5084434,636263,321164],
   veg:[883,1588],farGrid:[476,617],sea:.1,tunnels:['the Laurel tunnel','the Mountain Charlie tunnel','the Zayante tunnel','the Rincon tunnel','the Mission Hill tunnel'],
-  clear:{'Santa Cruz':[1500,.1],Felton:330,Glenwood:200,'Big Trees':0,Clems:50,Meehan:50,Eccles:50,Rincon:50,Zayante:110,Virginia:35,'Tank Siding':70,Olympia:80,'Mount Hermon':70,'Golf Links':30,Eblis:0,'Park Street':0},
+  clear:{'Santa Cruz':[2000,.1],Felton:330,Glenwood:200,'Big Trees':0,Clems:50,Meehan:50,Eccles:50,Rincon:50,Zayante:110,Virginia:35,'Tank Siding':70,Olympia:80,'Mount Hermon':70,'Golf Links':30,Eblis:0,'Park Street':0},
   small:['Clems','Virginia','Tank Siding','Meehan','Eccles','Olympia','Golf Links','Eblis','Park Street','Rincon','Big Trees','Zayante'],pass:['Clems','Virginia','Tank Siding','Meehan','Eccles','Olympia','Mount Hermon','Golf Links','Eblis','Park Street','Rincon'],tanks:['Tank Siding','Felton','Santa Cruz'],
   fields:[
     {s:[2290,2440],k:-1,l:[14,70],use:'pasture',beasts:[['horse',4]]},             // Glenwood, meadow by the station

@@ -5,7 +5,7 @@
 for(const n of['Wilder','Majors'])BARE.add(n); // a name board; no shelter on record
 Object.assign(CORES,{D1:[['Davenport',-250,130,90]]});
 Object.assign(SIZES,{dairy:()=>[44,30,{slope:5,reach:260}],bigbarn:()=>[32,18,{slope:5,reach:220}],wilder:()=>[22,18,{slope:4,reach:120}],jail:()=>[7.5,6.5,{reach:60}],vincent:()=>[11,22,{slope:4,reach:80}],shedframe:()=>[42,15,{reach:160}],chokes:()=>[60,50,{slope:4,reach:260}],cookhouse:()=>[26,10,{slope:4,reach:140}]});
-Object.assign(SITES,{D1:[['freight','Santa Cruz',-90,26,{w:26}],['shedframe','Orby',90,28],['chokes','Orby',-260,70],['cottage','Orby',-60,34],
+Object.assign(SITES,{D1:[['shedframe','Orby',90,28],['chokes','Orby',-260,70],['cottage','Orby',-60,34],
   ['wilder','@',-7262,-16190],['bigbarn','@',-7215,-16255],['dairy','@',-7190,-16150],['bigbarn','@',-7310,-16240,{c:'#8d8272'}],
   ['chokes','@',-9250,-15420],['dairy','@',-10500,-15230],['chokes','Gordola',-160,-70],['freight','Gordola',60,24,{w:16}],['dairy','Gordola',-60,190],['freight','Majors',30,-24,{w:12}],['dairy','@',-12330,-14150],['chokes','@',-12700,-14120],
   ['dairy','@',-13150,-13180],['dairy','@',-14700,-12450],['bigbarn','@',-14760,-12400],['ranch','@',-15600,-11400],
@@ -18,7 +18,7 @@ Object.assign(SITES,{D1:[['freight','Santa Cruz',-90,26,{w:26}],['shedframe','Or
  [B+6167,'c',[],{},'high bank with a culvert',S],[B+6991,'c',[['trestle',465]],{},'trestle of 465 feet, filled in only in the 1960s or 1970s',S],
  ...[8950,10207,11010,11990,13555,15055,16390].map(s=>[B+s,'c',[],{},'high bank with a tunnel for the creek, built 1905 to 1907',S]))}
 MARKS.push(
-{grid:0,at:['Santa Cruz',90,-20],l:'davenport',n:'The line to Davenport',w:'Santa_Cruz_Branch',h:10,t:'Two railroads raced each other up this coast from 1905, side by side. The Ocean Shore gave up in 1920. The Southern Pacific’s line lived on cement: its passenger trains ran until 1932, and freight until the cement plant closed in 2010.'},
+{grid:0,at:['Santa Cruz',62,24],l:'davenport',n:'The line to Davenport',w:'Santa_Cruz_Branch',h:10,t:'Two railroads raced each other up this coast from 1905, side by side. The Ocean Shore gave up in 1920. The Southern Pacific’s line lived on cement: its passenger trains ran until 1932, and freight until the cement plant closed in 2010.'},
 {grid:0,at:['Orby',90,20],l:'davenport',k:'shedframe',n:'The packing plant at Orby',u:'https://www.santacruztrains.com/2026/08/stations-orby.html',s:'Santa Cruz Trains, Derek R. Whaley',h:11,t:'Walti and Schilling opened a meat-packing plant here late in 1923, so in July it is still being built.'},
 {grid:[-7262,-16190],l:'davenport',n:'Wilder Ranch',w:'Wilder_Ranch_State_Park',h:14,t:'The Wilder family ran a dairy here from 1871. Water from the creek turned the machines in their shop from 1896 and even made electric light. The farm is a state park now, and its houses and barns can be visited.'},
 {grid:0,at:['Gordola',-120,-60],l:'davenport',k:'chokes',n:'Artichokes',w:'Artichoke',h:7,t:'Cool, foggy summers suit artichokes. In the 1920s they spread along this coast, and carloads went out from sidings such as this one.'},
