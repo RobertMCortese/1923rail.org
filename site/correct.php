@@ -1,6 +1,6 @@
 <?php
-// Takes a correction from fix.html and emails it to the project's owner. Keeps no copy of it.
-// What visitors write is untrusted: it is only ever put into a plain text email, never run and never shown on a page.
+// Takes a correction from fix.html and emails it to the project's owner. Also keeps a private copy in the folder kept/ (see below), so that none is lost when an email is. A copy is deleted once its correction is settled.
+// What visitors write is untrusted: it is only ever put into a plain text email and a plain text file, never run and never shown on a page.
 // No address is in here: "to" (the owner's) and "from" (the sender's, on this site's own domain) are one-line files in a folder outside the web folder. The same folder counts sends for one day, under scrambled visitor numbers.
 declare(strict_types=1);
 const PER_HOUR = 5, PER_DAY = 100;
@@ -48,4 +48,11 @@ $text = "A correction from the form on 1923rail.org. Everything below was typed 
 $head = ['From' => '1923 Rail <' . $sender . '>', 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=utf-8', 'Content-Transfer-Encoding' => 'base64'];
 if ($mail !== '') $head['Reply-To'] = $mail;
 $subject = mb_encode_mimeheader('[1923 Rail correction] ' . mb_substr($where, 0, 80), 'UTF-8', 'B', "\r\n");
-out(mail($to, $subject, chunk_split(base64_encode($text)), $head, "-f$sender") ? 204 : 503);
+$kept = false;
+if (is_dir("$dir/kept") || @mkdir("$dir/kept", 0700)) {
+    $file = "$dir/kept/" . gmdate('Y-m-d_His') . '_' . bin2hex(random_bytes(4)) . '.txt';
+    umask(0077);
+    $kept = @file_put_contents($file, $text) === strlen($text);
+}
+$sent = mail($to, $subject, chunk_split(base64_encode($text)), $head, "-f$sender");
+out($kept || $sent ? 204 : 503);
