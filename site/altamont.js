@@ -15,7 +15,7 @@ Object.assign(SIZES,{watertemple:()=>[22,22,{reach:300,slope:9,track:8}],haciend
  BA=[['hotel','@',54829,72540,{n:'BANTA INN',w:18,f:2}],['front','@',54790,72580,{n:'J. BRICHETTO',w:14,c:'#b7a98a'}],['school','@',54900,72480,{n:'BANTA SCHOOL'}],['ranch','Banta',900,110],['ranch','Banta',-1100,-120],['hayrick','Banta',300,60]],
  LA=[['hotel','@',62975,80370,{n:'LATHROP HOTEL',w:30,f:2}],['front','@',62985,80270,{n:'GENERAL STORE',w:12,c:'#a98f6a'}],['turntable','Lathrop',-300,30],['freight','Lathrop',-90,28,{w:26}],['ware','Lathrop',150,30,{n:'WATERMELONS',w:34}],['school','Lathrop',420,-120,{n:'LATHROP SCHOOL'}]];
 Object.assign(SITES,{
-WA:[...SITES.N1.filter(q=>q[1]==='Niles'),['works','Merienda',60,60,{n:'BRICK & TILE',w:40}],['picnic','Farwell',200,40],['picnic','Brightside',40,34],['hotel','Brightside',-120,60,{n:'BRIGHTSIDE',w:20,f:2}],...SU],
+WA:[...SITES.N1.filter(q=>q[1]==='Niles'||q[1]==='@'&&q[0]!=='ware'&&q[0]!=='inter'&&q[3]>51500),['works','Merienda',60,60,{n:'BRICK & TILE',w:40}],['picnic','Farwell',200,40],['picnic','Brightside',40,34],['hotel','Brightside',-120,60,{n:'BRIGHTSIDE',w:20,f:2}],...SU],
 WB:[...SU,['picnic','Bonita',30,34],['hacienda','@',9268,58246],['ranch','Verona',1300,110],['dairy','Verona',2100,-140],...PL],
 WC:[...PL,['kilns','@',13008,62730],['works','Radum',-60,60,{n:'GRAVEL PIT',w:30}],['ranch','Radum',900,-120],['ranch','Eliot',900,110],['winery','Eliot',2600,120,{n:'WINERY',w:30}],['ranch','Eliot',4200,-110],...LI],
 WD:[...LI,['fuse','@',22033,65310],['manor','@',22120,65230],...[0,1,2,3,4,5].map(i=>['cottage','@',21900+i*26,65270+i*13]),['ranch','Trevarno',1700,130],['ranch','Ulmar',-900,-120],['hayrick','Ulmar',150,50],['ranch','Ulmar',2400,130],['ranch','Ulmar',5200,-120],...AL],
