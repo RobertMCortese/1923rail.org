@@ -11,7 +11,7 @@ await p.route('**/fonts.g*/**',r=>r.abort());
 // the ride throws its own copies of the shapes away; here they are kept, to name the surfaces
 await p.route('**/surface.js*',async r=>r.fulfill({contentType:'text/javascript',body:(await(await r.fetch()).text()).replace('function freeCopies(sc){','function freeCopies(sc){return;')}));
 await p.goto(`http://127.0.0.1:${port}/ride.html?part=1#test`,{waitUntil:'commit'});
-await p.waitForFunction('typeof PARTS!=="undefined"');const n=await p.evaluate(k=>PARTS.findIndex(q=>q.key===k)+1||(k==="1"||k==="2"?+k:0),key);if(!n){console.log(key,'is not in parts.js; keys:',await p.evaluate(()=>PARTS.map(q=>q.key).join(' ')));bad=1;continue}
+await p.waitForFunction('typeof PARTS!=="undefined"');const n=/^#\d+$/.test(key)?+key.slice(1):await p.evaluate(k=>PARTS.findIndex(q=>q.key===k)+1||(k==="1"||k==="2"?+k:0),key);if(!n){console.log(key,'is not in parts.js; keys:',await p.evaluate(()=>PARTS.map(q=>q.key).join(' ')));bad=1;continue}
 if(n>1)await p.goto(`http://127.0.0.1:${port}/ride.html?part=${n}#test`);await p.waitForFunction('window.ride&&ride.ready');
 if(process.env.PRE)await p.evaluate(fs.readFileSync(process.env.PRE,'utf8'));
 if(process.env.POST)console.log(await p.evaluate(process.env.POST));
