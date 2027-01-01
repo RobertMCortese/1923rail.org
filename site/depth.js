@@ -20,7 +20,7 @@ class Near{
   async settle(fresh){if(!this.ok)return;const test=async i=>{this.drop();this.ask(i);for(let k=0;k<400;k++){const r=this.answer();if(r)return!r.hit;await new Promise(y=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();y()};c.port2.postMessage(0)});if(k>50)await new Promise(y=>setTimeout(y,5))}this.drop();return false};
     const top=Near.Z.length-1;if(fresh)this.i=0;while(this.i&&!await test(this.i))this.i--;if(fresh||++this.n%6===0)while(this.i<top&&await test(this.i+1))this.i++;this.cam.minZ=this.z}
 }
-Near.Z=[.25,.4,.7,1.4,3,7];Near.SKIP=/^(sky|dome|glow|shafts|shaft|mark|drift|leaflets|woodsmoke)$/;
+Near.Z=[.25,.4,.7,1.4,3,7];Near.SKIP=/^(sky|dome|glow|shafts|shaft|mark|drift|leaflets|woodsmoke|smoke)$/;
 // The ride's landscapes are kilometres wide, and a graphics card counts with seven digits. The depth of a corner used to be worked out from big numbers twice, once above and
 // once below the line, and the two were rounded differently: at 25 m that alone is worth 3 cm, so walls on walls flickered. Here depth follows from the distance itself.
 Near.even=engine=>{const make=engine.createShaderProgram;engine.createShaderProgram=function(c,v,...r){return make.call(this,c,Near.sure(v),...r)}};

@@ -59,6 +59,10 @@ async function boot(){
   const pt=BABYLON.RawTexture.CreateRGBATexture(pd,64,64,sc,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);pt.hasAlpha=true;
   const sm=new BABYLON.ParticleSystem('smoke',3200,sc);sm.particleTexture=pt;sm.emitter=V(0,0,0);sm.minEmitBox=V(-.1,0,-.1);sm.maxEmitBox=V(.1,.1,.1);sm.blendMode=BABYLON.ParticleSystem.BLENDMODE_STANDARD;sm.color1=new BABYLON.Color4(.88,.88,.87,.5);sm.color2=new BABYLON.Color4(.62,.62,.62,.42);sm.colorDead=new BABYLON.Color4(.9,.9,.9,0);
   sm.addSizeGradient(0,.9);sm.addSizeGradient(.3,3.2);sm.addSizeGradient(1,8);sm.minLifeTime=2;sm.maxLifeTime=4.6;sm.direction1=V(-.5,5,-.5);sm.direction2=V(.5,7.5,.5);sm.minEmitPower=1;sm.maxEmitPower=1.2;sm.gravity=V(.5,-.5,.3);sm.minAngularSpeed=-.6;sm.maxAngularSpeed=.6;sm.emitRate=0;sm.updateSpeed=1/60;sm.start();
+  // the engine (Babylon) draws particles before everything see-through, so rivers and roads were painted over the smoke in front of them. Here the smoke takes a place in the
+  // row of see-through things instead: after water, far fences and roads (alphaIndex 0 and 1), before sun shafts, lamp glow and window glass (5 and up)
+  {const m=new BABYLON.Mesh('smoke',sc),d=new BABYLON.VertexData(),draw=sm.render.bind(sm);d.positions=[0,0,0,0,0,0,0,0,0];d.indices=[0,1,2];d.applyToMesh(m);const t=m.material=new BABYLON.StandardMaterial('smoke',sc);t.alpha=.5;m.isPickable=false;m.alwaysSelectAsActiveMesh=true;m.alphaIndex=2;
+    sm.render=()=>0;m.render=()=>{if(sc.particlesEnabled)draw();sc.resetCachedMaterial();return m}}
   // One landscape is ridden while the next one is made (see slices.js). Behind the waiting screen, after a jump, the old one is cleared away first.
   const front1=new BABYLON.TransformNode('headlamp',sc);front1.rotationQuaternion=new BABYLON.Quaternion();lamp.parent=front1;
   const keep={m:new Set(sc.meshes),t:new Set(sc.transformNodes),x:new Set(sc.materials)};
