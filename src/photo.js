@@ -8,11 +8,11 @@ class Photo{
   snap(){const st=this.st,E=st.engine,cv=E.getRenderingCanvas(),W=Math.max(1,cv.clientWidth),H=Math.max(1,cv.clientHeight),was=E.getHardwareScalingLevel(),draw=()=>{st.you?.S?st.you.show(0):st.scene.render()},M=(st.marks.M||[]).filter(m=>m.isEnabled());
     // a ride turned down for speed is still photographed as sharp as the screen, within what the memory of a phone allows
     const big=Math.min(devicePixelRatio||1,Math.sqrt((MEM.lite?2.2e6:9e6)/W/H),E.getCaps().maxTextureSize/Math.max(W,H)),up=1/big<was*.98,o=document.createElement('canvas');
-    try{for(const m of M)m.setEnabled(false);if(up)E.setHardwareScalingLevel(1/big);draw();o.width=cv.width;o.height=cv.height;o.getContext('2d',{alpha:false}).drawImage(cv,0,0)}
+    try{for(const m of M)m.setEnabled(false);if(up)E.setHardwareScalingLevel(1/big);draw();o.width=cv.width;o.height=cv.height;o.getContext('2d',{alpha:false}).drawImage(cv,0,0);st.album?.paint(o)}
     finally{for(const m of M)m.setEnabled(true);if(up)E.setHardwareScalingLevel(was);draw()}
     return new Promise((y,n)=>o.toBlob(b=>{o.width=o.height=0;b?y(b):n(Error('no picture'))},'image/png'))}
   async take(){const st=this.st;if(!st.run||st.busy||st.away||st.vr?.on||this.on)return;this.on=true;
-    try{const pic=this.snap();pic.catch(()=>{});if(!matchMedia('(prefers-reduced-motion:reduce)').matches)this.f.animate?.([{opacity:.75},{opacity:0}],{duration:350,easing:'ease-out'});
+    try{const pic=this.snap();pic.catch(()=>{});st.album?.offer(pic);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)this.f.animate?.([{opacity:.75},{opacity:0}],{duration:350,easing:'ease-out'});
       // Safari only allows this straight from the press, so the clipboard gets the promise of the picture, not the finished one
       try{await navigator.clipboard.write([new ClipboardItem({'image/png':pic})]);this.say('Photo copied. Paste it wherever you like.')}
       catch(e){const b=await pic;if(window.top!==window)return this.say('Photos can’t be copied on this page. They can at 1923rail.org.');

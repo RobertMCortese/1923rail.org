@@ -1,0 +1,88 @@
+// My album: photos kept in this browser as data, not as renders. A photo is the code of "Mark this spot" (place, view, day, hour), the rider's words, and a small preview.
+// Opening one brings the ride back to that view. A shared photo or reel travels inside its own link (#photo=, #reel=), after the #, so it never reaches the server.
+// What a link holds comes from a stranger: every value is checked and rebuilt, and words are only ever set as text.
+'use strict';
+const ALBUM={KEY:'ride-album',MAX:100,WORDS:200,LINK:12000,
+  words:t=>SCENE.line1(t??'',ALBUM.WORDS),
+  // a spot code from outside: numbers only, within what a camera can do. Null if it is not one
+  code(c){if(typeof c!=='string'||c.length>160||!/^R[3-9]_\d{1,4}_-?\d+(\.\d+)?_[dnpbf](_-?\d+(\.\d+)?){5,11}(_r)?$/.test(c))return null;const a=c.split('_'),k=(i,lo,hi)=>{a[i]=String(Math.min(hi,Math.max(lo,+a[i])))};
+    if(a.length<{d:12,n:10,p:15,b:10,f:11}[a[3]])return null;k(2,-1e5,1e6);k(4,-1e3,1e3);k(5,-1.5,1.5);k(6,.15,1.4);a[7]=String(Math.min(365,Math.max(1,Math.round(+a[7]))));k(8,0,23.99);return a.join('_')},
+  photoLink:(code,words)=>'#photo='+code+(words?'&words='+encodeURIComponent(words):''),
+  readPhoto(h){const m=/^#photo=([^&]+)(?:&words=([^&]*))?$/.exec(h);if(!m)return null;let w='';try{w=decodeURIComponent(m[2]||'')}catch(e){}const c=this.code(m[1]);return c&&{code:c,words:this.words(w)}},
+  // a scene, pressed small and written in letters that are safe in a link
+  async pack(t){const b=new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());let s='';for(const c of b)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  async unpack(s){if(s.length>this.LINK||!/^[\w-]+$/.test(s))throw Error('bad link');const b=Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),r=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),d=new TextDecoder();let t='';
+    for(;;){const{done,value}=await r.read();if(done)return t+d.decode();t+=d.decode(value,{stream:true});if(t.length>SCENE.MAX.text){r.cancel().catch(()=>{});throw Error('too long')}}}
+};
+class Album{
+  constructor(st){this.st=st;this.open_=null;const el=this.el=(t,x,o={},...k)=>{const e=Object.assign(document.createElement(t),o);if(x!=null)e.textContent=x;e.append(...k);return e},$=this.$=i=>document.getElementById(i);
+    document.head.append(el('style',`
+#alb,#albq{position:fixed;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(860px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;background:#17332a;border:1.5px solid var(--gold);border-radius:8px;padding:14px 18px 16px}#albq{z-index:9;width:min(440px,calc(100vw - 28px))}#albq p{margin:10px 0 0;overflow-wrap:anywhere}#albq .g{margin-top:14px}
+#alb>p{margin:8px 0 0}#albl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:14px}#albl>div{background:#0f251e;border:1.5px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}#albl .ap{padding:0;border:0;border-radius:0;background:#0b1f18 center/cover;aspect-ratio:16/9;width:100%;display:flex;align-items:end}#albl .ap span{background:#0b1f18d9;padding:3px 9px;font-size:15px}#albl .ap:hover span,#albl .ap:focus-visible span{background:var(--gold);color:#1c2a20}
+#albl p{margin:8px 10px 0;font-size:15px;line-height:1.25;color:var(--soft)}#alb input,#offer input{font:inherit;font-size:16px;color:var(--ink);background:#10231d;border:1.5px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}#albl input{margin:8px 10px 0}#albl .g{margin:8px 10px 10px;gap:7px}#albl .g button{flex:1;min-height:38px;font-size:15px;padding:4px 8px}
+#offer{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--low,140px) + 14px);width:min(560px,calc(100vw - 28px));display:flex;gap:12px;align-items:center;background:#17332af7;border:1.5px solid var(--gold);border-radius:8px;padding:10px 12px}#offer img{width:128px;height:72px;object-fit:cover;border-radius:4px;flex:none;background:#0b1f18}#offer>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}#offer .g{margin:0;gap:7px}#offer .g button{min-height:38px;padding:4px 12px;font-size:15px}
+#seen{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--low,140px) + 14px);width:min(680px,calc(100vw - 28px));text-align:center;background:#0b1f18d9;border-radius:8px;padding:12px 16px}#seen b{display:block;font-size:22px;line-height:1.25;color:#fff;overflow-wrap:anywhere}#seen span{display:block;margin-top:3px;font-size:15px;color:#e9e6d2}#seen .g{justify-content:center;margin-top:10px}#seen .g button{min-height:38px;padding:4px 12px;font-size:15px}
+body:has(:is(#seen,#offer):not([hidden])) #seats,.dir :is(#offer,#seen),.bare #offer{display:none!important}#alb[hidden],#albq[hidden],#offer[hidden],#seen[hidden]{display:none}
+.sm:has(:is(#offer,#seen):not([hidden])) #tip{bottom:auto!important;top:112px!important}
+@media(max-width:560px){#offer img{width:84px;height:84px}#seen b{font-size:18px}#albl{grid-template-columns:1fr}}@media(max-height:480px){#offer,#seen{bottom:calc(var(--low,60px) + 6px);padding:8px 10px}}
+body:not(.sm) #full:has(+#vr[hidden]){grid-column:auto!important}.sm #mextra #phide{grid-column:1/-1!important}.sm :is(#full:not([hidden])~#vr[hidden],#full[hidden]~#vr:not([hidden]))~#phide{grid-column:auto!important}`));
+    const b=this.b=el('button','My album',{id:'albb',title:'Photos you kept'});b.onclick=()=>this.show(true);$('mbtn').before(b);
+    const key=(e,f)=>e.addEventListener('keydown',v=>{if(v.key==='Escape')f();v.stopPropagation()}),x=el('button','Close');x.onclick=()=>this.show(false);
+    this.box=el('div',null,{id:'alb',hidden:true},el('div',null,{className:'gh'},el('h2','My album',{id:'albt'}),x),this.say_=el('p','',{}),this.list=el('div',null,{id:'albl'}),el('p','Your album is kept in this browser, on this device only. It is gone if you clear the browser’s data.'));this.box.setAttribute('role','dialog');this.box.setAttribute('aria-labelledby','albt');this.say_.setAttribute('role','status');key(this.box,()=>this.show(false));
+    this.off=el('div',null,{id:'offer',hidden:true});this.off.setAttribute('role','group');this.off.setAttribute('aria-label','Keep this photo');key(this.off,()=>this.noOffer());
+    this.cap=el('div',null,{id:'seen',hidden:true});this.cap.setAttribute('role','group');this.cap.setAttribute('aria-label','Photo from the album');
+    this.ask=el('div',null,{id:'albq',hidden:true});this.ask.setAttribute('role','dialog');this.ask.setAttribute('aria-labelledby','albqt');key(this.ask,()=>this.shutAsk());document.body.append(this.box,this.off,this.cap,this.ask);
+    addEventListener('hashchange',()=>this.link());setInterval(()=>this.watch(),500);this.link()}
+  // ---- what is kept
+  all(){let A;try{A=JSON.parse(localStorage.getItem(ALBUM.KEY))}catch(e){}return(Array.isArray(A)?A:[]).map(e=>e&&typeof e==='object'&&typeof e.id==='string'&&ALBUM.code(e.code)?{id:e.id,at:+e.at||0,code:ALBUM.code(e.code),words:ALBUM.words(e.words),place:SCENE.line1(e.place??'',80),when:SCENE.line1(e.when??'',60),pic:/^data:image\/jpeg;base64,[\w+/=]+$/.test(e.pic)?e.pic:''}:null).filter(Boolean)}
+  save(A){try{localStorage.setItem(ALBUM.KEY,JSON.stringify(A));return true}catch(e){return false}}
+  add(e){const A=this.all();if(A.length>=ALBUM.MAX)return`Your album is full with ${ALBUM.MAX} photos. Delete one to make room.`;const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),...e};
+    if(this.save([o,...A])||this.save([{...o,pic:''},...A]))return'';return'This browser has no room for the photo, or does not let pages keep anything.'}
+  place(){this.st.showSpot();const t=this.$('spot').textContent,i=t.indexOf(', ');return i<0?t:t[i+2].toUpperCase()+t.slice(i+3)}
+  when(){return SKY.date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})+', '+SKY.clock()}
+  async small(pic){const m=await createImageBitmap(await pic),c=document.createElement('canvas'),W=c.width=360,H=c.height=203,k=Math.max(W/m.width,H/m.height),w=m.width*k,h=m.height*k;c.getContext('2d').drawImage(m,(W-w)/2,(H-h)/2,w,h);m.close();return c.toDataURL('image/jpeg',.72)}
+  // ---- after "Take photo"
+  get plain(){const st=this.st;return!st.you?.S&&!st.reel?.on&&!st.vr?.on&&!st.cut}
+  offer(pic){if(!this.plain||this.open_)return;let code;try{code=ALBUM.code(this.st.spot())}catch(e){}if(!code)return;const e={code,place:this.place(),when:this.when(),pic:''},el=this.el,i=el('input',null,{placeholder:'Words for this photo (optional)',maxLength:ALBUM.WORDS}),im=el('img',null,{alt:''}),k=el('button','Keep in my album',{className:'gold'}),s=el('button','Copy link'),n=el('button','No, thanks');i.setAttribute('aria-label','Words for this photo');
+    const small=this.small(pic).then(p=>{e.pic=im.src=p},()=>{});k.onclick=async()=>{k.disabled=true;await small;const bad=this.add({...e,words:ALBUM.words(i.value)});this.noOffer();this.tip(bad||'Kept. You find it in the Menu, under My album.')};i.onkeydown=v=>{if(v.key==='Enter')k.click()};
+    s.onclick=()=>this.copy(this.url(ALBUM.photoLink(code,ALBUM.words(i.value))),s);n.onclick=()=>this.noOffer();this.off.replaceChildren(im,el('div',null,{},i,el('div',null,{className:'g'},k,s,n)));this.off.hidden=false;
+    // it goes away by itself when nobody touches it
+    clearTimeout(this.t);const wait=()=>{this.t=setTimeout(()=>{this.off.contains(document.activeElement)||this.off.matches(':hover')?wait():this.noOffer()},12000)};wait()}
+  noOffer(){clearTimeout(this.t);const f=this.off.contains(document.activeElement);this.off.hidden=true;this.off.replaceChildren();if(f)this.$('view').focus({preventScroll:true})}
+  // ---- the album
+  show(o){if(o){if(!this.plain)return;this.st.shutAll?.();this.noOffer();this.say_.textContent='';this.fill()}this.box.hidden=!o;(o?this.box.querySelector('button'):this.$('more')).focus()}
+  fill(){const el=this.el,A=this.all();this.list.replaceChildren(...A.map((e,n)=>{const b=el('button',null,{className:'ap'},el('span','Open')),i=el('input',null,{value:e.words,maxLength:ALBUM.WORDS,placeholder:'Words for this photo'}),s=el('button','Copy link'),x=el('button','Delete');if(e.pic)b.style.backgroundImage=`url(${e.pic})`;b.setAttribute('aria-label','Open the photo: '+(e.words||e.place));i.setAttribute('aria-label','Words for the photo: '+e.place);
+      b.onclick=()=>this.go({...e,words:ALBUM.words(i.value)});i.onchange=()=>{const B=this.all(),o=B.find(q=>q.id===e.id);if(o){o.words=e.words=ALBUM.words(i.value);if(!this.save(B))this.say_.textContent='These words could not be kept in this browser.'}};
+      s.onclick=()=>this.copy(this.url(ALBUM.photoLink(e.code,ALBUM.words(i.value))),s);x.onclick=()=>{if(!x.sure){x.sure=1;x.textContent='Really delete?';return}this.save(this.all().filter(q=>q.id!==e.id));this.fill();(this.list.querySelectorAll('.ap')[Math.min(n,A.length-2)]||this.box.querySelector('button')).focus()};
+      return el('div',null,{},b,el('p',[e.place,e.when].filter(Boolean).join('. ')),i,el('div',null,{className:'g'},s,x))}));if(!A.length)this.list.textContent='Nothing here yet. Press Take photo while you ride, then Keep in my album.'}
+  // ---- a photo comes back to life
+  go(e,shared){const st=this.st,no=t=>{if(!this.box.hidden)this.say_.textContent=t;else this.tip(t);return false};if(st.trip?.state)return no('You are on a planned trip. End it first, then open the photo.');if(st.busy||st.away||!this.plain)return no('The ride is busy. Try again in a moment.');
+    let was=null;if(!shared&&!this.open_)try{was={code:ALBUM.code(st.spot()),auto:st.auto}}catch(x){}else if(this.open_)was=this.open_.was;
+    this.done();const r=st.toSpot(e.code,()=>{this.open_={...e,was,s:st.train.s,part:st.part,view:st.view};this.caption(shared)});if(r===false)return no('This photo does not fit the ride any more.');this.box.hidden=true;this.$('view').focus({preventScroll:true});return true}
+  caption(shared){const el=this.el,e=this.open_,st=this.st,on=el('button','Ride on from here'),k=[];on.onclick=()=>{this.done();st.setAuto(true)};
+    if(e.was?.code){const b=el('button','Back to my ride',{className:'gold'});b.onclick=()=>{const w=e.was;this.done();st.toSpot(w.code,()=>st.setAuto(w.auto))};k.push(b)}
+    if(shared){const b=el('button','Keep in my album',{className:'gold'});b.onclick=async()=>{b.disabled=true;let pic='';try{this.bare=1;const p=st.photo.snap();this.bare=0;pic=await this.small(p)}catch(x){this.bare=0}const bad=this.add({code:e.code,words:e.words,place:this.place(),when:this.when(),pic});b.textContent=bad?'Not kept':'Kept';if(bad)this.tip(bad)};k.push(b)}
+    this.cap.replaceChildren(...(e.words?[el('b',e.words)]:[]),el('span',`${this.place()}. ${this.when()}`),el('div',null,{className:'g'},...k,on));this.cap.hidden=false}
+  done(){this.open_=null;this.cap.hidden=true}
+  // the words belong to one view: they go when the rider changes the view or the train has left
+  watch(){const o=this.open_,st=this.st;if(!o||st.busy)return;if(!this.plain||st.part!==o.part||st.view!==o.view||Math.abs(st.train.s-o.s)>25)this.done()}
+  // "Take photo" while the words are showing puts them into the picture too
+  paint(c){const w=!this.bare&&this.open_?.words;if(!w)return;const x=c.getContext('2d'),W=c.width,H=c.height,f=Math.round(Math.min(W,H)*.045),L=[];x.font=`700 ${f}px "Zilla Slab",Georgia,serif`;x.textAlign='center';x.textBaseline='middle';let l='';for(const p of w.split(' ').flatMap(p=>p.match(/.{1,30}/gu)||[])){const n=l?l+' '+p:p;if(l&&x.measureText(n).width>W*.84){L.push(l);l=p}else l=n}L.push(l);
+    const h=f*1.3,b=Math.max(...L.map(t=>x.measureText(t).width))+f*1.4,y=H-h*L.length-f*1.6;x.fillStyle='#0b1f18d0';x.fillRect((W-b)/2,y-f*.5,b,h*L.length+f);x.fillStyle='#fff';L.forEach((t,i)=>x.fillText(t,W/2,y+h*(i+.5)))}
+  // ---- links
+  url(h){return(window.top===window?location.origin+location.pathname:'https://1923rail.org/ride.html')+h}
+  async copy(t,b){const s=b.dataset.s??=b.textContent;let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){ok=false;const a=this.el('textarea',null,{value:t});a.style.cssText='position:fixed;left:0;top:0;width:10px;height:10px;opacity:0';b.after(a);a.select();try{ok=document.execCommand('copy')}catch(x){}a.remove();b.focus()}b.textContent=ok?'Copied':'Not copied';clearTimeout(b.t_);b.t_=setTimeout(()=>{b.textContent=s},2500);return ok}
+  async reelLink(S){const O=JSON.parse(JSON.stringify(S));delete O.wishes;const s=await ALBUM.pack(SCENE.write(O));return s.length>ALBUM.LINK?null:this.url('#reel='+s)}
+  tip(t){this.st.small.tip(t)}
+  shutAsk(){this.ask.hidden=true;if(/^#(photo|reel)=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
+  card(t,k,...b){const el=this.el,g=el('div',null,{className:'g'}),n=el('button',b.length?'Not now':'Close');n.onclick=()=>this.shutAsk();for(const[x,f]of b){const q=el('button',x,{className:'gold'});q.onclick=f;g.append(q)}g.append(n);this.ask.replaceChildren(el('h2',t,{id:'albqt'}),...k.filter(Boolean).map(x=>el('p',x)),g);this.ask.hidden=false;g.firstChild.focus()}
+  async link(){const h=location.hash,st=this.st;if(!/^#(photo|reel)=/.test(h))return;const bad=()=>this.card('This link is not complete',['Part of it was lost on the way. Ask for it again, and copy the whole link.']);
+    while(!(st.reel&&st.ready&&!this.$('go').disabled))await new Promise(r=>setTimeout(r,150));if(location.hash!==h)return;
+    const begin=()=>{this.shutAsk();if(!this.$('plan').hidden)st.closePlan();if(!st.run)st.begin('bird')};
+    if(h.startsWith('#photo=')){const p=ALBUM.readPhoto(h);if(!p)return bad();return this.card('Someone shared a photo from the ride',[p.words&&`“${p.words}”`,'It opens as the living place, not as a picture.'],['See it',()=>{const new_=!st.run;begin();this.go(p,new_||!this.open_)}])}
+    let r;try{r=st.reel.read(await ALBUM.unpack(h.slice(6)));if(!r.scene.camera.length)throw Error('empty')}catch(e){return bad()}if(location.hash!==h)return;
+    this.card('Someone shared a reel from the ride',[`${st.reel.nameOf(r.scene)}, ${r.scene.length} seconds.`,'The ride plays it for you in 3D. It is also added to My scenes.'],['Watch',async()=>{const D=st.reel;begin();if(D.film)return D.say('Your video is still being made. Open the link again when it is done.');if(!D.on)await D.open();if(!D.on)return this.card('The reel could not be opened just now',['Leave what is open in the ride first, then use the link again.']);
+      const k=JSON.stringify(r.scene);let e=D.shelf().find(q=>JSON.stringify(q.scene)===k);if(!e){e={id:'sh-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),scene:r.scene};D.store([e,...D.shelf()])}await D.openScene(e.id);if(D.on&&D.id===e.id){D.play(true);D.say('')}}])}
+}
+// "Copy link" beside each scene in My scenes
+{const old=Director.prototype.scenes;Director.prototype.scenes=function(...a){old.apply(this,a);const A=this.shelf();this.$('dslist').querySelectorAll('.dsr').forEach((r,i)=>{const e=A[i],b=document.createElement('button');if(!e)return;b.textContent='Copy link';b.setAttribute('aria-label','Copy a link to '+this.nameOf(e.scene));b.onclick=async()=>{const al=this.st.album;let u=null;try{u=await al.reelLink(this.read(e.scene,{kept:true}).scene)}catch(x){this.$('dsbad').textContent='This scene cannot be shared yet. '+x.message;return}if(!u){this.$('dsbad').textContent='This scene is too long for a link. Copy it as text instead.';return}al.copy(u,b)};r.lastChild.before(b)})}}
