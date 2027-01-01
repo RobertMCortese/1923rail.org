@@ -185,11 +185,15 @@ function check(array &$s): array {
         if (!is_array($q)) { $bad[] = "$n is not a group of values"; continue; }
         $kind($q['kind'] ?? null, 'prop', "$n, kind"); $where($q['at'] ?? null, "$n, at", 2);
         if (isset($q['breaks'])) $time($q['breaks'], "$n, breaks");
+        if (isset($q['to'])) $where($q['to'], "$n, to", 2);
     }
     foreach ($list('effects', $D['max']['effects']) as $i => $q) {
         $n = 'effect ' . ($i + 1);
         if (!is_array($q)) { $bad[] = "$n is not a group of values"; continue; }
-        $kind($q['kind'] ?? null, 'effect', "$n, kind"); $where($q['at'] ?? null, "$n, at"); $time($q['t'] ?? null, "$n, t");
+        $kind($q['kind'] ?? null, 'effect', "$n, kind"); $k = is_string($q['kind'] ?? null) ? strtolower(trim($q['kind'])) : '';
+        // weather may go without a place, and what lies on the ground needs no height
+        if (isset($q['at']) || !in_array($k, $D['kinds']['anywhere'] ?? [], true)) $where($q['at'] ?? null, "$n, at", in_array($k, $D['kinds']['ground'] ?? [], true) ? 2 : 3);
+        if (!($k === 'building fire' && $isnum($q['t'] ?? null) && $q['t'] >= -60)) $time($q['t'] ?? null, "$n, t");
         if (isset($q['toward'])) $where($q['toward'], "$n, toward");
     }
     foreach ($list('wishes', $D['max']['wishes']) as $w) if (!is_string($w)) { $bad[] = 'wishes must be a list of sentences'; break; }

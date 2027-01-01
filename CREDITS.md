@@ -72,7 +72,7 @@ Only facts were taken from these, retold in our own words. No text or pictures w
 
 | What | Source | License |
 | --- | --- | --- |
-| Trains, streetcars, farm animals, street life, some birds, the Ferry Building's siren and the tower clock bell, shortened | [USC Optical Sound Effects Library](https://archive.org/details/sound-effect-libraries-red-gold-sunset-editorial): Gold Tapes, Red Library, Sunset Editorial | CC0 |
+| Trains, streetcars, farm animals, street life, some birds, fires, explosions, storms and the other effects of director mode, the Ferry Building's siren and the tower clock bell, shortened | [USC Optical Sound Effects Library](https://archive.org/details/sound-effect-libraries-red-gold-sunset-editorial): Gold Tapes, Red Library, Sunset Editorial | CC0 |
 | Jays, ravens, thrush, killdeer, flicker, flycatcher, western gull, white-crowned sparrow | US National Park Service, [sound gallery](https://www.nps.gov/subjects/sound/gallery.htm) | Public domain |
 | Western meadowlark, dipper, robin, yellowthroat, savannah sparrow, vireo, coot, coyote, Canada geese, sandhill cranes | US National Park Service, [Yellowstone sound library](https://www.nps.gov/yell/photosmultimedia/soundlibrary.htm) | Public domain |
 | Red-winged blackbirds, Point Reyes Station | [radio aporee, archive.org](https://archive.org/details/aporee_22352_25938) | Public domain mark |
@@ -356,7 +356,7 @@ Many of these open from the green ? markers in the ride.
 
 ### Sounds and voices
 
-- **[USC Optical Sound Effects Library](https://archive.org/details/sound-effect-libraries-red-gold-sunset-editorial)**, University of Southern California, on the Internet Archive: Gold Tapes, Red Library and Sunset Editorial. Steam engines, whistle, bell, wheels, streetcar gong and motor, wagon, church bell, surf, brook, crickets, frogs, farm animals, dogs, horses, meadowlark, hawk, swallows, owl, gulls, ducks, pigeons, 1920s to 1940s street noise, crowd, children, footsteps, bicycle bell, screen door and Model T Ford
+- **[USC Optical Sound Effects Library](https://archive.org/details/sound-effect-libraries-red-gold-sunset-editorial)**, University of Southern California, on the Internet Archive: Gold Tapes, Red Library and Sunset Editorial. Steam engines, whistle, bell, wheels, fires, explosions, an earthquake, falling bricks, wood and rocks, rain, thunder, waves, a fire hose, cheering, streetcar gong and motor, wagon, church bell, surf, brook, crickets, frogs, farm animals, dogs, horses, meadowlark, hawk, swallows, owl, gulls, ducks, pigeons, 1920s to 1940s street noise, crowd, children, footsteps, bicycle bell, screen door and Model T Ford
 - **US National Park Service, [sound gallery](https://www.nps.gov/subjects/sound/gallery.htm)**: Steller’s jay, common raven, hermit thrush, killdeer, northern flicker, olive-sided flycatcher, western gull, white-crowned sparrow
 - **US National Park Service, [Yellowstone sound library](https://www.nps.gov/yell/photosmultimedia/soundlibrary.htm)**: western meadowlark, dipper, American robin, common yellowthroat, savannah sparrow, warbling vireo, American coot, coyote, [Canada geese](https://archive.org/details/nps-yell-sounds-canadagoose), [sandhill cranes](https://archive.org/details/nps-yell-sounds-sandhillcrane)
 - **radio aporee**, on the Internet Archive: [red-winged blackbirds, Point Reyes Station](https://archive.org/details/aporee_22352_25938); [spotted towhee, Thomas Evdokimoff](https://archive.org/details/aporee_68339_79129); [house sparrows, TonyW](https://archive.org/details/aporee_27778_32011)

@@ -14,7 +14,7 @@ Object.assign(W0,{
     for(const b of LIST){const[X,Z,ry,w,d,kind,fl,name,both,o={}]=b,x=X-dx,z=Z-dz;if(x<40||z<40||x>this.X1-40||z>this.Z1-40||far(x,z))continue;
       const c=Math.cos(ry),s=Math.sin(ry),P=[];for(const u of[-.5,0,.5])for(const v of[-.5,0,.5])P.push([x+u*w*c+v*d*s,z-u*w*s+v*d*c]);
       const H=P.map(p=>this.h(...p)),lo=Math.min(...H),y=Math.max(...H)*.6+lo*.4+.12;if(lo<.3&&this.d.sea!=null||P.some(p=>this.s2(this.cd,...p)<3)){lost.push(name||kind);continue}
-      T.claim(x,z,ry,[w/2+.6,d/2+.6],'sanborn');const st=Math.max(5,Math.min(w,d));for(let u=-w/2+Math.min(w,st)/2;u<=w/2;u+=st)for(let v=-d/2+Math.min(d,st)/2;v<=d/2;v+=st){const a=x+u*c+v*s,e=z-u*s+v*c;used.push([a,e]);this.noTree.push([a,e,st*.75+2])}
+      T.claim(x,z,ry,[w/2+.6,d/2+.6],'sanborn');Object.assign(T.boxes[T.boxes.length-1],{fl,part:kind==='delmonte'?o.p:0});const st=Math.max(5,Math.min(w,d));for(let u=-w/2+Math.min(w,st)/2;u<=w/2;u+=st)for(let v=-d/2+Math.min(d,st)/2;v<=d/2;v+=st){const a=x+u*c+v*s,e=z-u*s+v*c;used.push([a,e]);this.noTree.push([a,e,st*.75+2])}
       if(kind!=='tank'&&kind!=='cot'){const m=Math.min(w,d);for(let u=-Math.max(w,d)/2+m/2;u<=Math.max(w,d)/2-m/2+.1;u+=m)S.push(w>d?[x+u*c,z-u*s,m*.62]:[x+u*s,z+u*c,m*.62])}
       const q=group(x,z);for(const G of[q.f,q.r,q.g])G.at(x,y,z,0,ry,0);const B={f:q.f,r:q.r,g:q.g,Q,w,d,fl,name,both,o,kind,x,z,y,ry,lo:y-lo+1,sign:(t,sw,sh,u,v,e,a=0,bg='#efe6cf',fg='#2b2a26')=>{const m=BABYLON.MeshBuilder.CreatePlane('sign',{width:sw,height:sh},this.sc);m.material=this.label(t,sw,sh,bg,fg);m.position.set(x+u*c+e*s,y+v,z-u*s+e*c);m.rotation.y=ry+a+Math.PI;m.isPickable=false;m.freezeWorldMatrix();q.signs.push(m)},
         clear:(u,v,m)=>this.s2(this.td,x+u*c+v*s,z-u*s+v*c)>m};
