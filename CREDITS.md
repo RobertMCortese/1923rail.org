@@ -20,6 +20,8 @@ These people told us that something in the ride did not match the old railroad. 
 
 **Another reader on Facebook, December 2026.** The covered bridge at the California Powder Works, in today's Paradise Park, was missing.
 
+**A reader, December 2026.** Elkhorn: the slough could not be seen from the train.
+
 ## Land, track and trees
 
 | What | Source | License |
