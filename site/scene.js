@@ -7,7 +7,7 @@ const SCENE={
   MAX:{text:60000,length:120,points:60,captions:40,whistles:20,wishes:20,spots:26,words:240,title:80,people:12,heads:24,steps:12,props:20,effects:12},
   SHAPES:{wide:[16,9],tall:[9,16],square:[1,1]},
   // plain letters, for comparing the names of stations
-  key:t=>String(t).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ \([^)]* car\)$/,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),
+  key:t=>String(t).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ \([^)]* (car|boat)\)$/,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),
   line1:(t,n)=>String(t).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n),
   // the scene inside an answer of an AI: the first complete {...}, whatever is written round it
   dig(text){text=String(text);if(text.length>this.MAX.text)throw Error('This text is too long to be a scene.');let bad=null,a=text.indexOf('{');if(a<0)throw Error('There is no scene in this text. A scene starts with { and ends with }.');

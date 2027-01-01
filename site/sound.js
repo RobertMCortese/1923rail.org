@@ -80,7 +80,7 @@ class Sound{
   // ---- stand-ins
   hit(vol,f,len,q=1){const c=this.c,t=c.currentTime,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b);b.connect(g);g.connect(this.out);s.start(t,Math.random()*1.5,len+.05)}
   whistle(long=1.6){SURF.horn=SURF.t;if(!this.c||this.far)return;const c=this.c,t=c.currentTime;
-    if(this.ready){const v=.62*clamp(1.12-(this.dist||0)/700,.12,1)*(this.ear.seat?.7:1),w=this.play('whistle',v*(this.electric?.6:1),{hold:1,rate:this.electric?1.34:1,to:this.train,echo:.55}),e=t+Math.max(.35,long);if(w){w.g.gain.setValueAtTime(v,e);w.g.gain.linearRampToValueAtTime(v*.35,e+.16);w.g.gain.linearRampToValueAtTime(0,e+.42);w.s.playbackRate.setValueAtTime(1,e);w.s.playbackRate.linearRampToValueAtTime(.93,e+.4);w.s.stop(e+.5)}return}
+    if(this.ready){const v=.62*clamp(1.12-(this.dist||0)/700,.12,1)*(this.ear.seat?.7:1),w=this.play('whistle',v*(this.electric?.6:1),{hold:1,rate:this.boat?.6:this.electric?1.34:1,to:this.train,echo:.55}),e=t+Math.max(.35,long);if(w){w.g.gain.setValueAtTime(v,e);w.g.gain.linearRampToValueAtTime(v*.35,e+.16);w.g.gain.linearRampToValueAtTime(0,e+.42);w.s.playbackRate.setValueAtTime(1,e);w.s.playbackRate.linearRampToValueAtTime(.93,e+.4);w.s.stop(e+.5)}return}
     const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.13,t+.12);g.gain.setValueAtTime(.13,t+long);g.gain.linearRampToValueAtTime(0,t+long+.35);g.connect(this.out);
     for(const f of[311,370,466,554]){for(const m of[1,2]){const o=c.createOscillator(),v=c.createGain();o.type=m===1?'triangle':'sine';o.frequency.setValueAtTime(f*m*.94,t);o.frequency.linearRampToValueAtTime(f*m,t+.16);o.frequency.setValueAtTime(f*m,t+long);o.frequency.linearRampToValueAtTime(f*m*.9,t+long+.35);v.gain.value=m===1?.7:.16;o.connect(v);v.connect(g);o.start(t);o.stop(t+long+.4)}}
     this.hit(.1,2600,long,.6)}
@@ -104,7 +104,7 @@ class Sound{
     to(this.air.gain,(1-deep)**1.5);to(this.alow.frequency,20000*.04**deep);to(this.body.gain,1-.55*hid);to(this.blow.frequency,20000*.04**hid)}
   real(tr,ds,tunnel,near,env,t){const deep=env.deep??(tunnel?1:0),hid=(env.hid||0)*(1-deep);this.bores(deep,env.hid||0,t,env.view==='seat');const v=tr.v,B=this.train,th=tr.throttle,seat=env.view==='seat',cab=env.view==='driver',P=tr.loco.m.position,[,pan]=this.from(P.x,P.z),R=Math.random,dt=env.dt;
     this.tpan.pan?.setTargetAtTime(cab?0:pan*(seat?.4:.8),t,.12);this.tlow.frequency.setTargetAtTime(clamp(17000-(this.dist||0)*38,2600,17000)*(seat?.45:1)*.1**hid,t,.2);this.tsend.gain.setTargetAtTime(.12,t,.4);
-    if(tr.electric){this.car(tr,ds,tunnel,near,env,t);return}
+    if(tr.boat){this.sea(tr,near,env,t);return}if(tr.electric){this.car(tr,ds,tunnel,near,env,t);return}
     if(this.L.motor)this.hum('motor',0);
     // four exhaust beats to each turn of the drivers. Single beats when slow, then a recording of a running engine takes over
     const bps=v/(Math.PI*2*.74)*4,mixr=clamp((bps-7)/2.6,0,1),work=.13+th*.6;
@@ -120,6 +120,11 @@ class Sound{
     if(v>.12&&this.rest){this.rest=0;this.sq=0;this.play('couple',.4*near*(seat?1.6:1),{to:B});if(!seat)this.play('vent1',.3*near,{to:B,wait:.3})}
     if(v<.02){if(!this.rest&&this.sq)this.play('bump',.35*(cab||seat?1:near),{rate:.85});this.rest=1;this.tm.vent=(this.tm.vent??3)-dt;if(this.tm.vent<0){this.tm.vent=11+R()*16;this.play(this.pick('vent',2),.26*near,{to:B,rate:.9+R()*.15})}}
     if(!this.sq&&tr.brake>.15&&v<3.6&&v>1){this.sq=1;this.play('squeal',.2*near*(seat?1.5:1),{to:B,rate:.9+R()*.12})}if(v>6)this.sq=0}
+  // a ferry: water along the hull, the slow beat of the paddles or the hum of the screws, a low engine
+  sea(tr,near,env,t){const v=tr.v,seat=env.view==='seat',cab=env.view==='driver',R=Math.random,k=clamp(v/6,0,1.2),dt=env.dt;for(const n of['run','roll','coach'])if(this.L[n])this.hum(n,0);
+    this.hum('motor',near*clamp(v/2,0,1)*(.1+tr.throttle*.16)*(cab?.5:1),.34+v*.02,0,this.train);this.hum('inside',(seat||cab?.16:.05)*k,.5+v*.02,0,this.body);this.hum('brook',near*(.1+.4*k),.62+v*.03,0,this.body);this.hiss.setTargetAtTime(0,t,.2);
+    if(tr.o.wheel){this.phase=(this.phase||0)+tr.v*dt/3.1;if(this.phase>=1){this.phase%=1;this.hit(.07*near*k*(.8+R()*.4),150,.3,.7)}}
+    this.tm.gull=(this.tm.gull??6)-dt;if(v>.12)this.rest=0;if(v<.02&&!this.rest){this.rest=1;this.play('bump',.2*near,{rate:.55})}if(v>1&&(this.tm.sw=(this.tm.sw??9)-dt)<0){this.tm.sw=9+R()*16;this.play(R()<.5?'creak0':'creak1',(seat?.2:.1)*(.6+R()*.5),{to:this.body,rate:.6+R()*.2,pan:(R()-.5)*1.2})}}
   // the electric car: motors and gears that rise in pitch with the speed, wheels, rail joints, the air pump now and then, and brakes
   car(tr,ds,tunnel,near,env,t){const v=tr.v,B=this.train,th=tr.throttle,seat=env.view==='seat',cab=env.view==='driver',in_=seat||cab,R=Math.random,k=clamp(v/13,0,1.4);for(const n of['run','idle'])if(this.L[n])this.hum(n,0);
     this.hum('motor',near*clamp(v/2.5,0,1)*(.3+th*.4)*(in_?.8:1),clamp(.42+v*.052,.42,1.5)*this.td,0,B);

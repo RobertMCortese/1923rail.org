@@ -42,7 +42,7 @@ class OnFoot{
     try{if(this.here&&!this.parked&&Y){try{const p=Y.board(Y.here());this.show();await p}catch(e){console.error(e)}}
       await st.fade(()=>{Y?.clear();st.setView(v)})}finally{this.on=0;this.off()}this.key_=null;this.show()}
   // bring a train in at the nearest stop, where it waits
-  async hail(){const st=this.st;if(st.busy||this.on)return;const[q,d]=this.stop(),D=st.train.dir;if(!q)return;const g=q===st.places[0]&&D>0?112:st.halts(q,D);this.free=0;this.parked=0;this.due=q;
+  async hail(){const st=this.st;if(st.busy||this.on)return;const[q,d]=this.stop(),D=st.line.boat?(q===st.places.find(p=>p.line===st.line)?-1:1):st.train.dir;if(!q)return;const g=q===st.places[0]&&D>0?112:st.halts(q,D);this.free=0;this.parked=0;this.due=q;
     await st.fade(async()=>{if(d>120)await new Promise(r=>st.jump(g,r,D));await st.approach(g,D);st.setAuto(true);st.next=q.i;st.wait=0});this.due=st.view==='foot'?q:null;this.key_=null;this.show()}
   key(){const st=this.st;if(this.on)return void this.aboard();if(st.view==='foot'){const b=[...document.querySelectorAll('#trip:not([hidden]) .gold,#back:not([hidden]) .gold')].find(b=>b.offsetParent!==null||b.getClientRects().length);b?.click();return}
     if(st.train.v<.5)st.setView('foot');else{const t=this.$('tip');t.textContent='Wait until the train stops, then press E to get off.';t.classList.remove('off');clearTimeout(st.tt);st.tt=setTimeout(()=>t.classList.add('off'),4000)}}
@@ -53,7 +53,7 @@ class OnFoot{
   // the card itself, for riders without a planned trip (a trip has a card of its own); called with the numbers on the panel
   show(){const st=this.st,c=this.box,T=st.trip?.state,on=st.run&&st.view==='foot'&&!T&&(!st.cut||!!this.on)&&this.$('trip').hidden;if(st.view!=='foot')return void(c.hidden=true);if(this.due&&this.here&&this.halted)this.due=null;c.hidden=!on;if(!on)return;
     if(this.on){if(this.key_!=='on'){this.key_='on';c.textContent='';const b=document.createElement('b'),g=document.createElement('div'),k=document.createElement('button');b.textContent='Getting aboard';g.className='g';k.className='gold';k.textContent='Skip the walk';k.onclick=()=>this.aboard();g.append(k);c.append(b,g)}return}
-    const w=st.line.cable?'cable car':st.line.electric?'trolley':'train',s=this.here?'here':this.due?'due':'gone',can=s==='here'&&!this.free&&!st.still&&this.halted,q=s==='gone'?this.stop()[0]:null,k=[s,can,w,q?.name].join();
+    const w=st.line.boat?'ferry':st.line.cable?'cable car':st.line.electric?'trolley':'train',s=this.here?'here':this.due?'due':'gone',can=s==='here'&&!this.free&&!st.still&&this.halted,q=s==='gone'?this.stop()[0]:null,k=[s,can,w,q?.name].join();
     if(k!==this.key_){this.key_=k;c.textContent='';const el=(t,x,p,l)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(l)e.className=l;p.append(e);return e};el('b',{here:`Your ${w} is here`,due:`A ${w} is coming in`,gone:`Your ${w} has gone on`}[s],c);this.p=el('p','',c);const g=el('div',null,c,'g');
       el('button',s==='here'?'Get aboard':s==='due'?'Get on it now':`Get back on the ${w}`,g,'gold').onclick=()=>this.aboard();if(s==='gone'&&q)el('button',`Bring one to ${plainStop(q.name)}`,g).onclick=()=>this.hail();if(can)el('button','Let it leave',g).onclick=()=>{this.free=1;this.key_=null;st.wait=Math.min(st.wait,3);this.show()}}
     const t=this.say();if(this.p.textContent!==t)this.p.textContent=t}

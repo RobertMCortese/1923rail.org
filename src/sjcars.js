@@ -2,7 +2,7 @@
 // On record: which streets each line used (Thomas Bros. map of 1926, archive.org; Railroad Commission decision 27719 of 1935) and the dates in the markers.
 // Guesses: how often most of them ran, the exact stop corners, the bridge types, and the shapes and colours of the buildings, which are simple likenesses.
 'use strict';
-const plainStop=n=>n.replace(/ \([^)]* car\)$/,''); // "First and Santa Clara (Tenth Street car)" is written "First and Santa Clara" on the post and called so
+const plainStop=n=>n.replace(/ \([^)]* (car|boat)\)$/,''); // "First and Santa Clara (Tenth Street car)" is written "First and Santa Clara" on the post and called so
 {const JK=['J1','J2','J3','J4','J5','J6','J7','J8','J9','JA','JB'],br=hex('#8d4a38'),bs=hex('#a5684c'),sand=hex('#cdb992'),wh=hex('#eee8d8'),dk=hex('#28343a'),wd=hex('#8a7355'),sl=hex('#6c6f6d'),tile=hex('#9a5540'),stuc=hex('#e6dcc3'),cop=hex('#8f8a7c');
 for(const k of JK){CORES[k]=[];SITES[k]=[]}
 // stops that have a hotel close by, for a night between two trains
