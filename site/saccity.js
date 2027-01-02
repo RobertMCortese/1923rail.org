@@ -26,7 +26,7 @@ const G={capitol:[[42400,163693],[42986,163505],[43060,163737],[42475,163925]],p
 for(const k of['mckinley','oakpark','landpark','helvetia','eastlawn','josephcem','fort'])PARKS.push(G[k]);(World.cab.graves??=[]).push(G.helvetia,G.eastlawn,G.josephcem);
 // ---- landmarks: place, bearing the front looks to, half width, half depth
 const at0=(u,v,b,a,c)=>[...q(u,v),b,a,c],V={J:1037,K:907,L:778,M:645,O:387,H:1291},r0=13;
-const P={depot:at0(-736,1212,S,48,24),mills:at0(-121-r0-12,V.J+r0+13,S,12,13),capnat:at0(-121+r0+12,V.J-r0-13,N,12,13),ruhst:at0(122+r0+9,V.J-r0-12,N,9,12),masonic:at0(491-r0-15,V.J+r0+13,S,15,13),market:at0(637-r0-20,V.J-r0-18,N,20,18),travel:at0(-365-r0-15,V.J-r0-13,N,15,13),fruit:at0(-486-r0-10,V.J-r0-14,N,10,14),
+const P={depot:at0(-700,1392,S,48,24),mills:at0(-121-r0-12,V.J+r0+13,S,12,13),capnat:at0(-121+r0+12,V.J-r0-13,N,12,13),ruhst:at0(122+r0+9,V.J-r0-12,N,9,12),masonic:at0(491-r0-15,V.J+r0+13,S,15,13),market:at0(637-r0-20,V.J-r0-18,N,20,18),travel:at0(-365-r0-15,V.J-r0-13,N,15,13),fruit:at0(-486-r0-10,V.J-r0-14,N,10,14),
  wp:at0(1409,V.J-r0-13,N,14,12),crocker:at0(-608-r0-17,V.O-r0-14,N,17,13),mansion:at0(1005-r0-13,V.H-r0-12,EA,12,12),fort:at0(2354,843,S,50,27),francis:at0(2231-r0-16,V.K+r0+14,EA,13,16),barn:at0(2481+r0+24,580,WE,34,24),ball:at0(530,-985,WE,56,56),pav:[...[45285,163862],S,9,7]};
 const box=(x,z,b,a,c)=>{const s=Math.sin(rad(b)),k=Math.cos(rad(b));return[[-a,-c],[a,-c],[a,c],[-a,c]].map(([u,v])=>[x+u*k+v*s,z-u*s+v*k])};
 World.sacramento={P,G,q};const MINE=Object.values(P).map(p=>box(...p.slice(0,3),p[3]+2.5,p[4]+2.5));LOTS.push(...MINE);World.eb?.mine?.push(...MINE);
